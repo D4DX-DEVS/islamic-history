@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 import path from "node:path";
 
 export default defineConfig({
+  // tsconfig uses `jsx: preserve` (Next compiles JSX); tests must transform JSX themselves to render components (Vite 8 = Oxc).
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

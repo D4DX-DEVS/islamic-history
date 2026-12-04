@@ -5,7 +5,7 @@ import { beginTotpEnrollment, confirmTotpEnrollment, currentTotp } from "../src/
 if (process.env.NODE_ENV === "production") throw new Error("dev only");
 const db = new PrismaClient();
 const out: Record<string, string> = {};
-for (const who of ["editor", "reviewer", "publisher", "translator"]) {
+for (const who of process.argv[2] ? [process.argv[2]] : ["editor", "reviewer", "publisher", "translator"]) { // optional argv[2] = one account
   const email = `${who}@local.test`;
   const pw = process.env.SEED_SUPER_ADMIN_PASSWORD;
   if (!pw) throw new Error("SEED_SUPER_ADMIN_PASSWORD is not set");
