@@ -1,0 +1,51 @@
+// UI strings for bookmarks, ratings, quiz saving and the library (Step 6). Malayalam primary.
+export const S = {
+  ml: {
+    bookmark: "ബുക്ക്മാർക്ക്", bookmarked: "ബുക്ക്മാർക്ക് ചെയ്തു", added: "ബുക്ക്മാർക്കിൽ ചേർത്തു", removed: "ബുക്ക്മാർക്കിൽ നിന്ന് നീക്കി",
+    signInToSave: "സേവ് ചെയ്യാൻ സൈൻ-ഇൻ ചെയ്യുക", signIn: "സൈൻ-ഇൻ", failed: "ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    helpful: "ഉപകാരപ്രദം", notHelpful: "ഉപകാരപ്രദമല്ല", rateThanks: "നിങ്ങളുടെ അഭിപ്രായം രേഖപ്പെടുത്തി", rateGroup: "ഈ ലേഖനം ഉപകാരപ്രദമായിരുന്നോ?",
+    signInToRate: "റേറ്റ് ചെയ്യാൻ സൈൻ-ഇൻ ചെയ്യുക",
+    highlight: "ഹൈലൈറ്റ്", note: "കുറിപ്പ്", comingStep8: "ഘട്ടം 8-ൽ ലഭ്യമാകും (Coming in Step 8)",
+    quizSaved: "നിങ്ങളുടെ ക്വിസ് ചരിത്രത്തിൽ സേവ് ചെയ്തു", quizSaving: "സേവ് ചെയ്യുന്നു…", quizSaveFailed: "ഫലം സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല.", quizRetrySave: "വീണ്ടും സേവ് ചെയ്യുക",
+    quizGuest: "പുരോഗതി സേവ് ചെയ്യാൻ സൈൻ-ഇൻ ചെയ്യുക",
+    lib: {
+      guestNote: "ലൈബ്രറിയിൽ നിങ്ങളുടെ ബുക്ക്മാർക്കുകളും ക്വിസ് പുരോഗതിയും സൂക്ഷിക്കുന്നു. അവ കാണാൻ സൈൻ-ഇൻ ചെയ്യുക.",
+      signInTitle: "സൈൻ-ഇൻ ചെയ്യുക", signInHint: "ബുക്ക്മാർക്കുകളും ക്വിസ് പുരോഗതിയും കാണാൻ അക്കൗണ്ട് വേണം.",
+      bookmarksEmpty: "ബുക്ക്മാർക്കുകൾ ഒന്നുമില്ല", bookmarksHint: "വായിക്കുമ്പോൾ ബുക്ക്മാർക്ക് ചെയ്യുന്നവ ഇവിടെ കാണാം.", browse: "ലേഖനങ്ങൾ കാണുക",
+      kinds: { ARTICLE: "ലേഖനം", PERSON: "വ്യക്തി", EVENT: "സംഭവം", PLACE: "സ്ഥലം" },
+      remove: "നീക്കുക", removeLabel: (t: string) => `${t} ബുക്ക്മാർക്കിൽ നിന്ന് നീക്കുക`,
+      quizEmpty: "ക്വിസ് പുരോഗതി ഇതുവരെ ഇല്ല", quizHint: "ക്വിസ് പൂർത്തിയാക്കുമ്പോൾ ഫലം ഇവിടെ കാണാം.", quizCta: "ക്വിസുകൾ കാണുക",
+      retake: "വീണ്ടും എഴുതുക", items: (n: number) => `${n} സേവ് ചെയ്തു`,
+      step8: {
+        history: { title: "വായനാ ചരിത്രം", hint: "ഘട്ടം 8-ൽ ലഭ്യമാകും (Coming in Step 8). അതുവരെ ഇവിടെ ഒന്നും രേഖപ്പെടുത്തുന്നില്ല." },
+        lists: { title: "റീഡിങ് ലിസ്റ്റുകൾ", hint: "ഘട്ടം 8-ൽ ലഭ്യമാകും (Coming in Step 8)." },
+        notes: { title: "ഹൈലൈറ്റുകളും കുറിപ്പുകളും", hint: "ഘട്ടം 8-ൽ ലഭ്യമാകും (Coming in Step 8)." },
+        downloads: { title: "ഡൗൺലോഡുകൾ", hint: "ഓഫ്‌ലൈൻ വായന ഘട്ടം 8-ൽ ലഭ്യമാകും (Coming in Step 8)." },
+      },
+    },
+  },
+  en: {
+    bookmark: "Bookmark", bookmarked: "Bookmarked", added: "Added to bookmarks", removed: "Removed from bookmarks",
+    signInToSave: "Sign in to save this", signIn: "Sign in", failed: "Something went wrong. Please try again.",
+    helpful: "Helpful", notHelpful: "Not helpful", rateThanks: "Your feedback was recorded", rateGroup: "Was this article helpful?",
+    signInToRate: "Sign in to rate",
+    highlight: "Highlight", note: "Note", comingStep8: "Coming in Step 8",
+    quizSaved: "Saved to your quiz history", quizSaving: "Saving…", quizSaveFailed: "Could not save your result.", quizRetrySave: "Try saving again",
+    quizGuest: "Sign in to save your progress",
+    lib: {
+      guestNote: "Your library holds your bookmarks and quiz progress. Sign in to see them.",
+      signInTitle: "Sign in required", signInHint: "You need an account to see bookmarks and quiz progress.",
+      bookmarksEmpty: "No bookmarks yet", bookmarksHint: "Items you bookmark while reading will be listed here.", browse: "Browse articles",
+      kinds: { ARTICLE: "Article", PERSON: "Person", EVENT: "Event", PLACE: "Place" },
+      remove: "Remove", removeLabel: (t: string) => `Remove ${t} from bookmarks`,
+      quizEmpty: "No quiz progress yet", quizHint: "Your results appear here after you finish a quiz.", quizCta: "Browse quizzes",
+      retake: "Retake", items: (n: number) => `${n} saved`,
+      step8: {
+        history: { title: "Reading history", hint: "Coming in Step 8. Nothing is recorded until then." },
+        lists: { title: "Reading lists", hint: "Coming in Step 8." },
+        notes: { title: "Highlights and notes", hint: "Coming in Step 8." },
+        downloads: { title: "Downloads", hint: "Offline reading is coming in Step 8." },
+      },
+    },
+  },
+} as const;

@@ -1,0 +1,20 @@
+.env
+.env.local
+.pgdata/
+.pg.log
+node_modules/
+.next/
+public/uploads/
+.uploads/
+
+# logs / scratch / local runtime
+*.log
+nohup.out
+.next-start.log
+.dev.log
+.start.log
+.pg.log
+*.tsbuildinfo
+next-env.d.ts.bak
+.DS_Store
+Thumbs.db

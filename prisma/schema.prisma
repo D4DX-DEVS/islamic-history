@@ -1,0 +1,1055 @@
+// Islamic History App (Malayalam) — schema v2. Maps to FRD §7 + the Next.js brief §6 model list.
+// Design notes:
+//  - Roles are an enum on User (5 fixed CMS roles, FRD §2.2) instead of a Role table: no runtime role editing is required.
+//  - Article text lives in ArticleTranslation (one row per language) so a language can be added without schema change.
+//  - Review approval is derived from ArticleReview rows (no duplicated reviewer columns on Article).
+//  - Auth.js (Step 6) tables: Account, Session, VerificationToken.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Users, roles, auth ─────────────
+enum AdminRole {
+  SUPER_ADMIN
+  CONTENT_EDITOR
+  TRANSLATOR
+  SCHOLARLY_REVIEWER
+  PUBLISHER
+}
+
+enum Lang {
+  ml
+  en
+}
+
+model User {
+  id               String     @id @default(cuid())
+  email            String?    @unique
+  emailVerified    DateTime?
+  phone            String?    @unique
+  name             String?
+  image            String?
+  passwordHash     String?
+  language         Lang       @default(ml)
+  adminRole        AdminRole?
+  twoFactorSecret  String?
+  twoFactorEnabled Boolean    @default(false)
+  lastTotpStep     Int? // replay protection: a TOTP time-step can be used once
+  recoveryCodeHashes String[] // hashed one-time 2FA recovery codes
+  sessionsValidAfter DateTime? // JWT sessions issued before this instant are rejected (set on password change / 2FA reset)
+  settings         Json       @default("{}") // reader theme, font size, notification prefs, simple mode, hijri adjust
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  deletedAt        DateTime?
+
+  accounts     Account[]
+  sessions     Session[]
+  bookmarks    Bookmark[]
+  notes        Note[]
+  highlights   Highlight[]
+  progress     ReadingProgress[]
+  history      ReadingHistory[]
+  readingLists ReadingList[]
+  quizAttempts QuizAttempt[]
+  pathProgress PathProgress[]
+  badges       UserBadge[]
+  feedback     Feedback[]
+  ratings      ArticleRating[]
+  donations    Donation[]
+  auditLogs    AuditLog[]
+  reviews      ArticleReview[]
+  searchLogs   SearchLog[]
+  media        Media[]
+  pushSubs     PushSubscription[]
+
+  @@index([adminRole])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires      DateTime
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+// ───────────── Media ─────────────
+enum MediaKind {
+  IMAGE
+  AUDIO
+  VIDEO
+  MAP
+  DOCUMENT
+}
+
+model Media {
+  id           String    @id @default(cuid())
+  kind         MediaKind
+  url          String
+  mimeType     String?
+  sizeBytes    Int?
+  captionMl    String?
+  captionEn    String?
+  credit       String? // required for images in CMS (FRD §9 licensing)
+  licence      String?
+  durationSec  Int?
+  uploadedById String?
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  eraCovers     Era[]
+  articleCovers Article[]  @relation("ArticleCover")
+  articleAudios Article[]  @relation("ArticleAudio")
+  timelineItems TimelineItem[]
+
+  @@index([kind])
+}
+
+// ───────────── Eras, topics, articles ─────────────
+model Era {
+  id         String  @id @default(cuid())
+  slug       String  @unique
+  nameMl     String
+  nameEn     String
+  introMl    String?
+  introEn    String?
+  startHijri Int?
+  endHijri   Int?
+  startGreg  Int?
+  endGreg    Int?
+  coverId    String?
+  cover      Media?  @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  sortOrder  Int     @default(0)
+  featured   Boolean @default(false)
+  published  Boolean @default(true)
+
+  topics    Topic[]
+  articles  Article[]
+  events    Event[]
+  dynasties Dynasty[]
+  maps      HistoricalMap[]
+  timeline  TimelineItem[]
+
+  @@index([sortOrder])
+}
+
+model Topic {
+  id        String    @id @default(cuid())
+  eraId     String
+  era       Era       @relation(fields: [eraId], references: [id], onDelete: Cascade)
+  slug      String    @unique
+  nameMl    String
+  nameEn    String
+  sortOrder Int       @default(0)
+  articles  Article[]
+
+  @@index([eraId, sortOrder])
+}
+
+enum ArticleStatus {
+  DRAFT
+  IN_TRANSLATION
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum TranslationStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DONE
+}
+
+model Article {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  eraId          String
+  era            Era           @relation(fields: [eraId], references: [id])
+  topicId        String?
+  topic          Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  sortOrder      Int           @default(0) // order within era (FR-19)
+  readingMinutes Int           @default(5)
+  coverId        String?
+  cover          Media?        @relation("ArticleCover", fields: [coverId], references: [id], onDelete: SetNull)
+  audioId        String?
+  audio          Media?        @relation("ArticleAudio", fields: [audioId], references: [id], onDelete: SetNull)
+  videoUrl       String?
+  status         ArticleStatus @default(DRAFT)
+  version        Int           @default(1)
+  publishedAt    DateTime?
+  scheduledAt    DateTime? // FR-92
+  dailyStory     Boolean       @default(false) // FR-08
+  featuredOn     DateTime? // "today's featured article"
+  isDemo         Boolean       @default(false) // sample content flag (never presented as verified)
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  translations ArticleTranslation[]
+  references   ArticleReference[]
+  versions     ArticleVersion[]
+  reviews      ArticleReview[]
+  people       ArticlePerson[]
+  events       ArticleEvent[]
+  places       ArticlePlace[]
+  glossary     ArticleGlossary[]
+  quizzes      Quiz[]
+  bookmarks    Bookmark[]
+  notes        Note[]
+  highlights   Highlight[]
+  progress     ReadingProgress[]
+  history      ReadingHistory[]
+  ratings      ArticleRating[]
+  pathItems    LearningPathItem[]
+  feedback     Feedback[]
+  listItems    ReadingListItem[]
+
+  @@index([eraId, sortOrder])
+  @@index([status, publishedAt])
+  @@index([scheduledAt])
+}
+
+model ArticleTranslation {
+  id            String            @id @default(cuid())
+  articleId     String
+  article       Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  lang          Lang
+  title         String
+  summary       String?
+  keyPoints     String[] // FR-105: 3–5 points
+  body          Json? // block document, see src/lib/content/types.ts `Block`
+  detailedBody  Json? // FR-18 optional detailed version
+  status        TranslationStatus @default(NOT_STARTED)
+  translatedById String?
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([articleId, lang])
+}
+
+model ArticleVersion {
+  id         String   @id @default(cuid())
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  version    Int
+  snapshot   Json // translations + status at that time
+  authorId   String?
+  authorName String?
+  createdAt  DateTime @default(now())
+
+  @@unique([articleId, version])
+}
+
+enum ReviewVerdict {
+  COMMENT
+  CHANGES_REQUESTED
+  APPROVED
+}
+
+// Reviewer comments (FR-91) and approval records (FR-90). The "Reviewed by" label is derived from the latest APPROVED row.
+model ArticleReview {
+  id        String        @id @default(cuid())
+  articleId String
+  article   Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  reviewerId String
+  reviewer  User          @relation(fields: [reviewerId], references: [id])
+  version   Int // article version reviewed
+  anchor    String? // block id the comment refers to
+  body      String?
+  verdict   ReviewVerdict @default(COMMENT)
+  resolved  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@index([articleId, createdAt])
+}
+
+// ───────────── Entities ─────────────
+enum PersonCategory {
+  PROPHET
+  SAHABA
+  AHL_BAYT
+  CALIPH
+  SCHOLAR
+  RULER
+  SCIENTIST
+  KERALA_FIGURE
+  OTHER
+}
+
+model Person {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  nameMl         String
+  nameAr         String?
+  nameEn         String
+  alternateNames String[] // spelling variants for search (FR-43)
+  titleMl        String?
+  titleEn        String?
+  kunya          String?
+  birthHijri     Int?
+  deathHijri     Int?
+  birthGreg      Int?
+  deathGreg      Int?
+  birthPlaceId   String?
+  birthPlace     Place?         @relation("PersonBirthPlace", fields: [birthPlaceId], references: [id], onDelete: SetNull)
+  category       PersonCategory @default(OTHER)
+  roleMl         String?
+  roleEn         String?
+  bioMl          String?
+  bioEn          String?
+  published      Boolean        @default(true)
+  isDemo         Boolean        @default(false)
+
+  articles      ArticlePerson[]
+  events        EventPerson[]
+  dynastyRulers DynastyRuler[]
+  relationsFrom PersonRelation[] @relation("RelFrom")
+  relationsTo   PersonRelation[] @relation("RelTo")
+  teachers      PersonTeacher[]  @relation("Student")
+  students      PersonTeacher[]  @relation("Teacher")
+  refs          ReferenceLink[]
+  bookmarks     Bookmark[]
+
+  @@index([category])
+}
+
+enum RelationKind {
+  FATHER
+  MOTHER
+  SPOUSE
+  CHILD
+  SIBLING
+  OTHER
+}
+
+model PersonRelation {
+  id     String       @id @default(cuid())
+  fromId String
+  from   Person       @relation("RelFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId   String
+  to     Person       @relation("RelTo", fields: [toId], references: [id], onDelete: Cascade)
+  kind   RelationKind
+  noteMl String?
+  noteEn String?
+
+  @@unique([fromId, toId, kind])
+}
+
+model PersonTeacher {
+  teacherId String
+  teacher   Person @relation("Teacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Person @relation("Student", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([teacherId, studentId])
+}
+
+enum EventType {
+  BATTLE
+  TREATY
+  CONQUEST
+  FOUNDING
+  MIGRATION
+  SCHOLARLY
+  RELIGIOUS
+  OTHER
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  eraId          String?
+  era            Era?      @relation(fields: [eraId], references: [id], onDelete: SetNull)
+  nameMl         String
+  nameEn         String
+  type           EventType @default(OTHER)
+  region         String?
+  yearHijri      Int?
+  hijriMonth     Int? // 1–12, for "On this day" (FR-60)
+  hijriDay       Int?
+  yearGreg       Int?
+  gregMonth      Int?
+  gregDay        Int?
+  placeId        String?
+  place          Place?    @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  descriptionMl  String?
+  descriptionEn  String?
+  causesMl       String?
+  causesEn       String?
+  outcomeMl      String?
+  outcomeEn      String?
+  significanceMl String?
+  significanceEn String?
+  published      Boolean   @default(true)
+  isDemo         Boolean   @default(false)
+
+  people    EventPerson[]
+  articles  ArticleEvent[]
+  mapPins   MapMarker[]
+  timeline  TimelineItem[]
+  refs      ReferenceLink[]
+  bookmarks Bookmark[]
+
+  @@index([hijriMonth, hijriDay])
+  @@index([gregMonth, gregDay])
+  @@index([yearHijri])
+  @@index([eraId])
+}
+
+model EventPerson {
+  eventId  String
+  event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId String
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, personId])
+}
+
+model Place {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameMl        String
+  nameAr        String?
+  nameEn        String
+  region        String?
+  lat           Float?
+  lng           Float?
+  descriptionMl String?
+  descriptionEn String?
+  historyMl     String?
+  historyEn     String?
+  published     Boolean  @default(true)
+  isDemo        Boolean  @default(false)
+
+  events    Event[]
+  births    Person[]       @relation("PersonBirthPlace")
+  articles  ArticlePlace[]
+  mapPins   MapMarker[]
+  bookmarks Bookmark[]
+}
+
+model Dynasty {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  eraId         String?
+  era           Era?    @relation(fields: [eraId], references: [id], onDelete: SetNull)
+  nameMl        String
+  nameEn        String
+  startHijri    Int?
+  endHijri      Int?
+  capital       String?
+  descriptionMl String?
+  descriptionEn String?
+
+  rulers DynastyRuler[]
+  maps   HistoricalMap[]
+}
+
+model DynastyRuler {
+  dynastyId String
+  dynasty   Dynasty @relation(fields: [dynastyId], references: [id], onDelete: Cascade)
+  personId  String
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  order     Int     @default(0)
+
+  @@id([dynastyId, personId])
+}
+
+// ───────────── Timeline ─────────────
+// Timeline entries (FR-97). An item normally points at an Event and inherits its dates; standalone items carry their own.
+model TimelineItem {
+  id        String    @id @default(cuid())
+  eventId   String?
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eraId     String
+  era       Era       @relation(fields: [eraId], references: [id], onDelete: Cascade)
+  titleMl   String?
+  titleEn   String?
+  yearHijri Int?
+  yearGreg  Int?
+  type      EventType @default(OTHER)
+  region    String?
+  imageId   String?
+  image     Media?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  sortOrder Int       @default(0)
+
+  @@index([eraId])
+  @@index([yearHijri])
+}
+
+// ───────────── References (FRD §9) ─────────────
+enum ReferenceKind {
+  QURAN
+  HADITH
+  BOOK
+  WEB
+}
+
+model Reference {
+  id       String        @id @default(cuid())
+  kind     ReferenceKind @default(BOOK)
+  title    String
+  author   String?
+  volume   String?
+  page     String?
+  number   String? // hadith number or ayah "2:255"
+  url      String?
+  note     String?
+  disputed Boolean       @default(false) // weak/disputed reports must be labelled (FRD §9)
+
+  articles ArticleReference[]
+  links    ReferenceLink[]
+}
+
+model ArticleReference {
+  articleId   String
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  referenceId String
+  reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  order       Int       @default(0)
+
+  @@id([articleId, referenceId])
+}
+
+model ReferenceLink {
+  id          String    @id @default(cuid())
+  referenceId String
+  reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  eventId     String?
+  event       Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId    String?
+  person      Person?   @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model ArticlePerson {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  personId  String
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, personId])
+}
+
+model ArticleEvent {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, eventId])
+}
+
+model ArticlePlace {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  placeId   String
+  place     Place   @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, placeId])
+}
+
+// ───────────── Glossary ─────────────
+model GlossaryTerm {
+  id       String            @id @default(cuid())
+  slug     String            @unique
+  termMl   String
+  termAr   String?
+  termEn   String
+  shortMl  String
+  shortEn  String?
+  fullMl   String?
+  fullEn   String?
+  articles ArticleGlossary[]
+
+  @@index([termMl])
+}
+
+model ArticleGlossary {
+  articleId String
+  article   Article      @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  termId    String
+  term      GlossaryTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, termId])
+}
+
+// ───────────── Maps ─────────────
+model HistoricalMap {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  eraId     String?
+  era       Era?     @relation(fields: [eraId], references: [id], onDelete: SetNull)
+  dynastyId String?
+  dynasty   Dynasty? @relation(fields: [dynastyId], references: [id], onDelete: SetNull)
+  nameMl    String
+  nameEn    String
+  year      Int? // AH year, for the Phase-3 time slider
+  centerLat Float    @default(25)
+  centerLng Float    @default(45)
+  zoom      Int      @default(4)
+  borders   Json? // GeoJSON; only verified historical data (never modern borders)
+
+  routes  MapRoute[]
+  markers MapMarker[]
+}
+
+model MapMarker {
+  id      String        @id @default(cuid())
+  mapId   String
+  map     HistoricalMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  eventId String?
+  event   Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  placeId String?
+  place   Place?        @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  labelMl String
+  labelEn String?
+  lat     Float
+  lng     Float
+}
+
+model MapRoute {
+  id     String        @id @default(cuid())
+  mapId  String
+  map    HistoricalMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  nameMl String
+  nameEn String?
+  kind   String        @default("hijra") // hijra | trade | expansion
+  path   Json // [[lat,lng],...]
+}
+
+// ───────────── Quizzes & learning paths ─────────────
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  MATCH_PAIRS
+  ORDER_EVENTS
+}
+
+model Quiz {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  titleMl   String
+  titleEn   String?
+  articleId String?
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  published Boolean @default(true)
+  isDemo    Boolean @default(false)
+
+  questions Question[]
+  attempts  QuizAttempt[]
+  pathItems LearningPathItem[]
+}
+
+model Question {
+  id            String       @id @default(cuid())
+  quizId        String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  type          QuestionType
+  promptMl      String
+  promptEn      String?
+  explanationMl String?
+  explanationEn String?
+  linkArticleId String?
+  sortOrder     Int          @default(0)
+
+  answers Answer[]
+
+  @@index([quizId, sortOrder])
+}
+
+// Answer rows by question type:
+//  MCQ / TRUE_FALSE : choices, isCorrect marks the right one (TRUE_FALSE has two rows).
+//  MATCH_PAIRS      : textMl/En = left item, matchMl/En = its right-hand partner.
+//  ORDER_EVENTS     : items in `sortOrder` = correct order.
+model Answer {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  textMl     String
+  textEn     String?
+  matchMl    String?
+  matchEn    String?
+  isCorrect  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+
+  @@index([questionId, sortOrder])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score     Int
+  total     Int
+  answers   Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model LearningPath {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  titleMl       String
+  titleEn       String?
+  descriptionMl String?
+  descriptionEn String?
+  certificate   Boolean @default(false)
+  featured      Boolean @default(false)
+  published     Boolean @default(true)
+  isDemo        Boolean @default(false)
+
+  items    LearningPathItem[]
+  progress PathProgress[]
+}
+
+model LearningPathItem {
+  id        String       @id @default(cuid())
+  pathId    String
+  path      LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  sortOrder Int
+  articleId String?
+  article   Article?     @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  quizId    String?
+  quiz      Quiz?        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([pathId, sortOrder])
+}
+
+model PathProgress {
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathId           String
+  path             LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  completedItemIds String[]
+  completedAt      DateTime?
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([userId, pathId])
+}
+
+model Badge {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  nameMl        String
+  nameEn        String
+  descriptionMl String?
+  users         UserBadge[]
+}
+
+model UserBadge {
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  earnedAt DateTime @default(now())
+
+  @@id([userId, badgeId])
+}
+
+// ───────────── Library (user data) ─────────────
+enum BookmarkTarget {
+  ARTICLE
+  PERSON
+  EVENT
+  PLACE
+}
+
+model Bookmark {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  target    BookmarkTarget
+  articleId String?
+  article   Article?       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  personId  String?
+  person    Person?        @relation(fields: [personId], references: [id], onDelete: Cascade)
+  eventId   String?
+  event     Event?         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  placeId   String?
+  place     Place?         @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@index([userId, createdAt])
+  @@unique([userId, articleId])
+  @@unique([userId, personId])
+  @@unique([userId, eventId])
+  @@unique([userId, placeId])
+}
+
+model ReadingList {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime          @default(now())
+  items     ReadingListItem[]
+
+  @@index([userId])
+}
+
+model ReadingListItem {
+  listId    String
+  list      ReadingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article     @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  addedAt   DateTime    @default(now())
+
+  @@id([listId, articleId])
+}
+
+model Highlight {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId   String
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  lang        Lang     @default(ml)
+  text        String
+  blockId     String?
+  startOffset Int?
+  endOffset   Int?
+  color       String   @default("amber")
+  note        String? // FR-56
+  createdAt   DateTime @default(now())
+
+  @@index([userId, articleId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String?
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model ReadingProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  percent   Int      @default(0)
+  completed Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, articleId])
+}
+
+model ReadingHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  readAt    DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+// ───────────── Engagement ─────────────
+model ArticleRating {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  helpful   Boolean
+
+  @@unique([userId, articleId])
+}
+
+enum FeedbackKind {
+  ERROR_FACT
+  ERROR_SPELLING
+  ERROR_TRANSLATION
+  ERROR_MEDIA
+  TOPIC_SUGGESTION
+  GENERAL
+}
+
+enum FeedbackStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  FIXED
+  CLOSED
+}
+
+// Reader error reports (FR-75), topic suggestions (FR-77), contact messages (FR-78 -> kind GENERAL).
+model Feedback {
+  id           String         @id @default(cuid())
+  userId       String?
+  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  articleId    String?
+  article      Article?       @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  kind         FeedbackKind
+  selectedText String?
+  comment      String
+  contactName  String?
+  contactEmail String?
+  status       FeedbackStatus @default(NEW)
+  assigneeId   String?
+  createdAt    DateTime       @default(now())
+
+  @@index([status, createdAt])
+  @@index([articleId])
+}
+
+model SearchLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  query     String
+  results   Int
+  createdAt DateTime @default(now())
+
+  @@index([query])
+  @@index([createdAt])
+}
+
+// ───────────── Notifications, banners, donations ─────────────
+model Notification {
+  id          String    @id @default(cuid())
+  titleMl     String
+  titleEn     String?
+  bodyMl      String
+  bodyEn      String?
+  audience    String    @default("all") // all | guests | signed_in
+  kind        String    @default("announcement") // daily_story | on_this_day | announcement | reminder
+  articleId   String?
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  deliveredCount Int    @default(0)
+  failedCount    Int    @default(0)
+  createdById String?
+  createdAt   DateTime  @default(now())
+}
+
+// Web Push subscription (FR-63..65). One row per browser/device; guests may subscribe (userId null).
+model PushSubscription {
+  id           String    @id @default(cuid())
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint     String    @unique
+  p256dh       String
+  auth         String
+  locale       Lang      @default(ml)
+  dailyStory   Boolean   @default(true)
+  onThisDay    Boolean   @default(true)
+  reminders    Boolean   @default(true)
+  notifyTime   String    @default("07:00") // HH:mm in Asia/Kolkata (FR-64)
+  lastSentAt   DateTime?
+  lastDailyOn  String? // YYYY-MM-DD already served, prevents duplicates
+  failureCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Banner {
+  id         String    @id @default(cuid())
+  titleMl    String
+  titleEn    String?
+  subtitleMl String?
+  subtitleEn String?
+  linkUrl    String?
+  active     Boolean   @default(true)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  sortOrder  Int       @default(0)
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+model Donation {
+  id          String         @id @default(cuid())
+  userId      String?
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  amountInr   Int
+  monthly     Boolean        @default(false)
+  email       String?
+  provider    String? // see docs/INTEGRATIONS.md
+  providerRef String?
+  status      DonationStatus @default(PENDING)
+  createdAt   DateTime       @default(now())
+}
+
+// ───────────── CMS support ─────────────
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String // e.g. article.create, article.approve, article.publish
+  entity    String
+  entityId  String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model AppSetting {
+  key   String @id
+  value Json
+}

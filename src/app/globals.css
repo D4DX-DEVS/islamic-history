@@ -1,0 +1,11 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --bg:#FDF3DF; --card:#FFF9EC; --line:#EBD3A6; --ink:#2A1A10; --accent:#E59A33; --brand:#3A2214; --muted:#6A4A32; }
+[data-theme="sepia"] { --bg:#F4ECD8; --card:#FBF5E6; --ink:#3B2F1E; }
+[data-theme="dark"] { --bg:#1B120C; --card:#26180F; --line:#4A3322; --ink:#F3E6CC; --brand:#FFD58A; --muted:#C9AE85; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body),var(--font-ar),'Noto Serif Malayalam',serif; }
+.arabic { font-family:var(--font-ar),Amiri,serif; direction:rtl; text-align:right; font-size:1.35em; line-height:2.1; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:18px; }
+.btn { min-height:44px; padding:0 18px; border-radius:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.btn-primary { background:#3A2214; color:#FDF3DF; border:0; }
+.btn-ghost { background:transparent; border:1px solid #DDBF86; color:var(--ink); }
