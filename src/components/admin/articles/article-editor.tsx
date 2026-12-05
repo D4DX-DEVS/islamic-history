@@ -155,7 +155,7 @@ export function ArticleEditor({ data, eras }: { data: EditorData; eras: EraOpt[]
 
         <aside aria-label="Article settings" className="min-w-0 self-start rounded-card border border-cream-300 bg-cream-50 p-4 lg:sticky lg:top-4">
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="mb-4 flex flex-wrap">
+            <TabsList className="mb-4 grid w-full grid-cols-2 gap-1 rounded-2xl [&>button]:w-full">
               <TabsTrigger value="details">Details</TabsTrigger><TabsTrigger value="links">Sources &amp; links</TabsTrigger>
               <TabsTrigger value="review">Review{data.reviews.some((r) => !r.resolved && r.verdict === "COMMENT") ? " •" : ""}</TabsTrigger><TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
