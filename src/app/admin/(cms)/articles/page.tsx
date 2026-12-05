@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Table, Td, Th } from "@/components/ui/table";
 import { StatusBadge } from "@/components/admin/articles/status-badge";
+import { ArticleSearchInput } from "@/components/admin/articles/article-search-input";
 import { STATUS_LABEL, TRANSLATION_LABEL } from "@/i18n/strings-admin-articles";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +68,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           <form method="get" action="/admin/articles" className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-cream-300 bg-cream-50 p-4">
             {sp.status && <input type="hidden" name="status" value={sp.status} />}
             <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-sm font-semibold">Search title
-              <Input name="q" defaultValue={sp.q ?? ""} placeholder="Malayalam or English title" />
+              <Suspense fallback={<Input name="q" defaultValue={sp.q ?? ""} placeholder="Malayalam or English title" />}>
+                <ArticleSearchInput placeholder="Malayalam or English title" />
+              </Suspense>
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">Era
               <Select name="era" defaultValue={sp.era ?? ""}><option value="">All eras</option>{eras.map((e) => <option key={e.slug} value={e.slug}>{e.nameEn}</option>)}</Select>
