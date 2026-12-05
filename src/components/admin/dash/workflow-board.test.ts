@@ -21,8 +21,9 @@ describe("WorkflowBoard (compact, identical columns, Read More navigation)", () 
       const lis = out.match(/<li class="[^"]*"/g)!;
       expect(lis).toHaveLength(7);
       expect(new Set(lis).size).toBe(1); // every column has exactly the same class list => same width/height rules
-      expect(lis[0]).toContain("h-40");
-      expect(out).toContain("grid-cols-7");
+      expect(lis[0]).toContain("h-72");
+      expect(out).toContain("xl:grid-cols-4");
+      expect(out).not.toContain("overflow-x-auto"); // never scrolls sideways
     }
   });
 
@@ -53,9 +54,9 @@ describe("WorkflowBoard (compact, identical columns, Read More navigation)", () 
     expect((all.match(/>Read More</g) ?? []).length).toBe(7);
   });
 
-  it("clamps long titles to two lines and exposes the full title as a tooltip, without any popup/expand control", () => {
+  it("clamps long titles to three lines and exposes the full title as a tooltip, without any popup/expand control", () => {
     const out = html([3, 3, 3, 3, 3, 3, 3], true);
-    expect(out).toContain("line-clamp-2");
+    expect(out).toContain("line-clamp-3");
     expect(out).toContain(`title="${"x".repeat(400)}"`);
     expect(out).not.toContain("aria-expanded");
     expect(out).not.toContain("<button");
