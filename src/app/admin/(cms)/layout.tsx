@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { CMS_NAV } from "@/components/admin/nav";
+import { cookies } from "next/headers";
+import { CMS_NAV, NAV_COOKIE } from "@/components/admin/nav";
 import { requireAdmin } from "@/server/session";
 import { SignOutForm } from "@/components/site/sign-out-form";
 import { can } from "@/lib/rbac";
@@ -12,8 +13,10 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
     .map((g) => ({ ...g, items: g.items.filter((i) => !i.cap || can(user.role, i.cap)) }))
     .filter((g) => g.items.length > 0);
   const t = A.en;
+  const navCollapsed = (await cookies()).get(NAV_COOKIE)?.value === "collapsed";
   return (
     <AdminShell
+      initialCollapsed={navCollapsed}
       roleLabel={t.roles[user.role] ?? user.role}
       userLabel={user.name || user.email || ""}
       nav={nav}

@@ -8,6 +8,9 @@ export type NavIcon =
 export type NavItem = { href: string; label: string; icon: NavIcon; cap?: Capability; exact?: boolean };
 export type NavGroup = { title: string; items: NavItem[] };
 
+/** Cookie that remembers a collapsed CMS sidebar ("collapsed" | "open"); read by the CMS layout so a reload shows no flash. */
+export const NAV_COOKIE = "cms_nav";
+
 export const CMS_NAV: NavGroup[] = [
   { title: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: "dashboard", exact: true }, { href: "/admin/analytics", label: "Analytics", icon: "analytics", cap: "analytics.view" }] },
   { title: "Content", items: [
