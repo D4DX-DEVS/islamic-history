@@ -55,7 +55,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="grid gap-4 lg:grid-cols-2">
         {d.reportQueue && (
-          <Panel title="New error reports" action={<Link className="text-sm font-semibold text-brown-500 underline" href="/admin/reports">Open queue ({d.reportQueue.newCount})</Link>}>
+          <Panel compact title="New error reports" action={<Link className="text-sm font-semibold text-brown-500 underline" href="/admin/reports">Open queue ({d.reportQueue.newCount})</Link>}>
             {d.reportQueue.items.length === 0 ? <Muted>No new reports.</Muted> : (
               <ul className="space-y-1.5">
                 {d.reportQueue.items.map((r) => (
@@ -66,7 +66,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </Panel>
         )}
         {d.activity && (
-          <Panel title="Recent activity" action={<Link className="text-sm font-semibold text-brown-500 underline" href="/admin/audit">Audit log</Link>}>
+          <Panel compact title="Recent activity" action={<Link className="text-sm font-semibold text-brown-500 underline" href="/admin/audit">Audit log</Link>}>
             {d.activity.length === 0 ? <Muted>No activity recorded yet.</Muted> : (
               <ul className="space-y-1.5 text-sm">
                 {d.activity.map((a) => (
