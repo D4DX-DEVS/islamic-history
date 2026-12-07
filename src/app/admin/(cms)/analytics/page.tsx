@@ -35,12 +35,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <p className="mt-2 text-sm text-brown-600">{total === 0 ? "No searches in this period." : `${fmtNum(noRes)} of ${fmtNum(total)} searches (${Math.round((noRes / total) * 100)}%) found nothing.`}</p>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Panel title="Top searches with no results">
-          {a.topNoResults.length === 0 ? <Muted>None in this period.</Muted> : (
-            <table className="w-full text-left text-sm"><caption className="sr-only">Searches with no results</caption><thead><tr><th scope="col" className="py-1">Query</th><th scope="col" className="py-1 text-right">Count</th></tr></thead>
-              <tbody>{a.topNoResults.map((n) => <tr key={n.query}><td className="border-t border-cream-300/60 py-1">{n.query}</td><td className="border-t border-cream-300/60 py-1 text-right">{n.count}</td></tr>)}</tbody></table>
-          )}
-        </Panel>
         <Panel title="Most helpful articles (all time)">
           {a.helpful.length === 0 ? <Muted>No ratings yet.</Muted> : (
             <table className="w-full text-left text-sm"><caption className="sr-only">Articles by helpful votes</caption><thead><tr><th scope="col" className="py-1">Article</th><th scope="col" className="py-1 text-right">Helpful votes</th></tr></thead>
