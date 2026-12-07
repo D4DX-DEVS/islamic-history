@@ -26,8 +26,10 @@ type ShellProps = {
 export function AdminShell({ roleLabel, userLabel, nav, signOut, children }: ShellProps) {
   const path = usePathname();
   return (
-    <div className="min-h-screen bg-cream-100 font-ui">
-      <header className="flex flex-wrap items-center justify-between gap-3.5 bg-brown-900 px-7 py-3 text-cream">
+    // md+: the shell is exactly one screen tall and never scrolls itself; the sidebar and the main content each scroll on
+    // their own. Phones keep the original stacked layout (menu, then page) with normal page scrolling.
+    <div className="flex min-h-screen flex-col bg-cream-100 font-ui md:h-screen md:overflow-hidden">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3.5 bg-brown-900 px-7 py-3 text-cream">
         <span className="flex items-center gap-3 text-amber-soft">
           <Moon size={28} strokeWidth={1.8} aria-hidden />
           <span className="text-lg font-bold text-cream">Islamic History · CMS</span>
@@ -39,8 +41,10 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, children }: She
           {signOut}
         </span>
       </header>
-      <div className="flex flex-wrap">
-        <nav aria-label="CMS" className="flex min-h-[700px] flex-[0_0_250px] flex-col gap-0.5 self-stretch bg-brown p-3.5 max-md:min-h-0 max-md:flex-[1_1_100%]">
+      {/* md+: the sidebar/content row fills the rest of the screen (min-h-0 lets it shrink so its children can scroll). */}
+      <div className="flex flex-wrap md:min-h-0 md:flex-1 md:flex-nowrap">
+        <nav aria-label="CMS" className="flex flex-[0_0_250px] flex-col gap-0.5 self-stretch bg-brown p-3.5 max-md:flex-[1_1_100%] md:relative md:overflow-y-auto">
+
           {nav.map((g) => (
             <div key={g.title} className="mb-2">
               <div className="px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-amber-soft/70">{g.title}</div>
@@ -62,7 +66,9 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, children }: She
             </div>
           ))}
         </nav>
-        <main className="min-w-0 flex-[1_1_640px] p-7 sm:p-8">{children}</main>
+        {/* md:relative keeps absolutely positioned helpers (screen-reader-only labels) inside this scroll area, so they
+            cannot stretch the window and bring back page-level scrolling. */}
+        <main className="min-w-0 flex-[1_1_640px] p-7 sm:p-8 md:relative md:overflow-y-auto">{children}</main>
       </div>
     </div>
   );
