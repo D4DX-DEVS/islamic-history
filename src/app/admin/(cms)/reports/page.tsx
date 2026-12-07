@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { requireAdmin } from "@/server/session";
 import { getReport, listReports, REPORT_KINDS, REPORT_STATUSES } from "@/server/cms/reports";
@@ -32,13 +33,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <h1 className="mb-4 text-[28px] font-bold text-brown">Error reports</h1>
-      <form method="get" className="mb-4 grid gap-3 rounded-card border border-cream-300 bg-cream-50 p-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filter reports">
-        <label className="text-sm font-semibold">Search<Input name="q" defaultValue={sp.q ?? ""} maxLength={100} placeholder="Comment, text, name" /></label>
-        <label className="text-sm font-semibold">Status<Select name="status" defaultValue={sp.status ?? ""}><option value="">All</option>{REPORT_STATUSES.map((s) => <option key={s} value={s}>{REPORT_STATUS_LABEL[s]}</option>)}</Select></label>
-        <label className="text-sm font-semibold">Kind<Select name="kind" defaultValue={sp.kind ?? ""}><option value="">All</option>{REPORT_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select></label>
-        <label className="text-sm font-semibold">Article<Select name="article" defaultValue={sp.article ?? ""}><option value="">All</option>{list.articleSlugs.map((s) => <option key={s} value={s}>{s}</option>)}</Select></label>
+      <Form action="/admin/reports" className="mb-4 grid gap-3 rounded-card border border-cream-300 bg-cream-50 p-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filter reports">
+        <label className="text-sm font-semibold">Search<Input key={sp.q ?? ""} name="q" defaultValue={sp.q ?? ""} maxLength={100} placeholder="Comment, text, name" /></label>
+        <label className="text-sm font-semibold">Status<Select key={sp.status ?? ""} name="status" defaultValue={sp.status ?? ""}><option value="">All</option>{REPORT_STATUSES.map((s) => <option key={s} value={s}>{REPORT_STATUS_LABEL[s]}</option>)}</Select></label>
+        <label className="text-sm font-semibold">Kind<Select key={sp.kind ?? ""} name="kind" defaultValue={sp.kind ?? ""}><option value="">All</option>{REPORT_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select></label>
+        <label className="text-sm font-semibold">Article<Select key={sp.article ?? ""} name="article" defaultValue={sp.article ?? ""}><option value="">All</option>{list.articleSlugs.map((s) => <option key={s} value={s}>{s}</option>)}</Select></label>
         <div className="flex items-end gap-2"><Button type="submit" size="sm">Filter</Button><Link href="/admin/reports" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold underline">Reset</Link></div>
-      </form>
+      </Form>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <div>

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { AdminRole } from "@prisma/client";
 import { auth } from "@/auth";
@@ -24,6 +25,13 @@ const toCurrent = (u: UserRow): CurrentUser => ({
   id: u.id, name: u.name, email: u.email, phone: u.phone, image: u.image, role: u.adminRole, language: u.language, settings: u.settings, hasPassword: !!u.passwordHash,
 });
 
+// Per-request memo (React cache) used only by requireAdmin: the CMS layout and its page both call it, and auth() re-reads
+// the role from the DB each time, so one shared read per request halves that work. Nothing is kept between requests,
+// so role changes, 2FA resets and revocations still apply on the next click. Server actions never call requireAdmin
+// (they use getAdminActor / getCurrentUser, which stay uncached), so an action cannot leave a stale row behind.
+const sessionOnce = cache(() => auth());
+const userRowOnce = cache((id: string) => db.user.findUnique({ where: { id } }));
+
 /** Signed-in user from the DB (never trusts the token for role). Null for guests. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const s = await auth();
@@ -40,9 +48,9 @@ export async function requireUser(): Promise<CurrentUser> {
 
 /** CMS gate: valid session, role present in DB, 2FA enabled, session younger than 12h, optional capability. */
 export async function requireAdmin(cap?: Capability): Promise<CurrentUser & { role: AdminRole }> {
-  const s = await auth();
+  const s = await sessionOnce();
   if (!s?.user?.id) redirect("/admin/login");
-  const u = await db.user.findUnique({ where: { id: s.user.id } });
+  const u = await userRowOnce(s.user.id);
   if (!u || u.deletedAt || !u.adminRole || !u.twoFactorEnabled) redirect("/admin/login");
   if (!s.signedInAt || Date.now() - s.signedInAt > ADMIN_SESSION_MAX_MS) redirect("/admin/login?expired=1");
   if (cap && !can(u.adminRole, cap)) redirect("/admin?denied=1");

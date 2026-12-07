@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
@@ -65,7 +66,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
             ))}
           </nav>
 
-          <form method="get" action="/admin/articles" className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-cream-300 bg-cream-50 p-4">
+          <Form action="/admin/articles" className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-cream-300 bg-cream-50 p-4">
             {sp.status && <input type="hidden" name="status" value={sp.status} />}
             <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-sm font-semibold">Search title
               <Suspense fallback={<Input name="q" defaultValue={sp.q ?? ""} placeholder="Malayalam or English title" />}>
@@ -73,19 +74,19 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               </Suspense>
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">Era
-              <Select name="era" defaultValue={sp.era ?? ""}><option value="">All eras</option>{eras.map((e) => <option key={e.slug} value={e.slug}>{e.nameEn}</option>)}</Select>
+              <Select key={sp.era ?? ""} name="era" defaultValue={sp.era ?? ""}><option value="">All eras</option>{eras.map((e) => <option key={e.slug} value={e.slug}>{e.nameEn}</option>)}</Select>
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">Topic
-              <Select name="topic" defaultValue={sp.topic ?? ""}><option value="">All topics</option>{topics.map((t) => <option key={t.slug} value={t.slug}>{t.nameEn}</option>)}</Select>
+              <Select key={sp.topic ?? ""} name="topic" defaultValue={sp.topic ?? ""}><option value="">All topics</option>{topics.map((t) => <option key={t.slug} value={t.slug}>{t.nameEn}</option>)}</Select>
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">English translation
-              <Select name="en" defaultValue={sp.en ?? ""}><option value="">Any</option>{Object.entries(TRANSLATION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+              <Select key={sp.en ?? ""} name="en" defaultValue={sp.en ?? ""}><option value="">Any</option>{Object.entries(TRANSLATION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
             </label>
             <Button type="submit" variant="outline" size="sm">Filter</Button>
             {(sp.q || sp.era || sp.topic || sp.en) && (
               <Button asChild variant="ghost" size="sm"><Link href={href({ q: undefined, era: undefined, topic: undefined, en: undefined, page: undefined })}>Clear</Link></Button>
             )}
-          </form>
+          </Form>
 
           {result.items.length === 0 ? (
             <EmptyState title="No articles match" hint="Change the filters or create a new article." />

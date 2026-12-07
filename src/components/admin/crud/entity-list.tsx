@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleSearchInput } from "@/components/admin/articles/article-search-input";
@@ -48,7 +49,7 @@ export function EntityList({ def, rows, total, page, pages, params, options, can
   const optsFor = (f: (typeof filterFields)[number]): Opt[] => (f.type === "boolean" ? [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] : f.options ?? options[f.name] ?? []);
   return (
     <>
-      <form method="get" action={`/admin/${def.key}`} role="search" className="mb-4 flex flex-wrap items-end gap-3">
+      <Form action={`/admin/${def.key}`} role="search" className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
           <label htmlFor="q" className="text-sm font-semibold">Search</label>
           <Suspense fallback={<Input id="q" name="q" defaultValue={params.q} placeholder={`Search ${def.plural.toLowerCase()}…`} />}>
@@ -58,7 +59,7 @@ export function EntityList({ def, rows, total, page, pages, params, options, can
         {filterFields.map((f) => (
           <div key={f.name} className="flex flex-col gap-1.5">
             <label htmlFor={`f_${f.name}`} className="text-sm font-semibold">{f.label}</label>
-            <Select id={`f_${f.name}`} name={`f_${f.name}`} defaultValue={params.filters[f.name] ?? ""} className="min-w-36">
+            <Select key={params.filters[f.name] ?? ""} id={`f_${f.name}`} name={`f_${f.name}`} defaultValue={params.filters[f.name] ?? ""} className="min-w-36">
               <option value="">All</option>
               {optsFor(f).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </Select>
@@ -67,7 +68,7 @@ export function EntityList({ def, rows, total, page, pages, params, options, can
         {params.sort && <><input type="hidden" name="sort" value={params.sort} /><input type="hidden" name="dir" value={params.dir} /></>}
         <Button type="submit" size="sm">Apply</Button>
         {filtered && <Button asChild variant="ghost" size="sm"><Link href={`/admin/${def.key}`}>Clear</Link></Button>}
-      </form>
+      </Form>
 
       {rows.length === 0 ? (
         <EmptyState

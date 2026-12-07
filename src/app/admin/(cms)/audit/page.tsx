@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { requireAdmin } from "@/server/session";
 import { listAudit } from "@/server/cms/audit";
@@ -29,14 +30,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         <h1 className="text-[28px] font-bold text-brown">Audit log</h1>
         <a href={`/admin/audit/export${qs(filters)}`} className="inline-flex min-h-11 items-center rounded-xl border-2 border-brown px-4 text-sm font-bold text-brown hover:bg-cream-200">Export CSV (current filter, max 5,000 rows)</a>
       </div>
-      <form method="get" aria-label="Filter audit log" className="mb-4 grid gap-3 rounded-card border border-cream-300 bg-cream-50 p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <label className="text-sm font-semibold">Actor<Select name="actor" defaultValue={sp.actor ?? ""}><option value="">Anyone</option>{r.actors.map((a) => <option key={a.id} value={a.id}>{a.name || a.email}</option>)}</Select></label>
-        <label className="text-sm font-semibold">Action starts with<Input name="action" defaultValue={sp.action ?? ""} maxLength={80} placeholder="article." /></label>
-        <label className="text-sm font-semibold">Entity<Select name="entity" defaultValue={sp.entity ?? ""}><option value="">Any</option>{r.entities.map((e) => <option key={e} value={e}>{e}</option>)}</Select></label>
-        <label className="text-sm font-semibold">From<Input type="date" name="from" defaultValue={sp.from ?? ""} /></label>
-        <label className="text-sm font-semibold">To<Input type="date" name="to" defaultValue={sp.to ?? ""} /></label>
+      <Form action="/admin/audit" aria-label="Filter audit log" className="mb-4 grid gap-3 rounded-card border border-cream-300 bg-cream-50 p-4 sm:grid-cols-2 lg:grid-cols-6">
+        <label className="text-sm font-semibold">Actor<Select key={sp.actor ?? ""} name="actor" defaultValue={sp.actor ?? ""}><option value="">Anyone</option>{r.actors.map((a) => <option key={a.id} value={a.id}>{a.name || a.email}</option>)}</Select></label>
+        <label className="text-sm font-semibold">Action starts with<Input key={sp.action ?? ""} name="action" defaultValue={sp.action ?? ""} maxLength={80} placeholder="article." /></label>
+        <label className="text-sm font-semibold">Entity<Select key={sp.entity ?? ""} name="entity" defaultValue={sp.entity ?? ""}><option value="">Any</option>{r.entities.map((e) => <option key={e} value={e}>{e}</option>)}</Select></label>
+        <label className="text-sm font-semibold">From<Input key={sp.from ?? ""} type="date" name="from" defaultValue={sp.from ?? ""} /></label>
+        <label className="text-sm font-semibold">To<Input key={sp.to ?? ""} type="date" name="to" defaultValue={sp.to ?? ""} /></label>
         <div className="flex items-end gap-2"><Button type="submit" size="sm">Filter</Button><Link href="/admin/audit" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold underline">Reset</Link></div>
-      </form>
+      </Form>
       {r.rows.length === 0 ? <EmptyState title="No audit entries match" /> : (
         <Table>
           <thead><tr><Th>Time (IST)</Th><Th>Actor</Th><Th>Action</Th><Th>Entity</Th><Th>Detail</Th></tr></thead>
