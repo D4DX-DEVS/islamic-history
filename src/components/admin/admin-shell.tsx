@@ -59,48 +59,62 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
       document.cookie = `${NAV_COOKIE}=${next ? "collapsed" : "open"}; path=/admin; max-age=31536000; samesite=lax`;
       return next;
     });
+  // Icon-only toggle (←| collapse, |→ expand). Rendered in the brand row when open (and always on phones), and on its own
+  // row under the brand when the md+ rail is collapsed, because the 72px rail is too narrow for logo + button side by side.
+  const toggleButton = (className?: string) => (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={!collapsed}
+      aria-controls="cms-nav-items"
+      aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+      title={collapsed ? "Expand menu" : "Collapse menu"}
+      className={cn(
+        "h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cream-300/40 text-cream-300 hover:bg-brown-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber",
+        className,
+      )}
+    >
+      {collapsed ? <ArrowRightToLine size={18} strokeWidth={1.8} aria-hidden /> : <ArrowLeftToLine size={18} strokeWidth={1.8} aria-hidden />}
+    </button>
+  );
   return (
-    // md+: the shell is exactly one screen tall and never scrolls itself; the sidebar and the main content each scroll on
-    // their own. Phones keep the original stacked layout (menu, then page) with normal page scrolling.
-    <div className="flex min-h-screen flex-col bg-cream-100 font-ui md:h-screen md:overflow-hidden">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3.5 bg-brown-900 px-7 py-3 text-cream">
-        <span className="flex items-center gap-3 text-amber-soft">
-          <Moon size={28} strokeWidth={1.8} aria-hidden />
-          <span className="text-lg font-bold text-cream">Islamic History · CMS</span>
-        </span>
-        <span className="flex items-center gap-3.5 text-sm">
-          <Link href="/" className="inline-flex items-center gap-1 underline"><Globe2 size={14} aria-hidden />View app</Link>
-          {userLabel && <span className="max-w-[220px] truncate text-cream-300" title={userLabel}>{userLabel}</span>}
-          <span className="rounded-full bg-amber px-3.5 py-1.5 font-bold text-ink">Role: {roleLabel}</span>
-          {signOut}
-        </span>
-      </header>
-      {/* md+: the sidebar/content row fills the rest of the screen (min-h-0 lets it shrink so its children can scroll). */}
-      <div className="flex flex-wrap md:min-h-0 md:flex-1 md:flex-nowrap">
-        {/* Collapsible: md+ shrinks to an icon-only rail (names stay available to screen readers and as hover tooltips);
-            on phones, collapsing hides the stacked menu list. */}
+    // md+: the shell is exactly one screen tall and never scrolls itself. The sidebar runs the full height on the left
+    // (brand on top, menu below, menu scrolls on its own); the right column holds the top bar and the page, which scrolls
+    // on its own. Phones keep a stacked layout (brand + menu, then top bar, then page) with normal page scrolling.
+    <div className="flex min-h-screen flex-col bg-cream-100 font-ui md:h-screen md:flex-row md:overflow-hidden">
+      {/* Collapsible: md+ shrinks to an icon-only rail (names stay available to screen readers and as hover tooltips);
+          on phones, collapsing hides the stacked menu list. */}
+      <aside
+        className={cn(
+          "flex shrink-0 flex-col bg-brown md:h-full motion-safe:transition-[flex-basis] motion-safe:duration-200",
+          collapsed ? "md:flex-[0_0_72px]" : "md:flex-[0_0_250px]",
+        )}
+      >
+        {/* Brand block: same height as the top bar so their bottom edges line up. */}
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-between gap-2 border-b border-cream-300/15 px-3.5 py-3 md:min-h-[72px] md:py-2",
+            collapsed && "md:justify-center md:px-1.5",
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2.5 text-amber-soft" title="Islamic History · CMS">
+            <Moon size={28} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            <span className={cn("min-w-0 leading-tight", collapsed && "md:sr-only")}>
+              <span className="block truncate text-lg font-bold text-cream">Islamic History</span>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-amber-soft/80">CMS</span>
+            </span>
+          </span>
+          {toggleButton(cn("inline-flex", collapsed && "md:hidden"))}
+        </div>
         <nav
           aria-label="CMS"
           className={cn(
             // Scrolling stays (wheel, touch, keyboard); only the grey/white scrollbar track is hidden.
-            "flex flex-col self-stretch bg-brown p-3.5 max-md:flex-[1_1_100%] md:relative md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:transition-[flex-basis] motion-safe:duration-200",
-            collapsed ? "flex-[0_0_72px] md:px-1.5" : "flex-[0_0_250px]",
+            "flex flex-col p-3.5 md:relative md:min-h-0 md:flex-1 md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            collapsed && "md:px-1.5",
           )}
         >
-          {/* Icon-only toggle (←| collapse, |→ expand): right-aligned when open, centred on the icon rail when collapsed. */}
-          <div className={cn("mb-2 flex shrink-0 justify-end border-b border-cream-300/15 pb-3", collapsed && "md:justify-center")}>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-expanded={!collapsed}
-              aria-controls="cms-nav-items"
-              aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-              title={collapsed ? "Expand menu" : "Collapse menu"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cream-300/40 text-cream-300 hover:bg-brown-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
-            >
-              {collapsed ? <ArrowRightToLine size={18} strokeWidth={1.8} aria-hidden /> : <ArrowLeftToLine size={18} strokeWidth={1.8} aria-hidden />}
-            </button>
-          </div>
+          {collapsed && <div className="mb-2 hidden shrink-0 justify-center md:flex">{toggleButton("inline-flex")}</div>}
           <div id="cms-nav-items" className={cn("flex flex-col gap-3", collapsed && "max-md:hidden")}>
             {nav.map((g) => (
               <div key={g.title} className="flex flex-col gap-1">
@@ -145,9 +159,20 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
             ))}
           </div>
         </nav>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col md:min-h-0">
+        {/* md+: one line, same height as the brand block; on tighter widths the user name truncates (full name in its tooltip). */}
+        <header className="flex shrink-0 flex-wrap items-center justify-end gap-3.5 bg-brown-900 px-7 py-3 text-cream md:min-h-[72px] md:flex-nowrap md:py-2">
+          <span className="flex min-w-0 flex-wrap items-center justify-end gap-3.5 text-sm md:flex-nowrap">
+            <Link href="/" className="inline-flex shrink-0 items-center gap-1 underline"><Globe2 size={14} aria-hidden />View app</Link>
+            {userLabel && <span className="min-w-0 max-w-[220px] truncate text-cream-300" title={userLabel}>{userLabel}</span>}
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-amber px-3.5 py-1.5 font-bold text-ink">Role: {roleLabel}</span>
+            {signOut && <span className="shrink-0">{signOut}</span>}
+          </span>
+        </header>
         {/* md:relative keeps absolutely positioned helpers (screen-reader-only labels) inside this scroll area, so they
             cannot stretch the window and bring back page-level scrolling. */}
-        <main className="min-w-0 flex-[1_1_640px] p-7 sm:p-8 md:relative md:overflow-y-auto">
+        <main className="min-w-0 flex-1 p-7 sm:p-8 md:relative md:min-h-0 md:overflow-y-auto">
           <div aria-busy={target ? true : undefined} className={cn("motion-safe:transition-opacity motion-safe:duration-150", target && "opacity-60")}>
             {children}
           </div>
