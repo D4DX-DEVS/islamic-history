@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntityForm } from "@/components/admin/crud/entity-form";
+import { toFormDef } from "@/server/cms/crud/types";
 import { MapChildren } from "@/components/admin/crud/map-children";
 import { EntityNotice } from "@/components/admin/crud/notice";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +43,7 @@ export default async function EditEntityPage({ params }: Props) {
       {def.model === "notification" && (
         <p className="mb-4 text-sm">Status: {row.meta.sentAt ? <Badge tone="success">Sent {row.meta.sentAt.slice(0, 16).replace("T", " ")} UTC</Badge> : <Badge tone="neutral">Not sent</Badge>}</p>
       )}
-      <Card className="p-6"><EntityForm def={def} id={id} label={row.label} initial={row.values} options={opts.options} readOnly={!canEdit} /></Card>
+      <Card className="p-6"><EntityForm def={toFormDef(def)} id={id} label={row.label} initial={row.values} options={opts.options} readOnly={!canEdit} /></Card>
       {kids?.ok && <MapChildren mapId={id} markers={kids.markers} routes={kids.routes} events={kids.events} places={kids.places} canEdit={canEdit} />}
     </>
   );

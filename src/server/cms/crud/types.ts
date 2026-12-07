@@ -59,3 +59,11 @@ export interface EntityDef {
 }
 
 export type FieldErrors = Record<string, string>;
+
+/**
+ * Only the plain-data parts of an entity definition, for the EntityForm Client Component. The full EntityDef also holds
+ * server-only functions (`blockers[].where`, `validate`) that React cannot send to the browser; passing the whole
+ * definition made the New/Edit entity pages fail to render.
+ */
+export type EntityFormDef = Pick<EntityDef, "key" | "label" | "fields">;
+export const toFormDef = (d: EntityDef): EntityFormDef => ({ key: d.key, label: d.label, fields: d.fields });

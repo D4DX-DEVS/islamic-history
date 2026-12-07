@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntityForm } from "@/components/admin/crud/entity-form";
+import { toFormDef } from "@/server/cms/crud/types";
 import { EntityNotice } from "@/components/admin/crud/notice";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/states";
@@ -31,7 +32,7 @@ export default async function NewEntityPage({ params }: Props) {
       {!can(user.role, def.cap) || !opts.ok ? (
         <ErrorState title="Could not open the form" />
       ) : (
-        <Card className="p-6"><EntityForm def={def} initial={emptyValues(def.fields)} options={opts.options} readOnly={false} /></Card>
+        <Card className="p-6"><EntityForm def={toFormDef(def)} initial={emptyValues(def.fields)} options={opts.options} readOnly={false} /></Card>
       )}
     </>
   );

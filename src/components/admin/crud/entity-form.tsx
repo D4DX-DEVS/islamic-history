@@ -1,12 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { createEntityAction, updateEntityAction } from "@/server/actions/cms-crud";
-import type { EntityDef, Opt } from "@/server/cms/crud/types";
+import type { EntityFormDef, Opt } from "@/server/cms/crud/types";
 import { DeleteButton } from "./delete-button";
 import { FieldsForm } from "./fields-form";
 
 export function EntityForm({ def, id, initial, options, readOnly, label }: {
-  def: EntityDef; id?: string; initial: Record<string, unknown>; options: Record<string, Opt[]>; readOnly: boolean; label?: string;
+  def: EntityFormDef; id?: string; initial: Record<string, unknown>; options: Record<string, Opt[]>; readOnly: boolean; label?: string;
 }) {
   const router = useRouter();
   return (
