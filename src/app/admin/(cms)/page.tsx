@@ -76,13 +76,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             )}
           </Panel>
         )}
-        {analytics && d.noResults && (
-          <Panel title="Searches with no results (30 days)">
-            {d.noResults.length === 0 ? <Muted>No empty searches in the last 30 days.</Muted> : (
-              <ul className="space-y-1 text-sm">{d.noResults.map((n) => <li key={n.query} className="flex justify-between gap-3"><span>{n.query}</span><b>{n.count}</b></li>)}</ul>
-            )}
-          </Panel>
-        )}
         {analytics && d.helpful && (
           <Panel title="Most helpful articles">
             {d.helpful.length === 0 ? <Muted>No ratings yet.</Muted> : (
