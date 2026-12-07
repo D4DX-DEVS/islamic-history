@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ArticleSearchInput } from "@/components/admin/articles/article-search-input";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,7 +51,9 @@ export function EntityList({ def, rows, total, page, pages, params, options, can
       <form method="get" action={`/admin/${def.key}`} role="search" className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
           <label htmlFor="q" className="text-sm font-semibold">Search</label>
-          <Input id="q" name="q" defaultValue={params.q} placeholder={`Search ${def.plural.toLowerCase()}…`} />
+          <Suspense fallback={<Input id="q" name="q" defaultValue={params.q} placeholder={`Search ${def.plural.toLowerCase()}…`} />}>
+            <ArticleSearchInput id="q" placeholder={`Search ${def.plural.toLowerCase()}…`} />
+          </Suspense>
         </div>
         {filterFields.map((f) => (
           <div key={f.name} className="flex flex-col gap-1.5">
