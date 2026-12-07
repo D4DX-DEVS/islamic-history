@@ -59,12 +59,13 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
         <nav
           aria-label="CMS"
           className={cn(
-            "flex flex-col gap-0.5 self-stretch bg-brown p-3.5 max-md:flex-[1_1_100%] md:relative md:overflow-y-auto motion-safe:transition-[flex-basis] motion-safe:duration-200",
+            // Scrolling stays (wheel, touch, keyboard); only the grey/white scrollbar track is hidden.
+            "flex flex-col self-stretch bg-brown p-3.5 max-md:flex-[1_1_100%] md:relative md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:transition-[flex-basis] motion-safe:duration-200",
             collapsed ? "flex-[0_0_72px] md:px-1.5" : "flex-[0_0_250px]",
           )}
         >
           {/* Icon-only toggle (←| collapse, |→ expand): right-aligned when open, centred on the icon rail when collapsed. */}
-          <div className={cn("mb-1 flex shrink-0 justify-end", collapsed && "md:justify-center")}>
+          <div className={cn("mb-2 flex shrink-0 justify-end border-b border-cream-300/15 pb-3", collapsed && "md:justify-center")}>
             <button
               type="button"
               onClick={toggle}
@@ -77,11 +78,15 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
               {collapsed ? <ArrowRightToLine size={18} strokeWidth={1.8} aria-hidden /> : <ArrowLeftToLine size={18} strokeWidth={1.8} aria-hidden />}
             </button>
           </div>
-          <div id="cms-nav-items" className={cn("flex flex-col gap-0.5", collapsed && "max-md:hidden")}>
+          <div id="cms-nav-items" className={cn("flex flex-col gap-3", collapsed && "max-md:hidden")}>
             {nav.map((g) => (
-              <div key={g.title} className="mb-2">
-                <div className={cn("px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-amber-soft/70", collapsed && "md:sr-only")}>{g.title}</div>
-                {collapsed && <div aria-hidden className="mx-2 my-2 hidden border-t border-cream-300/20 md:block" />}
+              <div key={g.title} className="flex flex-col gap-1">
+                {/* Section heading: small bold caps followed by a thin rule that runs to the edge. */}
+                <div className={cn("flex items-center gap-3 px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-amber-soft/80", collapsed && "md:sr-only")}>
+                  <span className="shrink-0">{g.title}</span>
+                  <span aria-hidden className="h-px flex-1 bg-cream-300/20" />
+                </div>
+                {collapsed && <div aria-hidden className="mx-2 my-1 hidden border-t border-cream-300/20 md:block" />}
                 {g.items.map(({ href, label, icon, exact }) => {
                   const Icon = ICONS[icon];
                   const on = exact ? path === href : path === href || path.startsWith(href + "/");
@@ -92,13 +97,22 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
                       aria-current={on ? "page" : undefined}
                       title={collapsed ? label : undefined}
                       className={cn(
-                        "flex min-h-10 items-center gap-3 rounded-xl px-3.5 text-[14px]",
-                        on ? "bg-amber font-semibold text-ink" : "text-cream-300 hover:bg-brown-900",
+                        "group flex min-h-11 items-center gap-3 rounded-xl px-2 text-[14px] font-medium transition-colors",
+                        on ? "bg-amber font-semibold text-ink" : "text-cream-300 hover:bg-brown-900 hover:text-cream",
                         collapsed && "md:justify-center md:px-0",
                       )}
                     >
-                      <Icon size={18} strokeWidth={1.8} aria-hidden className="shrink-0" />
-                      <span className={cn(collapsed && "md:sr-only")}>{label}</span>
+                      {/* Icon sits in its own soft rounded tile, like a button inside the row. */}
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
+                          on ? "bg-ink/10" : "bg-cream-300/10 group-hover:bg-cream-300/15",
+                        )}
+                      >
+                        <Icon size={17} strokeWidth={1.8} />
+                      </span>
+                      <span className={cn("truncate", collapsed && "md:sr-only")}>{label}</span>
                     </Link>
                   );
                 })}
