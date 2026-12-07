@@ -3,7 +3,7 @@ import { PageHero, SectionHeading } from "@/components/site/page-hero";
 import { getMessages } from "@/i18n/server";
 import { getFlags } from "@/lib/flags";
 import { getS } from "@/i18n/strings-browse";
-import { listArticles, listDynasties, listEras, listEvents, listPeople } from "@/lib/content/repo";
+import { listDynasties, listEras, listEvents, listPeople } from "@/lib/content/repo";
 import type { PersonCategory } from "@/lib/content/types";
 import { CardGrid, EraCard, eraCounts } from "@/components/browse/era-card";
 import { DynastiesGrid, EntryCard, EventsGrid, PeopleGrid } from "@/components/browse/directory";
@@ -20,7 +20,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const category = CATS.find((c) => c === sp.category);
   const flags = await getFlags();
   const [eras, dynasties, people, events] = await Promise.all([listEras(), listDynasties(), listPeople({ category }), listEvents()]);
-  const counts = await eraCounts(eras, listArticles);
+  const counts = eraCounts(eras);
   const chips = [{ key: "all", label: s.all, href: "/explore#people" }, ...CATS.map((c) => ({ key: c, label: s.cat[c], href: `/explore?category=${c}#people` }))];
 
   return (

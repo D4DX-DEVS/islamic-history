@@ -7,7 +7,9 @@ import "./globals.css";
 
 const head = Anek_Malayalam({ subsets: ["malayalam", "latin"], variable: "--font-head", display: "swap" });
 const body = Noto_Serif_Malayalam({ subsets: ["malayalam", "latin"], variable: "--font-body", display: "swap" });
-const arabic = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"], variable: "--font-ar", display: "swap" });
+// Arabic appears only in a few places (Arabic names, verses), so it is not preloaded on every page; the same font still
+// loads wherever Arabic text is shown.
+const arabic = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"], variable: "--font-ar", display: "swap", preload: false });
 const ui = Inter({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
 
 export const metadata: Metadata = {

@@ -4,8 +4,8 @@ import { PageHero } from "@/components/site/page-hero";
 import { EmptyState } from "@/components/ui/states";
 import { getMessages } from "@/i18n/server";
 import { getS } from "@/i18n/strings-browse";
-import { getArticle, listGlossary } from "@/lib/content/repo";
-import { tr, type Article } from "@/lib/content/types";
+import { getArticlesBySlugs, listGlossary } from "@/lib/content/repo";
+import { tr } from "@/lib/content/types";
 import { groupByLetter } from "@/components/browse/format";
 
 export const metadata: Metadata = { title: "Glossary" };
@@ -16,7 +16,7 @@ export default async function GlossaryPage() {
   const terms = await listGlossary();
   const groups = groupByLetter(terms, (g) => g.term.ml);
   const slugs = [...new Set(terms.flatMap((g) => g.articleSlugs))];
-  const arts = new Map((await Promise.all(slugs.map(getArticle))).filter((a): a is Article => !!a).map((a) => [a.slug, a]));
+  const arts = new Map((await getArticlesBySlugs(slugs)).map((a) => [a.slug, a])); // one query instead of one per article
 
   return (
     <>

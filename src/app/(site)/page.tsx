@@ -10,7 +10,7 @@ import { tr } from "@/lib/content/types";
 import { getCurrentUser } from "@/server/session";
 import { getMyContinueReading } from "@/lib/content/user-data";
 import {
-  getDailyStory, getFeaturedArticle, getOnThisDay, getRecentArticles, getTimeline, listArticles, listBanners, listEras, listPaths, listPeople,
+  countArticlesWithAudio, getDailyStory, getFeaturedArticle, getOnThisDay, getRecentArticles, getTimeline, listBanners, listEras, listPaths, listPeople,
 } from "@/lib/content/repo";
 import { ArticleCard } from "@/components/browse/article-card";
 import { CardGrid, EraCard, eraCounts } from "@/components/browse/era-card";
@@ -21,13 +21,13 @@ export default async function Home() {
   const { locale, t } = await getMessages();
   const s = getS(locale);
   const hijri = toHijri(new Date(), (await getAppSettings()).hijriAdjustDays);
-  const [banners, eras, featured, daily, today, people, timeline, paths, recent, all] = await Promise.all([
+  const [banners, eras, featured, daily, today, people, timeline, paths, recent, audioCount] = await Promise.all([
     listBanners(), listEras(), getFeaturedArticle(), getDailyStory(), getOnThisDay(hijri.month, hijri.day),
-    listPeople(), getTimeline(), listPaths(), getRecentArticles(6), listArticles(),
+    listPeople(), getTimeline(), listPaths(), getRecentArticles(6), countArticlesWithAudio(),
   ]);
   const user = await getCurrentUser();
   const cont = user ? await getMyContinueReading() : null;
-  const counts = await eraCounts(eras, listArticles);
+  const counts = eraCounts(eras);
   const featuredEras = (eras.some((e) => e.featured) ? eras.filter((e) => e.featured) : eras).slice(0, 6);
 
   return (
@@ -82,7 +82,7 @@ export default async function Home() {
         </CardGrid>
       </section>
 
-      <AudioNote count={all.filter((a) => a.audioUrl).length} s={s} />
+      <AudioNote count={audioCount} s={s} />
     </>
   );
 }

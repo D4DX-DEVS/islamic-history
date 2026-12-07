@@ -4,7 +4,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { Card } from "@/components/ui/card";
 import { Chip, LinkChips } from "@/components/entities/bits";
 import { buildMonth, clampAdj } from "@/components/calendar/month";
-import { getOnThisDay } from "@/lib/content/repo";
+import { getEventsInHijriMonth } from "@/lib/content/repo";
 import { getAppSettings } from "@/lib/content/settings";
 import { tr } from "@/lib/content/types";
 import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
@@ -29,7 +29,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const isCurrent = todayH.year === month.year && todayH.month === month.month;
   const selected = int(sp.day, 0);
 
-  const eventsByDay = await Promise.all(month.cells.map((c) => getOnThisDay(month.month, c.hijriDay)));
+  // One query for the whole month, then split by day (was one query per day).
+  const monthEvents = await getEventsInHijriMonth(month.month);
+  const eventsByDay = month.cells.map((c) => monthEvents.filter((e) => e.hijriDay === c.hijriDay));
   const selectedEvents = selected >= 1 && selected <= month.cells.length ? eventsByDay[selected - 1] : null;
 
   const href = (o: { m?: number; adj?: number; day?: number }) => {

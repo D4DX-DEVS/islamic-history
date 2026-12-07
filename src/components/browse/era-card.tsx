@@ -22,9 +22,10 @@ export function EraCard({ era, count, locale, s }: { era: Era; count: number; lo
   );
 }
 
-export async function eraCounts(eras: Era[], list: (o: { eraSlug: string }) => Promise<unknown[]>) {
-  const entries = await Promise.all(eras.map(async (e) => [e.slug, (await list({ eraSlug: e.slug })).length] as const));
-  return Object.fromEntries(entries) as Record<string, number>;
+/** Published-article count per era. listEras() already counts them in one grouped query (same PUBLISHED filter), so this
+ * no longer loads every full article of every era just to count it. */
+export function eraCounts(eras: Era[]): Record<string, number> {
+  return Object.fromEntries(eras.map((e) => [e.slug, e.articleCount]));
 }
 
 export const CardGrid = ({ children, cols = 3 }: { children: React.ReactNode; cols?: 2 | 3 }) => (
