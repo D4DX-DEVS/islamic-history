@@ -29,10 +29,11 @@ export async function SiteHeader() {
     { href: "/library", label: t.nav.library, sub: o.nav.library },
   ];
   return (
-    <header className="border-b border-cream-300 bg-cream">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 sm:px-8">
+    <header className="border-b border-cream-300 bg-cream shadow-[0_1px_0_rgba(58,34,20,.04)]">
+      {/* Logo left, tabs centred, language + account right. Below lg the tabs move to their own centred row. */}
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-8 lg:flex-nowrap">
         <Logo name={t.appName} />
-        <MainNav items={items} ariaLabel="Main" />
+        <MainNav items={items} ariaLabel="Main" className="order-last w-full border-t border-cream-300/70 pt-2 lg:order-none lg:w-auto lg:border-0 lg:pt-0" />
         <div className="flex items-center gap-3">
           <LocaleSwitch current={locale} />
           {user ? (

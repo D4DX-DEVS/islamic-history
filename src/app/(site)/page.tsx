@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PageHero, SectionHeading } from "@/components/site/page-hero";
+import { Sparkles, Star } from "lucide-react";
+import { HomeHero } from "@/components/home/home-hero";
 import { SearchBox } from "@/components/site/search-box";
 import { Card } from "@/components/ui/card";
 import { getMessages } from "@/i18n/server";
@@ -15,7 +16,7 @@ import {
 import { ArticleCard } from "@/components/browse/article-card";
 import { CardGrid, EraCard, eraCounts } from "@/components/browse/era-card";
 import { ContinueReadingCard, FeaturedArticle, OnThisDayCard } from "@/components/home/today-panels";
-import { AudioNote, PathsSection, PeopleSection, QuickAccess, SeeAll, TimelinePreview } from "@/components/home/home-lists";
+import { AudioNote, HomeSection, PathsSection, PeopleSection, QuickAccess, SeeAll, TimelinePreview } from "@/components/home/home-lists";
 
 export default async function Home() {
   const { locale, t } = await getMessages();
@@ -32,10 +33,10 @@ export default async function Home() {
 
   return (
     <>
-      <PageHero eyebrow={s.heroEyebrow} title={s.heroTitle} subtitle={s.heroSub}>
+      <HomeHero eyebrow={s.heroEyebrow} title={s.heroTitle} subtitle={s.heroSub}>
         <div className="mt-4 max-w-2xl"><SearchBox label={t.common.search} placeholder={s.searchPlaceholder} /></div>
         <QuickAccess s={s} />
-      </PageHero>
+      </HomeHero>
 
       {banners.length > 0 && (
         <section aria-label="Announcements" className="mt-6 space-y-3">
@@ -51,36 +52,33 @@ export default async function Home() {
         </section>
       )}
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+      {/* Today: four equal panels in a 2 x 2 grid (one column on phones). */}
+      <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <ContinueReadingCard s={s} locale={locale} signedIn={!!user} item={cont ? { slug: cont.slug, title: tr(cont.title, locale), percent: cont.percent } : null} />
         <OnThisDayCard s={s} locale={locale} hijri={hijri} events={today} />
-      </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} />
-        <FeaturedArticle a={daily} s={s} locale={locale} heading={s.dailyStory} />
+        <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} />
+        <FeaturedArticle a={daily} s={s} locale={locale} heading={s.dailyStory} icon={Sparkles} />
       </div>
 
-      <section>
-        <SectionHeading title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>} />
+      <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>
         <CardGrid>
           {featuredEras.map((e) => (
             <li key={e.slug}><EraCard era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>
           ))}
         </CardGrid>
-      </section>
+      </HomeSection>
 
       <PeopleSection people={people.slice(0, 6)} s={s} locale={locale} />
       <TimelinePreview items={timeline.slice(0, 5)} s={s} locale={locale} />
       <PathsSection paths={paths} s={s} locale={locale} />
 
-      <section>
-        <SectionHeading title={s.recent} action={<SeeAll href="/articles">{s.allArticles}</SeeAll>} />
+      <HomeSection id="home-recent" title={s.recent} action={<SeeAll href="/articles">{s.allArticles}</SeeAll>}>
         <CardGrid>
           {recent.map((a) => (
             <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} /></li>
           ))}
         </CardGrid>
-      </section>
+      </HomeSection>
 
       <AudioNote count={audioCount} s={s} />
     </>
