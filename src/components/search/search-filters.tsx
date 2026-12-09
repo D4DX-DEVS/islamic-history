@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import type { Era, SearchKind } from "@/lib/content/types";
@@ -16,8 +17,8 @@ const KINDS: (SearchKind | "all")[] = ["all", "article", "person", "event", "pla
 
 // Plain GET form: works without JS; results are server-rendered by /search.
 export function SearchFilters({
-  s, locale, eras, q, kind, selectedEras, length,
-}: { s: AccountStrings["search"]; locale: Locale; eras: Era[]; q: string; kind: SearchKind | "all"; selectedEras: string[]; length?: Length }) {
+  s, locale, eras, q, kind, selectedEras, length, results,
+}: { s: AccountStrings["search"]; locale: Locale; eras: Era[]; q: string; kind: SearchKind | "all"; selectedEras: string[]; length?: Length; results?: ReactNode }) {
   const lens: (Length | "any")[] = ["any", "short", "medium", "long"];
   return (
     // Keyed on the current search so a client-side navigation (Clear filters link, header search, back/forward) remounts the form:
@@ -35,6 +36,8 @@ export function SearchFilters({
         </button>
       </div>
       <p className="text-sm text-brown-600">{s.hint}</p>
+      {/* Results sit right under the search box, above the filters (only rendered when there is something to show). */}
+      {results}
 
       <fieldset>
         <legend className="mb-2 text-sm font-bold">{s.kind}</legend>

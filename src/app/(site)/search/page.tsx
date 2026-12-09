@@ -9,7 +9,6 @@ import { runSearch } from "@/lib/search/service";
 import { yearLabel } from "@/lib/search/year";
 import { logSearch } from "@/server/actions/search-log";
 import { getPopularSearches } from "@/server/actions/search";
-import { EmptyState } from "@/components/ui/states";
 import { Card } from "@/components/ui/card";
 import { SearchFilters } from "@/components/search/search-filters";
 import { ResultGroups } from "@/components/search/result-groups";
@@ -30,43 +29,33 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const popular = await getPopularSearches();
   const suggestHref = didYouMean ? `/search?${new URLSearchParams({ q: didYouMean, ...(kind !== "all" ? { kind } : {}) }).toString()}` : "";
 
+  // Results go right under the search box and only when there are results; with none, only a "did you mean" hint (if any) shows.
+  const resultsNode = results.length ? (
+    <section className="mt-2" aria-live="polite">
+      {year && (
+        <div role="status" className="mb-4 flex items-start gap-3 rounded-card border border-amber bg-cream-200 p-4">
+          <CalendarRange size={22} aria-hidden className="mt-0.5 shrink-0 text-brown" />
+          <div>
+            <p className="font-bold">{t.yearBanner(yearLabel(year))}</p>
+            <p className="text-sm text-brown-600">{t.yearBannerHint(year.inferred)}</p>
+          </div>
+        </div>
+      )}
+      <p className="mb-4 font-semibold">
+        {s.count(results.length)} <span className="font-normal text-brown-600">{s.resultsFor(q)}</span>
+      </p>
+      <ResultGroups results={results} s={s} locale={locale} eras={eras} />
+    </section>
+  ) : didYouMean ? (
+    <p className="text-lg" aria-live="polite">
+      {t.didYouMean}: <Link href={suggestHref} className="font-bold text-brown underline underline-offset-4">{didYouMean}</Link>?
+    </p>
+  ) : null;
+
   return (
     <div className="pb-16">
       <h1 className="mb-5 font-head text-4xl">{s.title}</h1>
-      <SearchFilters s={s} locale={locale} eras={eras} q={q} kind={kind} selectedEras={selectedEras} length={length} />
-
-      <section className="mt-10" aria-live="polite">
-        {q ? (
-          <>
-            {year && (
-              <div role="status" className="mb-4 flex items-start gap-3 rounded-card border border-amber bg-cream-200 p-4">
-                <CalendarRange size={22} aria-hidden className="mt-0.5 shrink-0 text-brown" />
-                <div>
-                  <p className="font-bold">{t.yearBanner(yearLabel(year))}</p>
-                  <p className="text-sm text-brown-600">{t.yearBannerHint(year.inferred)}</p>
-                </div>
-              </div>
-            )}
-            <p className="mb-4 font-semibold">
-              {s.count(results.length)} <span className="font-normal text-brown-600">{s.resultsFor(q)}</span>
-            </p>
-            {results.length ? (
-              <ResultGroups results={results} s={s} locale={locale} eras={eras} />
-            ) : (
-              <>
-                {didYouMean && (
-                  <p className="mb-4 text-lg">
-                    {t.didYouMean}: <Link href={suggestHref} className="font-bold text-brown underline underline-offset-4">{didYouMean}</Link>?
-                  </p>
-                )}
-                <EmptyState title={s.emptyTitle} hint={s.emptyHint} />
-              </>
-            )}
-          </>
-        ) : (
-          <EmptyState title={s.startTitle} hint={s.startHint} />
-        )}
-      </section>
+      <SearchFilters s={s} locale={locale} eras={eras} q={q} kind={kind} selectedEras={selectedEras} length={length} results={resultsNode} />
 
       <div className="mt-12 grid gap-5 md:grid-cols-2">
         <Card className="p-5">
