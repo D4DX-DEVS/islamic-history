@@ -55,7 +55,7 @@ async function applyOne(userId: string, op: SyncOp): Promise<OpOutcome> {
     const quiz = await db.quiz.findFirst({ where: { slug: op.quizSlug, published: true }, include: { _count: { select: { questions: true } } } });
     if (!quiz) return { key: op.key, ok: false, code: "NOT_FOUND" };
     if (op.total !== quiz._count.questions) return { key: op.key, ok: false, code: "INVALID" };
-    const dup = await db.quizAttempt.findFirst({ where: { userId, quizId: quiz.id, answers: { path: ["opKey"], equals: op.key } }, select: { id: true } });
+    const dup = ((await db.quizAttempt.findRaw({ filter: { userId, quizId: quiz.id, "answers.opKey": op.key }, options: { projection: { _id: 1 }, limit: 1 } })) as unknown as unknown[]).length > 0;
     if (!dup) await db.quizAttempt.create({ data: { userId, quizId: quiz.id, score: Math.min(op.score, quiz._count.questions), total: quiz._count.questions, answers: { opKey: op.key } } });
     return { key: op.key, ok: true };
   }

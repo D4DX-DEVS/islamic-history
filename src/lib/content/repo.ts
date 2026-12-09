@@ -4,6 +4,7 @@ import "server-only";
 import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { publicBlocks, publicMediaUrl } from "@/lib/media-url";
 import { runSearch } from "@/lib/search/service";
 import type {
   Article, Banner, Block, Dynasty, Era, GlossaryTerm, HistEvent, HistMap, L10n, LearningPath, Person, PersonCategory, Place, Question, Quiz,
@@ -65,7 +66,8 @@ function toArticle(a: ArticleRow): Article {
     slug: a.slug, eraSlug: a.era.slug, topicSlug: a.topic?.slug, order: a.sortOrder,
     title: l(title.ml, title.en), summary: l(summary.ml, summary.en),
     keyPoints: Array.from({ length: Math.max(kp.ml?.length ?? 0, kp.en?.length ?? 0) }, (_, i) => l(kp.ml?.[i], kp.en?.[i])),
-    body: mlBody, readingMinutes: a.readingMinutes, audioUrl: a.audio?.url,
+    // Media-library files are delivered through the CDN when it is configured (stored paths stay `/media/<key>`).
+    body: publicBlocks(mlBody), readingMinutes: a.readingMinutes, audioUrl: publicMediaUrl(a.audio?.url),
     reviewedBy: approval?.reviewer.name ? { name: approval.reviewer.name, date: approval.createdAt.toISOString().slice(0, 10) } : undefined,
     publishedAt: (a.publishedAt ?? a.createdAt).toISOString().slice(0, 10),
     references: a.references.map((r) => toRef(r.reference)),

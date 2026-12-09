@@ -1,18 +1,19 @@
 # Database & backend (Step 5)
 
+> **Now MongoDB.** The data layer moved from PostgreSQL to MongoDB (and media to DigitalOcean Spaces + CDN): see
+> [MONGODB-SPACES.md](MONGODB-SPACES.md) for collections, indexes, kept SQL semantics, commands and rollback. The PostgreSQL schema
+> and migrations are kept in `prisma/postgres/` for rollback only.
+
 ## Local setup
 ```powershell
 npm install
-npm run db:up                 # starts local PostgreSQL (embedded-postgres) on :5432 — keep this terminal open
-npx prisma migrate deploy     # apply migrations (first run creates the schema)
+npm run db:up                 # starts a local MongoDB replica set on :27017 — keep this terminal open
+npm run db:indexes            # collections + indexes (first run)
 npm run db:seed               # DEMO content + local CMS logins
 ```
-`DATABASE_URL` (see `.env.example`) points at database **`islamic_history_utf8`**.
-> **UTF-8 matters.** On Windows the embedded cluster defaults to WIN1252, which cannot store Malayalam/Arabic
-> (error `22P05`). `scripts/db-up.mjs` therefore creates the app DB explicitly with `ENCODING 'UTF8'`.
-> Production: any managed PostgreSQL created with UTF8.
+`MONGODB_URI` (see `.env.example`) points at database **`islamic_history`**. Production: a managed MongoDB replica set.
 
-## Schema (prisma/schema.prisma, migration `init`)
+## Schema (prisma/schema.prisma)
 - Content: `Era, Topic, Article + ArticleTranslation (ml/en), ArticleVersion, ArticleReview, Person (+relations/teachers), Event, Place, Dynasty, TimelineItem, HistoricalMap/MapMarker/MapRoute, Reference (+links), GlossaryTerm`.
 - Learning: `Quiz, Question, Answer, LearningPath, LearningPathItem, PathProgress, Badge, UserBadge, QuizAttempt`.
 - User data: `User, Account, Session, VerificationToken (Auth.js), Bookmark, ReadingList(+Item), Highlight, Note, ReadingProgress, ReadingHistory, ArticleRating`.
@@ -24,7 +25,7 @@ Deliberate choices
 - **Question answers** use one `Answer` table for all four quiz types (see comments in the schema).
 - `isDemo` flags sample rows; the UI labels them DEMO. Seed articles are **not** verified history.
 - Indexes: era/order, status+publishedAt, scheduledAt, Hijri month/day (On this day), Hijri year, feedback status, search log.
-- Not yet added (Step 8): `pg_trgm`/full-text indexes for Malayalam, Manglish and Arabic-variant search.
+- Search runs on an in-memory index built from the database (`src/lib/search/service.ts`), so no database full-text index is needed.
 
 ## Backend modules
 | File | Purpose |
@@ -41,4 +42,4 @@ Deliberate choices
 Never seed these in production (the seed refuses when `NODE_ENV=production`). Sign-in UI arrives in Step 6.
 
 ## Tests
-`npm test` runs unit tests and **integration tests against the real DB** (`src/server/backend.integration.test.ts`): workflow gate, roles, versions, scheduling, Malayalam round-trip, On-this-day, search spelling variants, feedback validation/rate-limit.
+`npm test` runs unit tests and **integration tests against the real local MongoDB** (`src/server/backend.integration.test.ts`): workflow gate, roles, versions, scheduling, Malayalam round-trip, On-this-day, search spelling variants, feedback validation/rate-limit.

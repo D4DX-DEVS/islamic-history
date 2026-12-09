@@ -57,7 +57,7 @@ describe("enrolment", () => {
   it("issues a new secret once a pending one is older than 15 minutes", async () => {
     const email = await makeCms("expire");
     const a = await beginTotpEnrollment({ email, password: PW, ip: ip() });
-    await db.$executeRaw`UPDATE "User" SET "updatedAt" = (now() AT TIME ZONE 'UTC') - interval '20 minutes' WHERE email = ${email}`;
+    await db.user.update({ where: { email }, data: { updatedAt: new Date(Date.now() - 20 * 60_000) } });
     const b = await beginTotpEnrollment({ email, password: PW, ip: ip() });
     expect(a.ok && b.ok).toBe(true);
     if (a.ok && b.ok) expect(b.secret).not.toBe(a.secret);

@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 import { chunk, enqueue, flush, type Op, type OutboxStore } from "./outbox";
 import { SAVED_CACHE } from "./constants";
 import { estimateTotal, formatBytes, usagePercent, withExpectedImages, HEURISTIC_BYTES } from "./size-estimate";
-import { extractAssets, urlsToDelete, type DownloadRecord } from "./downloads";
+import { extractAssets, offlineUrl, urlsToDelete, type DownloadRecord } from "./downloads";
 
 // Load public/sw.js (plain script) without a worker: its helpers are exported through module.exports.
 type SW = {
   CACHE: Record<string, string>; LIMITS: Record<string, number>;
-  classify(u: string, i: object): string; parseRange(h: string | null, size: number): { type: string; start?: number; end?: number };
+  classify(u: string, i: object): string; canonicalMedia(u: string): string | null; parseRange(h: string | null, size: number): { type: string; start?: number; end?: number };
   rangeResponseInfo(h: string | null, size: number, t?: string): { status: number; headers: Record<string, string>; start: number; end: number };
   isCacheableResponse(r: object, k: string): boolean; trimKeys(k: string[], m: number): string[]; cachesToDelete(n: string[]): string[];
 };
@@ -121,6 +121,26 @@ describe("download helpers", () => {
     expect(a.statics).toEqual(["/_next/static/css/a.css", "/_next/static/chunks/b.js"]);
     expect(a.images).toEqual(["/media/p.jpg", "/_next/image?url=%2Fmedia%2Fq.jpg&w=640&q=75"]);
     expect(a.audio).toEqual(["/media/n.mp3"]);
+  });
+  it("maps media-library files on the CDN to their /media path (offline copies are always same-origin)", () => {
+    const k = "0123456789abcdef0123456789abcdef";
+    const html = `<img src="https://ih.sgp1.cdn.digitaloceanspaces.com/ih/${k}.jpg"><audio src="https://ih.sgp1.cdn.digitaloceanspaces.com/ih/${k}.mp3"></audio><img src="https://evil.test/x.jpg">`;
+    const a = extractAssets(html, "https://x.test");
+    expect(a.images).toEqual([`/media/${k}.jpg`]);
+    expect(a.audio).toEqual([`/media/${k}.mp3`]);
+    expect(offlineUrl(`https://cdn.test/ih/${k}.mp3`)).toBe(`/media/${k}.mp3`);
+    expect(offlineUrl("/articles/x")).toBe("/articles/x");
+  });
+  it("service worker answers CDN media from the /media cache key and still skips other cross-origin requests", () => {
+    const k = "0123456789abcdef0123456789abcdef";
+    const nav = { method: "GET", mode: "no-cors", origin: O };
+    expect(sw.classify(`https://cdn.test/ih/${k}.jpg`, { ...nav, destination: "image" })).toBe("cdn-image");
+    expect(sw.classify(`https://cdn.test/ih/${k}-t.webp`, { ...nav, destination: "image" })).toBe("cdn-image");
+    expect(sw.classify(`https://cdn.test/ih/${k}.mp3`, { ...nav, destination: "audio" })).toBe("cdn-audio");
+    expect(sw.classify(`https://cdn.test/ih/${k}.mp4`, { ...nav, destination: "video" })).toBe("skip");
+    expect(sw.classify("https://cdn.test/ih/photo.jpg", { ...nav, destination: "image" })).toBe("skip");
+    expect(sw.classify(`https://cdn.test/ih/${k}.jpg`, { ...nav, method: "POST", destination: "image" })).toBe("skip");
+    expect(sw.canonicalMedia(`https://cdn.test/ih/${k}.jpg`)).toBe(`/media/${k}.jpg`);
   });
 });
 

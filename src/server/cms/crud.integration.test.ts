@@ -44,7 +44,7 @@ afterAll(async () => {
   await db.banner.deleteMany({ where: { titleMl: { startsWith: P } } });
   await db.topic.deleteMany({ where: { slug: { startsWith: P } } });
   await db.era.deleteMany({ where: { slug: { startsWith: P } } });
-  await db.auditLog.deleteMany({ where: { OR: [{ detail: { path: ["label"], string_starts_with: P } }, { detail: { path: ["slug"], string_starts_with: P } }, { detail: { path: ["name"], string_starts_with: P } }] } });
+  await db.$runCommandRaw({ delete: "AuditLog", deletes: [{ q: { $or: ["label", "slug", "name"].map((k) => ({ [`detail.${k}`]: { $regex: `^${P}` } })) }, limit: 0 }] });
   await db.$disconnect();
 });
 

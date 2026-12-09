@@ -47,10 +47,19 @@ export async function getUserSafe(id: string): Promise<SafeUser | null> {
 export const wouldRemoveLastSuperAdmin = (targetIsActiveSuperAdmin: boolean, others: number) => targetIsActiveSuperAdmin && others < 1;
 const othersActiveSuperAdmins = (tx: Prisma.TransactionClient, excludeId: string) => tx.user.count({ where: { adminRole: "SUPER_ADMIN", deletedAt: null, id: { not: excludeId } } });
 
-/** Serializable transaction, retried once on a serialization failure (P2034) so two concurrent demotions cannot both pass the last-Super-Admin check. */
+/** Transaction in which every Super-Admin change first writes one shared lock document. MongoDB transactions are snapshot-isolated,
+ *  so two concurrent demotions would otherwise not conflict; the shared write makes the second one fail with a write conflict (P2034),
+ *  which is retried once, so they cannot both pass the last-Super-Admin check. */
+const SUPER_ADMIN_LOCK = "__lock.superAdmins"; // not a setting key: resolveSettings() ignores it
 async function serializable<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T | "RETRY_FAILED"> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    try { return await db.$transaction(fn, { isolationLevel: "Serializable" }); }
+    try {
+      return await db.$transaction(async (tx) => {
+        const at = new Date().toISOString();
+        await tx.appSetting.upsert({ where: { key: SUPER_ADMIN_LOCK }, create: { key: SUPER_ADMIN_LOCK, value: { at } }, update: { value: { at } } });
+        return fn(tx);
+      });
+    }
     catch (e) { if ((e as { code?: string })?.code !== "P2034") throw e; }
   }
   return "RETRY_FAILED";

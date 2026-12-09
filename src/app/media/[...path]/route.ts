@@ -16,6 +16,8 @@ async function serve(req: Request, ctx: { params: Promise<{ path: string[] }> },
   const { path } = await ctx.params;
   if (path.length !== 1 || !isSafeKey(path[0])) return new Response("Not found", { status: 404 }); // also rejects any traversal attempt
   const key = path[0];
+  // Same-origin fallback for every stored `/media/<key>` URL (old links, article embeds, offline downloads): streams from Spaces when
+  // configured, else from ./.uploads. Public pages normally load the CDN URL instead (src/lib/media-url.ts).
   // Content-Type comes from the stored record (a thumbnail has none of its own: it is always webp, owned by the original image).
   const isThumb = key.includes("-t.");
   const type = isThumb

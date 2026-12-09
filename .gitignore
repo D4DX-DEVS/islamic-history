@@ -18,3 +18,7 @@ nohup.out
 next-env.d.ts.bak
 .DS_Store
 Thumbs.db
+
+# database backups (local only)
+backups/
+.mongodata/

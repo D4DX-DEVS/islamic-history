@@ -66,3 +66,23 @@ export const STORAGE_KEY_RE = /^[a-f0-9]{32}(-t)?\.(jpg|png|gif|webp|mp3|m4a|ogg
 export const isSafeKey = (k: string) => STORAGE_KEY_RE.test(k);
 export const mediaUrlFor = (key: string) => `/media/${key}`;
 export const keyFromUrl = (url: string) => (url.startsWith("/media/") ? url.slice(7) : null);
+
+/**
+ * Storage key of a media URL in any of its forms: the stored path `/media/<key>`, the same path on this site, or a CDN URL
+ * `https://<cdn>/<folder>/<key>`. Keys are 32 random hex chars, so the last path segment identifies the file wherever it is served.
+ */
+export function mediaKeyOf(url: string): string | null {
+  let path: string;
+  try {
+    path = new URL(url, "http://local.invalid").pathname;
+  } catch {
+    return null;
+  }
+  const last = path.slice(path.lastIndexOf("/") + 1);
+  return isSafeKey(last) ? last : null;
+}
+/** The canonical same-origin path for any media URL (offline caches always use it), or null for non-media URLs. */
+export const canonicalMediaPath = (url: string): string | null => {
+  const k = mediaKeyOf(url);
+  return k ? mediaUrlFor(k) : null;
+};

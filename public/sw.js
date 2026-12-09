@@ -2,6 +2,9 @@
  * Plain JS, no build step. Pure helpers (classify, parseRange, rangeResponseInfo, isCacheableResponse, trimKeys,
  * cachesToDelete) are exported through `module.exports` when loaded outside a worker so unit tests can use them.
  * NEVER cached: /admin, /api, /sign-in, /sign-up, /library, /settings, auth routes, non-GET, non-200, cross-origin, opaque, redirects.
+ * One cross-origin exception: media-library files delivered by the CDN ("<32 hex>[-t].<ext>" names). They are cached under their
+ * canonical same-origin path /media/<name>, so a file downloaded for offline reading (always stored under /media/...) also
+ * answers requests for its CDN URL.
  */
 var VERSION = "v1";
 var CACHE = {
@@ -19,6 +22,15 @@ var NEVER_PREFIXES = [
 ];
 var AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|weba)$/i;
 var IMAGE_EXT = /\.(png|jpe?g|webp|avif|gif|svg)$/i;
+var MEDIA_KEY = /\/([a-f0-9]{32}(-t)?\.(jpg|png|gif|webp|mp3|m4a|ogg|wav|mp4|webm))$/; // same names as STORAGE_KEY_RE in src/lib/media-types.ts
+
+/** Canonical same-origin path (/media/<key>) of a media-library URL on any host, or null. */
+function canonicalMedia(urlStr) {
+  var u;
+  try { u = new URL(urlStr); } catch (e) { return null; }
+  var m = MEDIA_KEY.exec(u.pathname);
+  return m ? "/media/" + m[1] : null;
+}
 
 function isNeverPath(path) {
   for (var i = 0; i < NEVER_PREFIXES.length; i++) {
@@ -32,8 +44,14 @@ function isNeverPath(path) {
 function classify(urlStr, info) {
   var u;
   try { u = new URL(urlStr, info.origin); } catch (e) { return "skip"; }
-  if (u.origin !== info.origin) return "skip";
   if ((info.method || "GET").toUpperCase() !== "GET") return "skip";
+  if (u.origin !== info.origin) {
+    var c = canonicalMedia(u.href);
+    if (!c) return "skip";
+    if (info.destination === "audio" || AUDIO_EXT.test(c)) return "cdn-audio";
+    if (info.destination === "image" || IMAGE_EXT.test(c)) return "cdn-image";
+    return "skip"; // video is never cached
+  }
   var path = u.pathname;
   if (isNeverPath(path)) return "skip";
   if (path.indexOf("/_next/static/") === 0 || path.indexOf("/icons/") === 0) return "static";
@@ -115,7 +133,7 @@ function cachesToDelete(names) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { VERSION: VERSION, CACHE: CACHE, LIMITS: LIMITS, PRECACHE: PRECACHE, NEVER_PREFIXES: NEVER_PREFIXES, classify: classify, isCacheableResponse: isCacheableResponse, parseRange: parseRange, rangeResponseInfo: rangeResponseInfo, trimKeys: trimKeys, cachesToDelete: cachesToDelete };
+  module.exports = { VERSION: VERSION, CACHE: CACHE, LIMITS: LIMITS, PRECACHE: PRECACHE, NEVER_PREFIXES: NEVER_PREFIXES, classify: classify, canonicalMedia: canonicalMedia, isCacheableResponse: isCacheableResponse, parseRange: parseRange, rangeResponseInfo: rangeResponseInfo, trimKeys: trimKeys, cachesToDelete: cachesToDelete };
 }
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function" && typeof caches !== "undefined") {
@@ -199,11 +217,40 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     return new Response(request.method === "HEAD" ? null : body, { status: info.status, headers: info.headers });
   };
 
+  // Media-library audio on the CDN: play the offline copy (stored under /media/<key>) when there is one, else the CDN as usual.
+  var cdnAudioHandler = async function (request) {
+    var canon = new URL(canonicalMedia(request.url), self.location.origin).toString();
+    var hit = await caches.match(canon, MATCH);
+    if (!hit) return fetch(request);
+    return audioHandler(new Request(canon, { headers: request.headers, method: request.method }));
+  };
+
+  // Media-library images on the CDN: cache-first under /media/<key>. The network copy is fetched in CORS mode so it can be stored
+  // (needs the bucket's CORS rule for this site); without CORS the image is still shown, just not kept for offline use.
+  var cdnImageHandler = async function (request) {
+    var canon = new URL(canonicalMedia(request.url), self.location.origin).toString();
+    var hit = await caches.match(canon, MATCH);
+    if (hit) return hit;
+    var res;
+    try {
+      res = await fetch(request.url, { mode: "cors", credentials: "omit" });
+    } catch (e) {
+      return fetch(request); // CORS not allowed (or a network error): plain request, exactly as without a service worker
+    }
+    var cc = (res.headers.get("cache-control") || "").toLowerCase();
+    if (res.status === 200 && !res.headers.get("content-range") && cc.indexOf("no-store") < 0 && cc.indexOf("private") < 0) {
+      store(CACHE.images, canon, res.clone(), LIMITS.images);
+    }
+    return res;
+  };
+
   self.addEventListener("fetch", function (event) {
     var request = event.request;
     var kind = classify(request.url, { method: request.method, mode: request.mode, destination: request.destination, origin: self.location.origin });
     if (kind === "skip") return;
     if (kind === "audio") return event.respondWith(audioHandler(request));
+    if (kind === "cdn-audio") return event.respondWith(cdnAudioHandler(request));
+    if (kind === "cdn-image") return event.respondWith(cdnImageHandler(request));
     if (kind === "page") return event.respondWith(pageHandler(request));
     if (kind === "static") return event.respondWith(cacheFirst(request, CACHE.static, LIMITS.static));
     if (kind === "image") return event.respondWith(cacheFirst(request, CACHE.images, LIMITS.images));

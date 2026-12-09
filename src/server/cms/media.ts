@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { IMAGE_MAX_PX, keyFromUrl, MAX_BYTES, mediaUrlFor, sniffMedia, THUMB_PX } from "@/lib/media-types";
 import { mediaMetaSchema, uploadMetaSchema } from "@/components/admin/media/schema";
-import { getStorage } from "../storage";
+import { getStorage, StorageError } from "../storage";
 import { cmsFail, writeAudit, type CmsActor, type CmsResult } from "./guard";
 
 // Media library core (FR-95, FRD §9 licensing). Bytes decide the type; images are re-encoded (EXIF/GPS stripped) and resized.
@@ -71,16 +71,18 @@ export async function ingestUpload(actor: CmsActor, input: { bytes: Buffer; meta
   }
   const written: string[] = [];
   try {
-    await store.put(key, body); written.push(key);
-    if (thumb) { await store.put(thumbKey(key), thumb); written.push(thumbKey(key)); }
+    await store.put(key, body, { contentType: sniff.mime }); written.push(key);
+    if (thumb) { await store.put(thumbKey(key), thumb, { contentType: "image/webp" }); written.push(thumbKey(key)); }
     const row = await db.media.create({
       data: { kind: sniff.kind, url: mediaUrlFor(key), mimeType: sniff.mime, sizeBytes: body.length, captionMl: meta.captionMl, captionEn: meta.captionEn, credit: meta.credit || null, licence: meta.licence || null, uploadedById: actor.id },
     });
     await writeAudit(actor, "media.upload", "Media", row.id, { kind: sniff.kind, mime: sniff.mime, bytes: body.length });
     return { ok: true, media: toRow(row), note: sniff.kind === "IMAGE" ? undefined : "Compression pending (needs ffmpeg): stored as uploaded." };
   } catch (e) {
-    await Promise.all(written.map((k) => store.remove(k).catch(() => undefined)));
-    throw e;
+    // Upload or DB insert failed: remove what was already stored so no orphan objects stay in the bucket.
+    await Promise.all(written.map((k) => store.remove(k).catch((err) => console.error("media cleanup failed", k, err))));
+    if (e instanceof StorageError) console.error("media upload failed", e.message, e.cause);
+    throw e; // the CMS action wrapper turns this into its usual "Something went wrong" message
   }
 }
 
@@ -97,6 +99,19 @@ export async function updateMedia(actor: CmsActor, id: string, raw: unknown): Pr
   return { ok: true, media: toRow(row) };
 }
 
+/** Articles whose block documents (body / detailedBody) mention the media id or url anywhere in their JSON text. */
+async function articlesEmbedding(id: string, url: string): Promise<{ id: string; slug: string }[]> {
+  // Blocks are nested JSON documents of several shapes, so scan the serialised text (only the two body fields are loaded).
+  const rows = await db.articleTranslation.findMany({ select: { articleId: true, body: true, detailedBody: true } });
+  const ids = new Set<string>();
+  for (const t of rows) {
+    const text = JSON.stringify(t.body ?? null) + JSON.stringify(t.detailedBody ?? null);
+    if (text.includes(url) || text.includes(id)) ids.add(t.articleId);
+  }
+  if (!ids.size) return [];
+  return db.article.findMany({ where: { id: { in: [...ids] } }, select: { id: true, slug: true } });
+}
+
 export type MediaUsage = { type: "Article" | "Era" | "Timeline item" | "Article body"; label: string; href: string };
 
 /** Everything that still references this media item (cover/audio/image foreign keys + embeds inside article bodies). */
@@ -108,11 +123,7 @@ export async function findMediaUsages(id: string): Promise<MediaUsage[]> {
     db.article.findMany({ where: { audioId: id }, select: { id: true, slug: true } }),
     db.era.findMany({ where: { coverId: id }, select: { slug: true } }),
     db.timelineItem.findMany({ where: { imageId: id }, select: { id: true, titleEn: true, titleMl: true } }),
-    // Parameterised raw query (no string interpolation): block embeds are JSON, so match the id or url inside the JSON text.
-    db.$queryRaw<{ id: string; slug: string }[]>`
-      SELECT DISTINCT a.id, a.slug FROM "ArticleTranslation" t JOIN "Article" a ON a.id = t."articleId"
-      WHERE position(${url}::text in (coalesce(t.body::text, '') || coalesce(t."detailedBody"::text, ''))) > 0
-         OR position(${id}::text in (coalesce(t.body::text, '') || coalesce(t."detailedBody"::text, ''))) > 0`,
+    articlesEmbedding(id, url),
   ]);
   return [
     ...covers.map((a): MediaUsage => ({ type: "Article", label: `${a.slug} (cover)`, href: `/admin/articles/${a.id}` })),
@@ -134,8 +145,9 @@ export async function deleteMedia(actor: CmsActor, id: string): Promise<CmsResul
   const key = keyFromUrl(m.url);
   if (key) {
     const store = getStorage();
-    await store.remove(key).catch(() => undefined);
-    if (m.kind === "IMAGE") await store.remove(thumbKey(key)).catch(() => undefined);
+    // The row is already gone (nothing references the file any more); a failed object delete is logged for scripts/spaces-orphans.mts.
+    await store.remove(key).catch((err) => console.error("media file delete failed", key, err));
+    if (m.kind === "IMAGE") await store.remove(thumbKey(key)).catch((err) => console.error("media file delete failed", thumbKey(key), err));
   }
   await writeAudit(actor, "media.delete", "Media", id, { url: m.url });
   return { ok: true };

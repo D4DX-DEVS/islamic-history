@@ -1,4 +1,4 @@
-import { Prisma, type AdminRole, type ArticleStatus } from "@prisma/client";
+import type { AdminRole, ArticleStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { mostRead } from "../library/most-read";
@@ -97,13 +97,20 @@ export function dayKeys(days: number, now = new Date()): string[] {
   return out;
 }
 
-const TABLES = { user: "User", quiz: "QuizAttempt", search: "SearchLog", report: "Feedback", donation: "Donation" } as const;
+// One aggregation per collection: bucket rows by their Asia/Kolkata calendar day. `extra` is a fixed MongoDB filter (never user input).
+type RawAggregator = { aggregateRaw(a: { pipeline: object[] }): Promise<unknown> };
+const TABLES: Record<"user" | "quiz" | "search" | "report" | "donation", RawAggregator> = {
+  user: db.user, quiz: db.quizAttempt, search: db.searchLog, report: db.feedback, donation: db.donation,
+};
 
-async function daily(table: keyof typeof TABLES, since: Date, days: string[], extra: Prisma.Sql = Prisma.empty, agg: Prisma.Sql = Prisma.sql`count(*)`): Promise<Series> {
-  const rows = await db.$queryRaw<{ d: string; n: number }[]>(Prisma.sql`
-    SELECT to_char("createdAt" AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS d, (${agg})::int AS n
-    FROM ${Prisma.raw(`"${TABLES[table]}"`)} WHERE "createdAt" >= ${since} ${extra} GROUP BY 1`);
-  const m = new Map(rows.map((r) => [r.d, Number(r.n)]));
+async function daily(table: keyof typeof TABLES, since: Date, days: string[], extra: Record<string, unknown> = {}, sumField?: string): Promise<Series> {
+  const rows = (await TABLES[table].aggregateRaw({
+    pipeline: [
+      { $match: { createdAt: { $gte: { $date: since.toISOString() } }, ...extra } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: TZ } }, n: { $sum: sumField ? { $ifNull: [`$${sumField}`, 0] } : 1 } } },
+    ],
+  })) as { _id: string; n: number }[];
+  const m = new Map(rows.map((r) => [r._id, Number(r.n)]));
   return days.map((day) => ({ day, value: m.get(day) ?? 0 }));
 }
 
@@ -112,12 +119,12 @@ export async function getAnalytics(actor: CmsActor, range: RangeDays, now = new 
   const days = dayKeys(range, now);
   const since = new Date(`${days[0]}T00:00:00+05:30`);
   const [newUsers, quizAttempts, searches, noResultSeries, reports, donations, topNoResults, helpful, reportsByKind, ratings] = await Promise.all([
-    daily("user", since, days, Prisma.sql`AND "deletedAt" IS NULL`),
+    daily("user", since, days, { deletedAt: null }),
     daily("quiz", since, days),
     daily("search", since, days),
-    daily("search", since, days, Prisma.sql`AND "results" = 0`),
+    daily("search", since, days, { results: 0 }),
     daily("report", since, days),
-    daily("donation", since, days, Prisma.sql`AND "status" = 'PAID'`, Prisma.sql`coalesce(sum("amountInr"),0)`),
+    daily("donation", since, days, { status: "PAID" }, "amountInr"),
     noResultSearches(since, 10),
     mostHelpful(10),
     db.feedback.groupBy({ by: ["kind"], where: { createdAt: { gte: since } }, _count: { _all: true }, orderBy: { kind: "asc" } }),

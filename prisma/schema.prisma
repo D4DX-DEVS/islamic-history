@@ -9,8 +9,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
 }
 
 // ───────────── Users, roles, auth ─────────────
@@ -28,7 +28,7 @@ enum Lang {
 }
 
 model User {
-  id               String     @id @default(cuid())
+  id               String     @id @default(cuid()) @map("_id")
   email            String?    @unique
   emailVerified    DateTime?
   phone            String?    @unique
@@ -71,7 +71,7 @@ model User {
 }
 
 model Account {
-  id                String  @id @default(cuid())
+  id                String  @id @default(cuid()) @map("_id")
   userId            String
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   type              String
@@ -90,7 +90,7 @@ model Account {
 }
 
 model Session {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   sessionToken String   @unique
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -100,6 +100,7 @@ model Session {
 }
 
 model VerificationToken {
+  id         String   @id @default(cuid()) @map("_id")
   identifier String
   token      String   @unique
   expires    DateTime
@@ -108,7 +109,7 @@ model VerificationToken {
 }
 
 model OtpCode {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   phone     String
   codeHash  String
   expiresAt DateTime
@@ -128,7 +129,7 @@ enum MediaKind {
 }
 
 model Media {
-  id           String    @id @default(cuid())
+  id           String    @id @default(cuid()) @map("_id")
   kind         MediaKind
   url          String
   mimeType     String?
@@ -152,7 +153,7 @@ model Media {
 
 // ───────────── Eras, topics, articles ─────────────
 model Era {
-  id         String  @id @default(cuid())
+  id         String  @id @default(cuid()) @map("_id")
   slug       String  @unique
   nameMl     String
   nameEn     String
@@ -179,7 +180,7 @@ model Era {
 }
 
 model Topic {
-  id        String    @id @default(cuid())
+  id        String    @id @default(cuid()) @map("_id")
   eraId     String
   era       Era       @relation(fields: [eraId], references: [id], onDelete: Cascade)
   slug      String    @unique
@@ -208,7 +209,7 @@ enum TranslationStatus {
 }
 
 model Article {
-  id             String        @id @default(cuid())
+  id             String        @id @default(cuid()) @map("_id")
   slug           String        @unique
   eraId          String
   era            Era           @relation(fields: [eraId], references: [id])
@@ -257,7 +258,7 @@ model Article {
 }
 
 model ArticleTranslation {
-  id            String            @id @default(cuid())
+  id            String            @id @default(cuid()) @map("_id")
   articleId     String
   article       Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
   lang          Lang
@@ -274,7 +275,7 @@ model ArticleTranslation {
 }
 
 model ArticleVersion {
-  id         String   @id @default(cuid())
+  id         String   @id @default(cuid()) @map("_id")
   articleId  String
   article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
   version    Int
@@ -294,7 +295,7 @@ enum ReviewVerdict {
 
 // Reviewer comments (FR-91) and approval records (FR-90). The "Reviewed by" label is derived from the latest APPROVED row.
 model ArticleReview {
-  id        String        @id @default(cuid())
+  id        String        @id @default(cuid()) @map("_id")
   articleId String
   article   Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
   reviewerId String
@@ -323,7 +324,7 @@ enum PersonCategory {
 }
 
 model Person {
-  id             String         @id @default(cuid())
+  id             String         @id @default(cuid()) @map("_id")
   slug           String         @unique
   nameMl         String
   nameAr         String?
@@ -369,7 +370,7 @@ enum RelationKind {
 }
 
 model PersonRelation {
-  id     String       @id @default(cuid())
+  id     String       @id @default(cuid()) @map("_id")
   fromId String
   from   Person       @relation("RelFrom", fields: [fromId], references: [id], onDelete: Cascade)
   toId   String
@@ -382,12 +383,13 @@ model PersonRelation {
 }
 
 model PersonTeacher {
+  id String @id @default(cuid()) @map("_id")
   teacherId String
   teacher   Person @relation("Teacher", fields: [teacherId], references: [id], onDelete: Cascade)
   studentId String
   student   Person @relation("Student", fields: [studentId], references: [id], onDelete: Cascade)
 
-  @@id([teacherId, studentId])
+  @@unique([teacherId, studentId])
 }
 
 enum EventType {
@@ -402,7 +404,7 @@ enum EventType {
 }
 
 model Event {
-  id             String    @id @default(cuid())
+  id             String    @id @default(cuid()) @map("_id")
   slug           String    @unique
   eraId          String?
   era            Era?      @relation(fields: [eraId], references: [id], onDelete: SetNull)
@@ -443,16 +445,17 @@ model Event {
 }
 
 model EventPerson {
+  id String @id @default(cuid()) @map("_id")
   eventId  String
   event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   personId String
   person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
 
-  @@id([eventId, personId])
+  @@unique([eventId, personId])
 }
 
 model Place {
-  id            String   @id @default(cuid())
+  id            String   @id @default(cuid()) @map("_id")
   slug          String   @unique
   nameMl        String
   nameAr        String?
@@ -475,7 +478,7 @@ model Place {
 }
 
 model Dynasty {
-  id            String  @id @default(cuid())
+  id            String  @id @default(cuid()) @map("_id")
   slug          String  @unique
   eraId         String?
   era           Era?    @relation(fields: [eraId], references: [id], onDelete: SetNull)
@@ -492,19 +495,20 @@ model Dynasty {
 }
 
 model DynastyRuler {
+  id String @id @default(cuid()) @map("_id")
   dynastyId String
   dynasty   Dynasty @relation(fields: [dynastyId], references: [id], onDelete: Cascade)
   personId  String
   person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
   order     Int     @default(0)
 
-  @@id([dynastyId, personId])
+  @@unique([dynastyId, personId])
 }
 
 // ───────────── Timeline ─────────────
 // Timeline entries (FR-97). An item normally points at an Event and inherits its dates; standalone items carry their own.
 model TimelineItem {
-  id        String    @id @default(cuid())
+  id        String    @id @default(cuid()) @map("_id")
   eventId   String?
   event     Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eraId     String
@@ -532,7 +536,7 @@ enum ReferenceKind {
 }
 
 model Reference {
-  id       String        @id @default(cuid())
+  id       String        @id @default(cuid()) @map("_id")
   kind     ReferenceKind @default(BOOK)
   title    String
   author   String?
@@ -548,17 +552,18 @@ model Reference {
 }
 
 model ArticleReference {
+  id String @id @default(cuid()) @map("_id")
   articleId   String
   article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
   referenceId String
   reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
   order       Int       @default(0)
 
-  @@id([articleId, referenceId])
+  @@unique([articleId, referenceId])
 }
 
 model ReferenceLink {
-  id          String    @id @default(cuid())
+  id          String    @id @default(cuid()) @map("_id")
   referenceId String
   reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
   eventId     String?
@@ -568,35 +573,38 @@ model ReferenceLink {
 }
 
 model ArticlePerson {
+  id String @id @default(cuid()) @map("_id")
   articleId String
   article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
   personId  String
   person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
 
-  @@id([articleId, personId])
+  @@unique([articleId, personId])
 }
 
 model ArticleEvent {
+  id String @id @default(cuid()) @map("_id")
   articleId String
   article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
   eventId   String
   event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  @@id([articleId, eventId])
+  @@unique([articleId, eventId])
 }
 
 model ArticlePlace {
+  id String @id @default(cuid()) @map("_id")
   articleId String
   article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
   placeId   String
   place     Place   @relation(fields: [placeId], references: [id], onDelete: Cascade)
 
-  @@id([articleId, placeId])
+  @@unique([articleId, placeId])
 }
 
 // ───────────── Glossary ─────────────
 model GlossaryTerm {
-  id       String            @id @default(cuid())
+  id       String            @id @default(cuid()) @map("_id")
   slug     String            @unique
   termMl   String
   termAr   String?
@@ -611,17 +619,18 @@ model GlossaryTerm {
 }
 
 model ArticleGlossary {
+  id String @id @default(cuid()) @map("_id")
   articleId String
   article   Article      @relation(fields: [articleId], references: [id], onDelete: Cascade)
   termId    String
   term      GlossaryTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
 
-  @@id([articleId, termId])
+  @@unique([articleId, termId])
 }
 
 // ───────────── Maps ─────────────
 model HistoricalMap {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   slug      String   @unique
   eraId     String?
   era       Era?     @relation(fields: [eraId], references: [id], onDelete: SetNull)
@@ -640,7 +649,7 @@ model HistoricalMap {
 }
 
 model MapMarker {
-  id      String        @id @default(cuid())
+  id      String        @id @default(cuid()) @map("_id")
   mapId   String
   map     HistoricalMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
   eventId String?
@@ -654,7 +663,7 @@ model MapMarker {
 }
 
 model MapRoute {
-  id     String        @id @default(cuid())
+  id     String        @id @default(cuid()) @map("_id")
   mapId  String
   map    HistoricalMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
   nameMl String
@@ -672,7 +681,7 @@ enum QuestionType {
 }
 
 model Quiz {
-  id        String  @id @default(cuid())
+  id        String  @id @default(cuid()) @map("_id")
   slug      String  @unique
   titleMl   String
   titleEn   String?
@@ -687,7 +696,7 @@ model Quiz {
 }
 
 model Question {
-  id            String       @id @default(cuid())
+  id            String       @id @default(cuid()) @map("_id")
   quizId        String
   quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
   type          QuestionType
@@ -708,7 +717,7 @@ model Question {
 //  MATCH_PAIRS      : textMl/En = left item, matchMl/En = its right-hand partner.
 //  ORDER_EVENTS     : items in `sortOrder` = correct order.
 model Answer {
-  id         String   @id @default(cuid())
+  id         String   @id @default(cuid()) @map("_id")
   questionId String
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   textMl     String
@@ -722,7 +731,7 @@ model Answer {
 }
 
 model QuizAttempt {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   quizId    String
@@ -736,7 +745,7 @@ model QuizAttempt {
 }
 
 model LearningPath {
-  id            String  @id @default(cuid())
+  id            String  @id @default(cuid()) @map("_id")
   slug          String  @unique
   titleMl       String
   titleEn       String?
@@ -752,7 +761,7 @@ model LearningPath {
 }
 
 model LearningPathItem {
-  id        String       @id @default(cuid())
+  id        String       @id @default(cuid()) @map("_id")
   pathId    String
   path      LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
   sortOrder Int
@@ -765,7 +774,7 @@ model LearningPathItem {
 }
 
 model PathProgress {
-  id               String       @id @default(cuid())
+  id               String       @id @default(cuid()) @map("_id")
   userId           String
   user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   pathId           String
@@ -778,7 +787,7 @@ model PathProgress {
 }
 
 model Badge {
-  id            String      @id @default(cuid())
+  id            String      @id @default(cuid()) @map("_id")
   code          String      @unique
   nameMl        String
   nameEn        String
@@ -787,13 +796,14 @@ model Badge {
 }
 
 model UserBadge {
+  id String @id @default(cuid()) @map("_id")
   userId   String
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   badgeId  String
   badge    Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
   earnedAt DateTime @default(now())
 
-  @@id([userId, badgeId])
+  @@unique([userId, badgeId])
 }
 
 // ───────────── Library (user data) ─────────────
@@ -805,7 +815,7 @@ enum BookmarkTarget {
 }
 
 model Bookmark {
-  id        String         @id @default(cuid())
+  id        String         @id @default(cuid()) @map("_id")
   userId    String
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   target    BookmarkTarget
@@ -827,7 +837,7 @@ model Bookmark {
 }
 
 model ReadingList {
-  id        String            @id @default(cuid())
+  id        String            @id @default(cuid()) @map("_id")
   userId    String
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
@@ -838,17 +848,18 @@ model ReadingList {
 }
 
 model ReadingListItem {
+  id String @id @default(cuid()) @map("_id")
   listId    String
   list      ReadingList @relation(fields: [listId], references: [id], onDelete: Cascade)
   articleId String
   article   Article     @relation(fields: [articleId], references: [id], onDelete: Cascade)
   addedAt   DateTime    @default(now())
 
-  @@id([listId, articleId])
+  @@unique([listId, articleId])
 }
 
 model Highlight {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @map("_id")
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   articleId   String
@@ -866,7 +877,7 @@ model Highlight {
 }
 
 model Note {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   articleId String?
@@ -879,7 +890,7 @@ model Note {
 }
 
 model ReadingProgress {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   articleId String
@@ -892,7 +903,7 @@ model ReadingProgress {
 }
 
 model ReadingHistory {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   articleId String
@@ -904,7 +915,7 @@ model ReadingHistory {
 
 // ───────────── Engagement ─────────────
 model ArticleRating {
-  id        String  @id @default(cuid())
+  id        String  @id @default(cuid()) @map("_id")
   userId    String
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   articleId String
@@ -933,7 +944,7 @@ enum FeedbackStatus {
 
 // Reader error reports (FR-75), topic suggestions (FR-77), contact messages (FR-78 -> kind GENERAL).
 model Feedback {
-  id           String         @id @default(cuid())
+  id           String         @id @default(cuid()) @map("_id")
   userId       String?
   user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   articleId    String?
@@ -952,7 +963,7 @@ model Feedback {
 }
 
 model SearchLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   query     String
@@ -965,7 +976,7 @@ model SearchLog {
 
 // ───────────── Notifications, banners, donations ─────────────
 model Notification {
-  id          String    @id @default(cuid())
+  id          String    @id @default(cuid()) @map("_id")
   titleMl     String
   titleEn     String?
   bodyMl      String
@@ -983,7 +994,7 @@ model Notification {
 
 // Web Push subscription (FR-63..65). One row per browser/device; guests may subscribe (userId null).
 model PushSubscription {
-  id           String    @id @default(cuid())
+  id           String    @id @default(cuid()) @map("_id")
   userId       String?
   user         User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   endpoint     String    @unique
@@ -1003,7 +1014,7 @@ model PushSubscription {
 }
 
 model Banner {
-  id         String    @id @default(cuid())
+  id         String    @id @default(cuid()) @map("_id")
   titleMl    String
   titleEn    String?
   subtitleMl String?
@@ -1022,7 +1033,7 @@ enum DonationStatus {
 }
 
 model Donation {
-  id          String         @id @default(cuid())
+  id          String         @id @default(cuid()) @map("_id")
   userId      String?
   user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   amountInr   Int
@@ -1036,7 +1047,7 @@ model Donation {
 
 // ───────────── CMS support ─────────────
 model AuditLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   actorId   String?
   actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
   action    String // e.g. article.create, article.approve, article.publish
@@ -1050,6 +1061,6 @@ model AuditLog {
 }
 
 model AppSetting {
-  key   String @id
+  key   String @id @map("_id")
   value Json
 }
