@@ -67,7 +67,7 @@ export type Question =
 export type Quiz = { slug: string; title: L10n; articleSlug?: string; questions: Question[] };
 export type LearningPath = { slug: string; title: L10n; description: L10n; itemCount: number; certificate: boolean; featured?: boolean; items: { kind: "article" | "quiz"; slug: string }[] };
 
-export type SearchKind = "article" | "person" | "event" | "place" | "topic" | "glossary" | "quiz";
+export type SearchKind = "era" | "article" | "person" | "event" | "place" | "topic" | "glossary" | "quiz";
 export type SearchResult = { kind: SearchKind; slug: string; href: string; title: L10n; meta?: L10n; eraSlug?: string; minutes?: number };
 export type SearchFilters = { kind?: SearchKind | "all"; eraSlugs?: string[]; length?: "short" | "medium" | "long"; yearFrom?: number; yearTo?: number };
 

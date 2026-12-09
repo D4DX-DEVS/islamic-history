@@ -12,7 +12,7 @@ export type Doc = {
 export type SearchIndex = { docs: Doc[]; eras: Map<string, EraRange>; vocab: Map<string, { display: string; n: number }>; builtAt: number };
 
 export const W = { title: 1, alt: 0.95, summary: 0.45, linked: 0.35 } as const;
-export const KIND_RANK: Record<SearchKind, number> = { article: 0, person: 1, event: 2, place: 3, topic: 4, glossary: 5, quiz: 6 };
+export const KIND_RANK: Record<SearchKind, number> = { era: -1, article: 0, person: 1, event: 2, place: 3, topic: 4, glossary: 5, quiz: 6 };
 
 export function makeField(text: string, w: number): Field | null {
   const toks = tokenize(text);
@@ -50,7 +50,9 @@ function tokenScore(q: Tok, f: Field): number {
     let sc = 0;
     if (q.p === t.p) sc = EXACT_PLAIN;
     else if (q.s && q.s === t.s) sc = EXACT;
-    else if (t.p.startsWith(q.p) || (q.s.length >= 2 && t.s.startsWith(q.s))) sc = TOKEN_PREFIX;
+    // Skeleton prefix only when the skeleton still says something about the typed word: "zzzzqqq" collapses to "sk" and must not
+    // match "Society".
+    else if (t.p.startsWith(q.p) || (q.s.length >= 2 && q.s.length * 2 >= q.p.length && t.s.startsWith(q.s))) sc = TOKEN_PREFIX;
     else if ((q.p.length >= 3 && t.p.includes(q.p)) || (q.s.length >= 3 && t.s.includes(q.s))) sc = SUBSTRING;
     else if (f.w >= W.alt && ((q.p.length >= 5 && editDistance(q.p, t.p, 1) <= 1) || (q.s.length >= 5 && t.s.length >= 4 && editDistance(q.s, t.s, 1) <= 1))) sc = TYPO;
     if (sc > best) { best = sc; if (sc === EXACT_PLAIN) break; }

@@ -2,7 +2,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { L10n, SearchFilters, SearchResult } from "@/lib/content/types";
-import { buildIndex, didYouMean, makeDoc, searchIndex, searchYear, type Doc, type EraRange, type SearchIndex } from "./engine";
+import { buildIndex, didYouMean, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
 import { parseYearQuery, type YearQuery } from "./year";
 
 const TTL_MS = 60_000;
@@ -22,7 +22,7 @@ const yearsMeta = (h?: number | null, g?: number | null): L10n | undefined => {
 
 export async function loadIndex(): Promise<SearchIndex> {
   const [eras, articles, people, events, places, topics, terms, quizzes] = await Promise.all([
-    db.era.findMany({ where: { published: true }, select: { id: true, slug: true, startHijri: true, endHijri: true, startGreg: true, endGreg: true } }),
+    db.era.findMany({ where: { published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true, introMl: true, introEn: true, startHijri: true, endHijri: true, startGreg: true, endGreg: true } }),
     db.article.findMany({
       where: { status: "PUBLISHED" },
       select: {
@@ -73,6 +73,15 @@ export async function loadIndex(): Promise<SearchIndex> {
   for (const t of topics) docs.push(makeDoc({ kind: "topic", slug: t.slug, href: `/eras/${t.era.slug}/topics/${t.slug}`, title: l(t.nameMl, t.nameEn), eraSlug: t.era.slug, names: [t.nameMl, t.nameEn] }));
   for (const g of terms) docs.push(makeDoc({ kind: "glossary", slug: g.slug, href: `/glossary#${g.slug}`, title: l(g.termMl, g.termEn), eras: [...new Set(pubEras(g.articles))], names: [g.termMl, g.termEn, g.termAr], summaries: [g.shortMl, g.shortEn] }));
   for (const z of quizzes) docs.push(makeDoc({ kind: "quiz", slug: z.slug, href: `/quizzes/${z.slug}`, title: l(z.titleMl, z.titleEn), eras: z.article?.status === "PUBLISHED" ? [z.article.era.slug] : [], names: [z.titleMl, z.titleEn] }));
+  // Eras: searchable by name themselves, and their name is low-weight text on everything filed under them,
+  // so "seerah" or "rashidun battle" also finds the content of that era (direct title matches still rank first).
+  const eraNames = new Map(eras.map((e) => [e.slug, [e.nameMl, e.nameEn]]));
+  for (const d of docs) for (const slug of d.eras) d.fields.push(...makeFields(eraNames.get(slug) ?? [], W.linked));
+  for (const e of eras) {
+    const [from, to] = [yearsMeta(e.startHijri, e.startGreg), yearsMeta(e.endHijri, e.endGreg)];
+    const meta = from && to ? { ml: `${from.ml} – ${to.ml}`, en: `${from.en} – ${to.en}` } : undefined;
+    docs.push(makeDoc({ kind: "era", slug: e.slug, href: `/eras/${e.slug}`, title: l(e.nameMl, e.nameEn), meta, eras: [e.slug], names: [e.nameMl, e.nameEn], summaries: [e.introMl, e.introEn] }));
+  }
   return buildIndex(docs, eraMap);
 }
 

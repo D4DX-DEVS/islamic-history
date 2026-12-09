@@ -20,7 +20,9 @@ export function SearchFilters({
 }: { s: AccountStrings["search"]; locale: Locale; eras: Era[]; q: string; kind: SearchKind | "all"; selectedEras: string[]; length?: Length }) {
   const lens: (Length | "any")[] = ["any", "short", "medium", "long"];
   return (
-    <form action="/search" role="search" className="flex flex-col gap-5">
+    // Keyed on the current search so a client-side navigation (Clear filters link, header search, back/forward) remounts the form:
+    // defaultValue/defaultChecked only apply on mount, so without the key stale boxes stayed ticked and were re-submitted.
+    <form key={JSON.stringify([q, kind, selectedEras, length ?? ""])} action="/search" role="search" className="flex flex-col gap-5">
       <AutoSubmitOnChange />
       <div className="flex flex-wrap gap-2.5">
         <label htmlFor="q" className="sr-only">{s.title}</label>

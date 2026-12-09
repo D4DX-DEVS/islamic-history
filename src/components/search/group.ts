@@ -1,6 +1,6 @@
 import type { SearchKind, SearchResult } from "@/lib/content/types";
 
-export const KIND_ORDER: SearchKind[] = ["article", "person", "event", "place", "topic", "glossary", "quiz"];
+export const KIND_ORDER: SearchKind[] = ["era", "article", "person", "event", "place", "topic", "glossary", "quiz"];
 const LENGTHS = ["short", "medium", "long"] as const;
 export type Length = (typeof LENGTHS)[number];
 

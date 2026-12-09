@@ -73,3 +73,23 @@ describe("unpublished exclusion", () => {
 describe("zero results", () => {
   it("returns nothing for gibberish", async () => expect((await runSearch("qqzzxxww")).results).toEqual([]));
 });
+
+describe("eras are searchable", () => {
+  it("an era name finds the era itself, first, linking to its page", async () => {
+    const { results } = await runSearch("Prophetic Era");
+    expect(results[0]).toMatchObject({ kind: "era", slug: "prophetic-era", href: "/eras/prophetic-era" });
+  });
+  it("an era name also finds the published content filed under that era (era name ranks below direct title hits)", async () => {
+    const { results } = await runSearch("seerah");
+    expect(results.some((r) => r.kind === "era" && r.slug === "seerah")).toBe(true);
+    expect(results.some((r) => r.kind === "article" && r.slug === "hijra-to-madinah")).toBe(true);
+    expect(results.some((r) => r.kind === "article" && r.slug === `it-${RUN}`)).toBe(false); // drafts stay hidden
+    const { results: badr } = await runSearch("badr");
+    expect(badr.some((r) => r.kind === "era")).toBe(false);
+  });
+  it("era results respect the type and era filters", async () => {
+    expect((await runSearch("seerah", { kind: "article" })).results.some((r) => r.kind === "era")).toBe(false);
+    expect((await runSearch("seerah", { eraSlugs: ["rashidun"] })).results.some((r) => r.slug === "seerah")).toBe(false);
+    expect((await runSearch("Seerah", { eraSlugs: ["seerah"] })).results[0]).toMatchObject({ kind: "era", slug: "seerah" });
+  });
+});
