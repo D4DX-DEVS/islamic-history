@@ -52,8 +52,8 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Today: four equal panels in a 2 x 2 grid (one column on phones). */}
-      <div className="mt-10 grid gap-5 lg:grid-cols-2">
+      {/* Today: four compact flip cards (ZAAD-size, about 440px wide) in a centred 2 x 2 grid; one column on phones. */}
+      <div className="mx-auto mt-10 grid max-w-[56rem] gap-5 sm:grid-cols-2">
         <ContinueReadingCard s={s} locale={locale} signedIn={!!user} item={cont ? { slug: cont.slug, title: tr(cont.title, locale), percent: cont.percent } : null} />
         <OnThisDayCard s={s} locale={locale} hijri={hijri} events={today} />
         <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} />

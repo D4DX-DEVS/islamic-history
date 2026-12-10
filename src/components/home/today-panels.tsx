@@ -15,11 +15,11 @@ import { FlipCard } from "./flip-card";
 function Front({ icon: Icon, label, title, meta }: { icon: LucideIcon; label: string; title: React.ReactNode; meta?: React.ReactNode }) {
   return (
     <>
-      <span aria-hidden className="grid size-16 place-items-center rounded-2xl bg-amber/15 text-brown-500 transition-transform duration-500 group-hover:scale-105">
-        <Icon size={30} strokeWidth={1.7} />
+      <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-amber/15 text-brown-500 transition-transform duration-500 group-hover:scale-105">
+        <Icon size={26} strokeWidth={1.7} />
       </span>
-      <p className="font-ui text-sm font-semibold uppercase tracking-wider text-brown-500">{label}</p>
-      <h2 className="flex max-w-md flex-wrap items-center justify-center gap-2 font-head text-2xl font-bold leading-snug">{title}</h2>
+      <p className="font-ui text-xs font-semibold uppercase tracking-wider text-brown-500">{label}</p>
+      <h2 className="flex max-w-md flex-wrap items-center justify-center gap-2 font-head text-xl font-bold leading-snug">{title}</h2>
       {meta && <p className="text-sm text-brown-600">{meta}</p>}
     </>
   );
@@ -47,14 +47,14 @@ export function ContinueReadingCard({ s, locale, signedIn = false, item = null }
           <BackTitle icon={BookOpen}>{s.continueReading}</BackTitle>
           {item ? (
             <>
-              <b className="font-head text-xl">{item.title}</b>
+              <b className="font-head text-lg">{item.title}</b>
               <div role="progressbar" aria-label={t.continueProgress(item.percent)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.percent} className="h-2 overflow-hidden rounded-full bg-cream-50/20"><div className="h-full bg-amber" style={{ width: `${item.percent}%` }} /></div>
               <p className={muted}>{t.continueProgress(item.percent)}</p>
               <div className="mt-auto pt-2"><Link href={`/articles/${item.slug}?resume=1`} className={cta}>{t.continueResume}</Link></div>
             </>
           ) : (
             <>
-              <b className="font-head text-xl">{signedIn ? t.continueNone : t.continueGuest}</b>
+              <b className="font-head text-lg">{signedIn ? t.continueNone : t.continueGuest}</b>
               <p className={muted}>{signedIn ? t.continueNoneHint : t.continueGuestHint}</p>
               <div className="mt-auto pt-2"><Link href="/articles" className={cta}>{t.startReading}</Link></div>
             </>
@@ -104,11 +104,11 @@ export function FeaturedArticle({ a, s, locale, heading, icon }: { a: Article | 
           <BackTitle icon={icon}>{heading}</BackTitle>
           {a ? (
             <>
-              <Link href={`/articles/${a.slug}`} className="flex flex-wrap items-center gap-2 font-head text-xl font-bold text-cream-50 hover:underline">
+              <Link href={`/articles/${a.slug}`} className="flex flex-wrap items-center gap-2 font-head text-lg font-bold text-cream-50 hover:underline">
                 {tr(a.title, locale)} {a.demo && <DemoBadge />}
               </Link>
               <p className={muted}>{a.readingMinutes} {s.minRead}</p>
-              <p className="leading-relaxed">{tr(a.summary, locale)}</p>
+              <p className="line-clamp-4 text-sm leading-relaxed">{tr(a.summary, locale)}</p>
               <div className="mt-auto pt-2"><Link href={`/articles/${a.slug}`} className={cta}>{s.readMore}</Link></div>
             </>
           ) : (

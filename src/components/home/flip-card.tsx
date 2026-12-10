@@ -18,23 +18,23 @@ export function FlipCard({ front, back, className }: { front: ReactNode; back: R
     <div className={cn("group h-full [perspective:1400px]", className)} onPointerUp={onTap} data-flipped={flipped}>
       <div
         className={cn(
-          "grid h-full min-h-[17rem] transition-transform duration-700 ease-[cubic-bezier(.2,.75,.25,1)] [transform-style:preserve-3d] motion-reduce:transition-none",
+          "grid h-full min-h-[15rem] transition-transform duration-700 ease-[cubic-bezier(.2,.75,.25,1)] [transform-style:preserve-3d] motion-reduce:transition-none",
           "[@media(hover:hover)]:group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)] group-data-[flipped=true]:[transform:rotateY(180deg)]",
         )}
       >
         <div
           className={cn(
             face,
-            "relative flex flex-col items-center justify-center gap-3 border border-cream-300 bg-cream-50 p-6 text-center text-ink shadow-[0_6px_20px_rgba(58,34,20,.06)]",
+            "relative flex flex-col items-center justify-center gap-2.5 border border-cream-300 bg-cream-50 p-5 text-center text-ink shadow-[0_6px_20px_rgba(58,34,20,.06)]",
           )}
         >
           {front}
-          <RotateCw aria-hidden size={18} className="absolute bottom-4 end-4 text-brown-500/60" />
+          <RotateCw aria-hidden size={16} className="absolute bottom-3.5 end-3.5 text-brown-500/60" />
         </div>
         <div
           className={cn(
             face,
-            "flex flex-col gap-2 bg-gradient-to-br from-brown-500 via-brown-800 to-brown-900 p-5 text-cream-50 shadow-[0_18px_40px_rgba(58,34,20,.28)] [transform:rotateY(180deg)] sm:p-6",
+            "flex flex-col gap-2 bg-gradient-to-br from-brown-500 via-brown-800 to-brown-900 p-5 text-cream-50 shadow-[0_18px_40px_rgba(58,34,20,.28)] [transform:rotateY(180deg)]",
           )}
         >
           {back}
