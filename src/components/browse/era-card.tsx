@@ -33,7 +33,7 @@ export function EraRow({ era, count, locale, s }: { era: Era; count: number; loc
     <Link href={`/eras/${era.slug}`} title={name} className="group block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
       <CardHover className="relative flex h-28 items-center gap-4 overflow-hidden px-4 sm:px-5">
         <span aria-hidden className="absolute inset-y-0 start-0 w-1 origin-center scale-y-50 bg-amber/70 transition-transform duration-300 group-hover:scale-y-100" />
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-soft to-amber font-head text-xl font-bold text-ink shadow-[0_6px_14px_rgba(229,154,51,.35)] transition-transform duration-300 group-hover:scale-105">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brown-500 to-brown-800 font-head text-xl font-bold text-white shadow-[0_6px_14px_rgba(58,34,20,.3)] transition-transform duration-300 group-hover:scale-105">
           {String(era.order).padStart(2, "0")}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
