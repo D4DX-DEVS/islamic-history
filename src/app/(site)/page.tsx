@@ -14,7 +14,7 @@ import {
   countArticlesWithAudio, getDailyStory, getFeaturedArticle, getOnThisDay, getRecentArticles, getTimeline, listBanners, listEras, listPaths, listPeople,
 } from "@/lib/content/repo";
 import { ArticleCard } from "@/components/browse/article-card";
-import { CardGrid, EraCard, eraCounts } from "@/components/browse/era-card";
+import { CardGrid, EraRow, eraCounts } from "@/components/browse/era-card";
 import { ContinueReadingCard, FeaturedArticle, OnThisDayCard } from "@/components/home/today-panels";
 import { AudioNote, HomeSection, PathsSection, PeopleSection, QuickAccess, SeeAll, TimelinePreview } from "@/components/home/home-lists";
 
@@ -61,9 +61,9 @@ export default async function Home() {
       </div>
 
       <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>
-        <CardGrid>
+        <CardGrid cols={2}>
           {featuredEras.map((e) => (
-            <li key={e.slug}><EraCard era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>
+            <li key={e.slug}><EraRow era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>
           ))}
         </CardGrid>
       </HomeSection>
