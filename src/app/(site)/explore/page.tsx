@@ -25,28 +25,28 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHero eyebrow={s.exploreEyebrow} title={s.exploreTitle} />
+      <PageHero eyebrow={s.exploreEyebrow} title={s.exploreTitle} compact />
 
       <section id="eras" className="scroll-mt-24">
-        <SectionHeading title={s.eras} />
+        <SectionHeading title={s.eras} caps />
         <CardGrid>
           {eras.map((e) => <li key={e.slug}><EraCard era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>)}
         </CardGrid>
       </section>
 
       <section id="dynasties" className="scroll-mt-24">
-        <SectionHeading title={s.dynasties} />
+        <SectionHeading title={s.dynasties} caps />
         <DynastiesGrid dynasties={dynasties} s={s} locale={locale} />
       </section>
 
       <section id="people" className="scroll-mt-24">
-        <SectionHeading title={s.people} />
+        <SectionHeading title={s.people} caps />
         <FilterChips label={s.category} items={chips} active={category ?? "all"} />
         <PeopleGrid people={people} s={s} locale={locale} />
       </section>
 
       <section id="events" className="scroll-mt-24">
-        <SectionHeading title={s.events} />
+        <SectionHeading title={s.events} caps />
         <EventsGrid events={events} s={s} locale={locale} />
       </section>
 
