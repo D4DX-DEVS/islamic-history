@@ -70,7 +70,7 @@ export const S = {
     hijriToday: "Today's Hijri date",
     dailyStory: "Daily story",
     dailyStoryEmpty: "No daily story has been chosen yet.",
-    featuredEras: "Featured eras",
+    featuredEras: "Featured Eras",
     allEras: "All eras →",
     popularPeople: "Popular biographies",
     allPeople: "All people →",

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CardHover } from "@/components/ui/card";
 import { tr, type Era } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
@@ -23,9 +22,9 @@ export function EraCard({ era, count, locale, s }: { era: Era; count: number; lo
   );
 }
 
-// Horizontal era card (home "Featured eras"): order number tile, names and dates in the middle, article count on the
-// right. Fixed height so every row lines up; long names truncate, with the full name kept in the link's title.
-export function EraRow({ era, count, locale, s }: { era: Era; count: number; locale: Locale; s: BrowseStrings }) {
+// Horizontal era card (home "Featured Eras"): order number tile, then the era names and dates. Fixed height so every
+// row lines up; long names truncate, with the full name kept in the link's title.
+export function EraRow({ era, locale, s }: { era: Era; locale: Locale; s: BrowseStrings }) {
   const d = eraDates(era, s.hijriUnit, s.gregUnit);
   const name = tr(era.name, locale);
   const other = locale === "ml" ? era.name.en : era.name.ml;
@@ -39,11 +38,7 @@ export function EraRow({ era, count, locale, s }: { era: Era; count: number; loc
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-head text-lg font-bold leading-snug">{name}</span>
           <span className="truncate text-[13px] text-brown-600">{other}</span>
-          <span className="truncate text-xs text-brown-600">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-2">
-          <span className="whitespace-nowrap rounded-full bg-cream-200 px-3 py-1 text-xs font-semibold text-brown-500">{count > 0 ? `${count} ${s.articles}` : s.noArticlesYet}</span>
-          <ArrowRight aria-hidden size={18} className="text-brown-500/60 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brown-500 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          <span className="mt-1 truncate text-xs font-semibold text-brown-500">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
         </span>
       </CardHover>
     </Link>
