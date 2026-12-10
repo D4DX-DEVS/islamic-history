@@ -1,8 +1,32 @@
+import Link from "next/link";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { EntityCard } from "@/components/content/entity-card";
+import { DemoBadge } from "@/components/content/demo-badge";
+import { CardHover } from "@/components/ui/card";
 import { tr, type Article } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
 import type { BrowseStrings } from "@/i18n/strings-browse";
 
-export function ArticleCard({ a, locale, s, tag }: { a: Article; locale: Locale; s: BrowseStrings; tag?: string }) {
+export function ArticleCard({ a, locale, s, tag, titleOnly = false }: { a: Article; locale: Locale; s: BrowseStrings; tag?: string; titleOnly?: boolean }) {
+  if (titleOnly) return <ArticleTitleCard a={a} locale={locale} />;
   return <EntityCard href={`/articles/${a.slug}`} tag={tag} title={tr(a.title, locale)} meta={`${a.readingMinutes} ${s.minRead}`} sub={tr(a.summary, locale)} demo={a.demo} />;
+}
+
+// Name-only card (home "Recently published"): every card the same height, title clamped to three lines, DEMO badge
+// pinned to the corner so it never changes the card's size. Hover lifts the card, grows the amber edge and nudges
+// the arrow.
+function ArticleTitleCard({ a, locale }: { a: Article; locale: Locale }) {
+  return (
+    <Link href={`/articles/${a.slug}`} className="group block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
+      <CardHover className="relative flex h-36 items-center gap-4 overflow-hidden px-5 pb-4 pt-7">
+        <span aria-hidden className="absolute inset-y-0 start-0 w-1 origin-center scale-y-50 bg-amber/70 transition-transform duration-300 group-hover:scale-y-100" />
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber/15 text-brown-500 transition-colors duration-300 group-hover:bg-amber/25">
+          <BookOpen size={20} strokeWidth={1.8} />
+        </span>
+        <span className="line-clamp-3 flex-1 font-head text-[17px] font-bold leading-snug">{tr(a.title, locale)}</span>
+        <ArrowRight aria-hidden size={18} className="shrink-0 text-brown-500/60 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brown-500 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+        {a.demo && <span className="absolute end-3 top-3"><DemoBadge /></span>}
+      </CardHover>
+    </Link>
+  );
 }

@@ -75,7 +75,7 @@ export default async function Home() {
       <HomeSection id="home-recent" title={s.recent} action={<SeeAll href="/articles">{s.allArticles}</SeeAll>}>
         <CardGrid>
           {recent.map((a) => (
-            <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} /></li>
+            <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} titleOnly /></li>
           ))}
         </CardGrid>
       </HomeSection>
