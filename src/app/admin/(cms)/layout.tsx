@@ -2,7 +2,9 @@ import { LogOut } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { cookies } from "next/headers";
 import { CMS_NAV, NAV_COOKIE } from "@/components/admin/nav";
+import type { ProfileLink } from "@/components/admin/top-bar";
 import { requireAdmin } from "@/server/session";
+import { getHeaderAlerts } from "@/server/cms/header-alerts";
 import { SignOutForm } from "@/components/site/sign-out-form";
 import { can } from "@/lib/rbac";
 import { A } from "@/i18n/strings-admin";
@@ -14,16 +16,26 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
     .filter((g) => g.items.length > 0);
   const t = A.en;
   const navCollapsed = (await cookies()).get(NAV_COOKIE)?.value === "collapsed";
+  const alerts = await getHeaderAlerts(user.role);
+  // Profile menu links: only the admin pages this role can open (each page still enforces its own check).
+  const profileLinks: ProfileLink[] = [
+    ...(can(user.role, "user.manage") ? [{ href: "/admin/users", label: "Users & roles", icon: "users" as const }] : []),
+    ...(can(user.role, "audit.view") ? [{ href: "/admin/audit", label: "Activity history", icon: "audit" as const }] : []),
+    ...(can(user.role, "settings.manage") ? [{ href: "/admin/settings", label: "Settings", icon: "settings" as const }] : []),
+  ];
   return (
     <AdminShell
       initialCollapsed={navCollapsed}
       roleLabel={t.roles[user.role] ?? user.role}
       userLabel={user.name || user.email || ""}
+      contact={user.email || user.phone || undefined}
+      alerts={alerts}
+      profileLinks={profileLinks}
       nav={nav}
       signOut={
         <SignOutForm>
-          <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-cream-300/40 px-3.5 text-sm font-semibold hover:bg-brown focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">
-            <LogOut size={14} aria-hidden />
+          <button type="submit" className="flex min-h-11 w-full items-center gap-3 px-4 text-start text-sm font-semibold text-[#7A1F13] hover:bg-cream-200 focus-visible:bg-cream-200 focus-visible:outline-none">
+            <LogOut size={17} aria-hidden />
             {t.shell.signOut}
           </button>
         </SignOutForm>

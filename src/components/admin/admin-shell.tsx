@@ -4,11 +4,12 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftToLine, ArrowRightToLine, Loader2,
-  BarChart3, BookOpen, Bell, BookMarked, CalendarClock, Castle, Globe2, GraduationCap, Image as ImageIcon, LayoutPanelTop, Map as MapIcon, MapPin,
+  BarChart3, BookOpen, Bell, BookMarked, CalendarClock, Castle, GraduationCap, Image as ImageIcon, LayoutPanelTop, Map as MapIcon, MapPin,
   Moon, PenLine, Route, ScrollText, Settings, ShieldCheck, TrendingUp, UserRound, Users, Languages, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_COOKIE, type NavGroup, type NavIcon } from "./nav";
+import { AlertsMenu, CmsSearch, ProfileMenu, type BellItem, type ProfileLink } from "./top-bar";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: BarChart3, articles: PenLine, eras: BookOpen, people: UserRound, events: CalendarClock, places: MapPin, dynasties: Castle,
@@ -32,6 +33,12 @@ function NavPending({ collapsed }: { collapsed: boolean }) {
 type ShellProps = {
   roleLabel: string;
   userLabel?: string;
+  /** Email or phone, shown under the name in the profile menu. */
+  contact?: string;
+  /** Bell items (counts of work waiting), already filtered by role on the server. */
+  alerts?: BellItem[];
+  /** Admin pages linked from the profile menu, already filtered by capability on the server. */
+  profileLinks?: ProfileLink[];
   /** Already filtered by capability on the server. */
   nav: NavGroup[];
   signOut?: React.ReactNode;
@@ -40,7 +47,7 @@ type ShellProps = {
   children: React.ReactNode;
 };
 
-export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapsed = false, children }: ShellProps) {
+export function AdminShell({ roleLabel, userLabel, contact, alerts = [], profileLinks = [], nav, signOut, initialCollapsed = false, children }: ShellProps) {
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   // Instant feedback: the clicked menu item turns active and the current page dims at once, instead of both waiting
@@ -81,7 +88,7 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
     // md+: the shell is exactly one screen tall and never scrolls itself. The sidebar runs the full height on the left
     // (brand on top, menu below, menu scrolls on its own); the right column holds the top bar and the page, which scrolls
     // on its own. Phones keep a stacked layout (brand + menu, then top bar, then page) with normal page scrolling.
-    <div className="flex min-h-screen flex-col bg-cream-100 font-ui md:h-screen md:flex-row md:overflow-hidden">
+    <div className="cms-scroll flex min-h-screen flex-col bg-cream-100 font-ui md:h-screen md:flex-row md:overflow-hidden">
       {/* Collapsible: md+ shrinks to an icon-only rail (names stay available to screen readers and as hover tooltips);
           on phones, collapsing hides the stacked menu list. */}
       <aside
@@ -161,14 +168,13 @@ export function AdminShell({ roleLabel, userLabel, nav, signOut, initialCollapse
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col md:min-h-0">
-        {/* md+: one line, same height as the brand block; on tighter widths the user name truncates (full name in its tooltip). */}
-        <header className="flex shrink-0 flex-wrap items-center justify-end gap-3.5 bg-brown-900 px-7 py-3 text-cream md:min-h-[72px] md:flex-nowrap md:py-2">
-          <span className="flex min-w-0 flex-wrap items-center justify-end gap-3.5 text-sm md:flex-nowrap">
-            <Link href="/" className="inline-flex shrink-0 items-center gap-1 underline"><Globe2 size={14} aria-hidden />View app</Link>
-            {userLabel && <span className="min-w-0 max-w-[220px] truncate text-cream-300" title={userLabel}>{userLabel}</span>}
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-amber px-3.5 py-1.5 font-bold text-ink">Role: {roleLabel}</span>
-            {signOut && <span className="shrink-0">{signOut}</span>}
-          </span>
+        {/* Top bar (md+: same height as the brand block): compact search, bell and profile avatar grouped on the right.
+            The user's name, role, View app and Sign out live in the avatar's menu. On phones the search drops to its own
+            full-width row under the bell and avatar. */}
+        <header className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 bg-brown-900 px-5 py-3 text-cream sm:px-7 md:min-h-[72px] md:flex-nowrap md:py-2">
+          <div className="order-last w-full md:order-none md:w-72 lg:w-80"><CmsSearch nav={nav} /></div>
+          <AlertsMenu items={alerts} />
+          <ProfileMenu name={userLabel || roleLabel} role={roleLabel} contact={contact} links={profileLinks} signOut={signOut} />
         </header>
         {/* md:relative keeps absolutely positioned helpers (screen-reader-only labels) inside this scroll area, so they
             cannot stretch the window and bring back page-level scrolling. */}

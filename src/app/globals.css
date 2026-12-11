@@ -9,3 +9,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .btn { min-height:44px; padding:0 18px; border-radius:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
 .btn-primary { background:#3A2214; color:#FDF3DF; border:0; }
 .btn-ghost { background:transparent; border:1px solid #DDBF86; color:var(--ink); }
+/* CMS scrollbars: thin, rounded brown thumb on a transparent track (darker on hover). :where() keeps specificity at 0
+   so an element that hides its scrollbar (the sidebar menu) still wins. */
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar { width:10px; height:10px; }
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-track { background:transparent; }
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-thumb { background:rgba(143,84,16,.35); border-radius:999px; border:3px solid transparent; background-clip:padding-box; }
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-thumb:hover { background-color:rgba(143,84,16,.6); }
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-button { display:none; width:0; height:0; }
+:where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-corner { background:transparent; }
+@supports not selector(::-webkit-scrollbar) { :where(.cms-scroll, .cms-scroll *) { scrollbar-width:thin; scrollbar-color:rgba(143,84,16,.45) transparent; } }
