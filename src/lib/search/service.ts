@@ -2,7 +2,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { L10n, SearchFilters, SearchResult } from "@/lib/content/types";
-import { buildIndex, didYouMean, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
+import { buildIndex, didYouMean, directMatch, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
 import { parseYearQuery, type YearQuery } from "./year";
 
 const TTL_MS = 60_000;
@@ -114,6 +114,19 @@ export async function runSearch(query: string, f: SearchFilters = {}): Promise<S
     results = results.filter((r) => r.kind !== "article" || ok.has(r.slug));
   }
   return { results, year: yearShown, didYouMean: results.length || year ? undefined : didYouMean(ix, q, filters) };
+}
+
+/**
+ * Home search "go straight there": the href of the single page the query names (see directMatch), or undefined.
+ * Year queries never jump. Articles are re-checked as published, like runSearch's safety net.
+ */
+export async function findDirectMatch(query: string): Promise<string | undefined> {
+  const q = query.trim().slice(0, 200);
+  if (!q || parseYearQuery(q)) return undefined;
+  const hit = directMatch(await getSearchIndex(), q);
+  if (!hit) return undefined;
+  if (hit.kind === "article" && !(await db.article.findFirst({ where: { slug: hit.slug, status: "PUBLISHED" }, select: { id: true } }))) return undefined;
+  return hit.href;
 }
 
 /** Top queries (results > 0, last 30 days, at least 2 searches). Query text only, never user ids. */

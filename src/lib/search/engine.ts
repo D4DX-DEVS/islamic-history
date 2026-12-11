@@ -114,6 +114,22 @@ export function searchIndex(ix: SearchIndex, query: string, f: Filters = {}, lim
   return out;
 }
 
+/**
+ * The one page a query names outright, for the home search box's "go straight there": a doc whose title or alternative
+ * name equals the whole query (same phonetic form; the looser skeleton form only for queries of 4+ letters, so
+ * "Jeddah" / "Jiddah" match but a short word does not jump on a near-miss). Undefined when no doc or more than one doc
+ * matches (then the results page lets the reader choose).
+ */
+export function directMatch(ix: SearchIndex, query: string): SearchResult | undefined {
+  const qt = queryTokens(query);
+  if (!qt.length) return undefined;
+  const qP = qt.map((t) => t.p).join(" ");
+  const qS = qt.map((t) => t.s).join(" ");
+  const loose = query.replace(/\s+/g, "").length >= 4;
+  const hits = ix.docs.filter((d) => d.fields.some((f) => f.w >= W.alt && (f.fullP === qP || (loose && f.fullS === qS))));
+  return hits.length === 1 ? toResult(hits[0]) : undefined;
+}
+
 /** "Did you mean": replace unknown query words by the closest indexed name word; only returned if it produces results. */
 const script = (w: string) => (/[ഀ-ൿ]/.test(w) ? 1 : /[؀-ۿ]/.test(w) ? 2 : 0);
 export function didYouMean(ix: SearchIndex, query: string, f: Filters = {}): string | undefined {

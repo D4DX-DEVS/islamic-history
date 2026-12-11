@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { romanize, skeleton, tokenize, normalizeArabic, editDistance } from "./phonetic";
 import { parseYearQuery } from "./year";
-import { buildIndex, didYouMean, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
+import { buildIndex, didYouMean, directMatch, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
 
 describe("romanize / skeleton", () => {
   it("romanizes Malayalam", () => {
@@ -147,5 +147,33 @@ describe("benchmark (FR-42: < 100 ms per query on 5,000 entities)", () => {
       const ms = performance.now() - t0;
       expect(ms, q).toBeLessThan(100);
     }
+  });
+});
+
+describe("directMatch (home search opens the page it names)", () => {
+  const place = (slug: string, en: string, ml: string) =>
+    makeDoc({ kind: "place", slug, href: `/places/${slug}`, title: { en, ml }, names: [en, ml] });
+  const ix = buildIndex(
+    [
+      place("jeddah", "Jeddah", "ജിദ്ദ"),
+      place("makkah", "Makkah", "മക്ക"),
+      makeDoc({ kind: "event", slug: "badr", href: "/events/badr", title: { en: "Battle of Badr", ml: "ബദ്ർ യുദ്ധം" }, names: ["Battle of Badr"] }),
+      makeDoc({ kind: "place", slug: "badr", href: "/places/badr", title: { en: "Badr", ml: "ബദ്ർ" }, names: ["Badr"] }),
+      makeDoc({ kind: "person", slug: "badr-x", href: "/people/badr-x", title: { en: "Badr", ml: "ബദ്ർ" }, names: ["Badr"] }),
+    ],
+    new Map(),
+  );
+  it("opens the single page whose name is the query, in any case or spelling variant", () => {
+    expect(directMatch(ix, "jeddah")?.href).toBe("/places/jeddah");
+    expect(directMatch(ix, "  JEDDAH ")?.href).toBe("/places/jeddah");
+    expect(directMatch(ix, "Jiddah")?.href).toBe("/places/jeddah");
+    expect(directMatch(ix, "ജിദ്ദ")?.href).toBe("/places/jeddah");
+  });
+  it("does not jump on partial words, other pages' words, or when two pages share the name", () => {
+    expect(directMatch(ix, "jed")).toBeUndefined();
+    expect(directMatch(ix, "battle")).toBeUndefined();
+    expect(directMatch(ix, "badr")).toBeUndefined(); // place and person both named Badr
+    expect(directMatch(ix, "zzzz")).toBeUndefined();
+    expect(directMatch(ix, "")).toBeUndefined();
   });
 });
