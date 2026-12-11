@@ -121,13 +121,19 @@ export function searchIndex(ix: SearchIndex, query: string, f: Filters = {}, lim
  * matches (then the results page lets the reader choose).
  */
 export function directMatch(ix: SearchIndex, query: string): SearchResult | undefined {
+  const hits = directMatches(ix, query);
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+/** Every doc whose title or alternative name equals the whole query (the rule above), best kind first. */
+export function directMatches(ix: SearchIndex, query: string): SearchResult[] {
   const qt = queryTokens(query);
-  if (!qt.length) return undefined;
+  if (!qt.length) return [];
   const qP = qt.map((t) => t.p).join(" ");
   const qS = qt.map((t) => t.s).join(" ");
   const loose = query.replace(/\s+/g, "").length >= 4;
   const hits = ix.docs.filter((d) => d.fields.some((f) => f.w >= W.alt && (f.fullP === qP || (loose && f.fullS === qS))));
-  return hits.length === 1 ? toResult(hits[0]) : undefined;
+  return hits.sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.title.en.localeCompare(b.title.en)).map(toResult);
 }
 
 /** "Did you mean": replace unknown query words by the closest indexed name word; only returned if it produces results. */

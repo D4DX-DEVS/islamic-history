@@ -2,7 +2,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { L10n, SearchFilters, SearchResult } from "@/lib/content/types";
-import { buildIndex, didYouMean, directMatch, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
+import { buildIndex, didYouMean, directMatches, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
 import { parseYearQuery, type YearQuery } from "./year";
 
 const TTL_MS = 60_000;
@@ -116,17 +116,33 @@ export async function runSearch(query: string, f: SearchFilters = {}): Promise<S
   return { results, year: yearShown, didYouMean: results.length || year ? undefined : didYouMean(ix, q, filters) };
 }
 
+/** What the home search box does with a query: open one page, or offer a short list to choose from. */
+export type HomeSearchOutcome =
+  | { go: string; total: number }
+  | { choices: SearchResult[]; total: number; didYouMean?: string };
+
 /**
- * Home search "go straight there": the href of the single page the query names (see directMatch), or undefined.
- * Year queries never jump. Articles are re-checked as published, like runSearch's safety net.
+ * Home search box. Opens the page the query names when exactly one page has that name (see directMatches; e.g.
+ * "Jeddah" opens the Jeddah place page) or when the search finds only one page. Several pages with that exact name:
+ * those pages, to choose from. Otherwise the best results of the normal search (same ranking, filters off, unpublished
+ * articles removed), up to `limit`; an empty list means nothing was found. Year queries never jump.
  */
-export async function findDirectMatch(query: string): Promise<string | undefined> {
+export async function homeSearch(query: string, limit = 8): Promise<HomeSearchOutcome> {
   const q = query.trim().slice(0, 200);
-  if (!q || parseYearQuery(q)) return undefined;
-  const hit = directMatch(await getSearchIndex(), q);
-  if (!hit) return undefined;
-  if (hit.kind === "article" && !(await db.article.findFirst({ where: { slug: hit.slug, status: "PUBLISHED" }, select: { id: true } }))) return undefined;
-  return hit.href;
+  if (!q) return { choices: [], total: 0 };
+  if (!parseYearQuery(q)) {
+    let exact = directMatches(await getSearchIndex(), q);
+    const slugs = exact.filter((r) => r.kind === "article").map((r) => r.slug);
+    if (slugs.length) {
+      const ok = new Set((await db.article.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: { slug: true } })).map((a) => a.slug));
+      exact = exact.filter((r) => r.kind !== "article" || ok.has(r.slug));
+    }
+    if (exact.length === 1) return { go: exact[0].href, total: 1 };
+    if (exact.length > 1) return { choices: exact.slice(0, limit), total: exact.length };
+  }
+  const { results, didYouMean } = await runSearch(q);
+  if (results.length === 1) return { go: results[0].href, total: 1 };
+  return { choices: results.slice(0, limit), total: results.length, didYouMean };
 }
 
 /** Top queries (results > 0, last 30 days, at least 2 searches). Query text only, never user ids. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { romanize, skeleton, tokenize, normalizeArabic, editDistance } from "./phonetic";
 import { parseYearQuery } from "./year";
-import { buildIndex, didYouMean, directMatch, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
+import { buildIndex, didYouMean, directMatch, directMatches, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
 
 describe("romanize / skeleton", () => {
   it("romanizes Malayalam", () => {
@@ -175,5 +175,22 @@ describe("directMatch (home search opens the page it names)", () => {
     expect(directMatch(ix, "badr")).toBeUndefined(); // place and person both named Badr
     expect(directMatch(ix, "zzzz")).toBeUndefined();
     expect(directMatch(ix, "")).toBeUndefined();
+  });
+});
+
+describe("directMatches (several pages share the name: list them)", () => {
+  const ix = buildIndex(
+    [
+      makeDoc({ kind: "person", slug: "badr-x", href: "/people/badr-x", title: { en: "Badr", ml: "ബദ്ർ" }, names: ["Badr"] }),
+      makeDoc({ kind: "place", slug: "badr", href: "/places/badr", title: { en: "Badr", ml: "ബദ്ർ" }, names: ["Badr"] }),
+      makeDoc({ kind: "era", slug: "badr-era", href: "/eras/badr-era", title: { en: "Badr", ml: "ബദ്ർ" }, names: ["Badr"] }),
+      makeDoc({ kind: "event", slug: "battle", href: "/events/battle", title: { en: "Battle of Badr", ml: "ബദ്ർ യുദ്ധം" }, names: ["Battle of Badr"] }),
+    ],
+    new Map(),
+  );
+  it("returns every exact-name page, era first then the usual kind order, and never partial names", () => {
+    expect(directMatches(ix, "badr").map((r) => r.href)).toEqual(["/eras/badr-era", "/people/badr-x", "/places/badr"]);
+    expect(directMatches(ix, "battle of badr").map((r) => r.href)).toEqual(["/events/battle"]);
+    expect(directMatches(ix, "bad")).toEqual([]);
   });
 });

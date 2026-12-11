@@ -33,7 +33,7 @@ export default async function Home() {
   return (
     <>
       <HomeHero eyebrow={s.heroEyebrow} title={s.heroTitle} subtitle={s.heroSub}>
-        <div className="mt-4 max-w-2xl"><SearchBox label={t.common.search} placeholder={s.searchPlaceholder} /></div>
+        <div className="mt-4 max-w-2xl"><SearchBox label={t.common.search} placeholder={s.searchPlaceholder} locale={locale} /></div>
         <QuickAccess s={s} />
       </HomeHero>
 

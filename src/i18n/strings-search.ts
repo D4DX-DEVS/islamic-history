@@ -11,6 +11,9 @@ const en = {
   popular: "Popular searches",
   yearEmptyTitle: "No events found for this period",
   yearEmptyHint: "The library has no event recorded in that range yet. Try a wider range.",
+  // Home search box: list shown when a search matches more than one page.
+  chooseHint: "Choose the one you mean.",
+  seeAll: "See all results",
 };
 const ml: typeof en = {
   hint: "മലയാളം, ഇംഗ്ലീഷ്, മംഗ്ലീഷ് അല്ലെങ്കിൽ അറബിയിൽ പേര് നൽകുക (ഉദാ: khalid, ഖാലിദ്, خالد), അല്ലെങ്കിൽ വർഷം (1498, 1 ഹി മുതൽ 11 ഹി വരെ).",
@@ -24,6 +27,8 @@ const ml: typeof en = {
   popular: "പ്രചാരത്തിലുള്ള തിരയലുകൾ",
   yearEmptyTitle: "ഈ കാലയളവിൽ സംഭവങ്ങളൊന്നും കണ്ടെത്തിയില്ല",
   yearEmptyHint: "ആ ശ്രേണിയിൽ ഇതുവരെ സംഭവങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല. വിശാലമായ ശ്രേണി പരീക്ഷിക്കുക.",
+  chooseHint: "ഉദ്ദേശിച്ചത് തിരഞ്ഞെടുക്കുക.",
+  seeAll: "എല്ലാ ഫലങ്ങളും കാണുക",
 };
 export const SS = { en, ml };
 export type SearchStrings = typeof en;
