@@ -63,18 +63,18 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
         <div className="h-full bg-amber transition-[width] duration-100" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="h-28 rounded-t-[28px] bg-gradient-to-br from-[#4A2E3A] via-[#8F5410] to-[#E8A040] sm:h-40" aria-hidden />
+      <div className="h-14 rounded-t-[28px] bg-gradient-to-br from-[#4A2E3A] via-[#8F5410] to-[#E8A040] sm:h-40" aria-hidden />
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-[color:var(--line)] px-4 py-3 sm:px-8">
-        <div role="group" aria-label={s.bodyLang} className="flex overflow-hidden rounded-full border border-[color:var(--line)] text-sm">
+      <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
+        <div role="group" aria-label={s.bodyLang} className="flex shrink-0 overflow-hidden rounded-full border border-[color:var(--line)] text-[13px] sm:text-sm">
           {(["ml", "en"] as const).map((l) => (
             <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
-              className={cn("min-h-11 px-4 font-bold", lang === l ? "bg-amber text-ink" : "hover:bg-amber/20")}>{l === "ml" ? "മലയാളം" : "EN"}</button>
+              className={cn("min-h-9 px-3 font-bold sm:min-h-11 sm:px-4", lang === l ? "bg-amber text-ink" : "hover:bg-amber/20")}>{l === "ml" ? "മലയാളം" : "EN"}</button>
           ))}
         </div>
         <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}
-          className="ms-auto inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20">
-          <SlidersHorizontal size={16} aria-hidden /> {s.controls}
+          className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] px-3 text-[13px] font-bold hover:bg-amber/20 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
+          <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span className="truncate">{s.controls}</span>
         </button>
       </div>
       {showControls && <div className="px-4 pt-4 sm:px-8"><ReaderControls id="reader-controls" settings={settings} onChange={update} locale={locale} /></div>}

@@ -18,3 +18,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 :where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-button { display:none; width:0; height:0; }
 :where(.cms-scroll, .cms-scroll *)::-webkit-scrollbar-corner { background:transparent; }
 @supports not selector(::-webkit-scrollbar) { :where(.cms-scroll, .cms-scroll *) { scrollbar-width:thin; scrollbar-color:rgba(143,84,16,.45) transparent; } }
+
+/* Draft preview (CMS "Preview on phone"): thin light-orange scrollbar, invisible at rest, shown only while scrolling
+   (PreviewScroll sets data-scrolling). Standard properties for Chrome/Edge/Firefox; ::-webkit-scrollbar for Safari. */
+.autohide-scroll { scrollbar-width:thin; scrollbar-color:transparent transparent; }
+.autohide-scroll[data-scrolling] { scrollbar-color:rgba(229,154,51,.6) transparent; }
+.autohide-scroll::-webkit-scrollbar { width:6px; height:6px; }
+.autohide-scroll::-webkit-scrollbar-track { background:transparent; }
+.autohide-scroll::-webkit-scrollbar-thumb { background:transparent; border-radius:999px; }
+.autohide-scroll[data-scrolling]::-webkit-scrollbar-thumb { background:rgba(229,154,51,.6); }
+.autohide-scroll::-webkit-scrollbar-button { display:none; width:0; height:0; }
