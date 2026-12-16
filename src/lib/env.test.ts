@@ -6,7 +6,7 @@ const SPACES = {
   DO_SPACES_KEY: "k", DO_SPACES_SECRET: "s", DO_SPACES_ENDPOINT: "https://sgp1.digitaloceanspaces.com", DO_SPACES_BUCKET: "ih-media",
   DO_SPACES_FOLDER: "islamic-history", DO_SPACES_CDN_ENDPOINT: "https://ih-media.sgp1.cdn.digitaloceanspaces.com",
 };
-const ALL = ["MONGODB_URI", "SESSION_SECRET", "APP_URL", "DATABASE_URL", ...Object.keys(SPACES)];
+const ALL = ["MONGODB_URI", "SESSION_SECRET", "APP_URL", ...Object.keys(SPACES)];
 
 async function load(vars: Record<string, string>) {
   vi.resetModules();

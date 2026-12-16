@@ -1,7 +1,7 @@
 # MongoDB + DigitalOcean Spaces/CDN
 
 The app's data lives in **MongoDB** (via Prisma's MongoDB connector) and uploaded media in **DigitalOcean Spaces**, delivered through
-the **Spaces CDN**. PostgreSQL is no longer used by the app; it is kept only as the migration source and the rollback copy.
+the **Spaces CDN**. PostgreSQL is no longer used; its schema, migrations and migration scripts have been removed.
 
 ## Environment
 | Variable | Used for |
@@ -12,7 +12,6 @@ the **Spaces CDN**. PostgreSQL is no longer used by the app; it is kept only as 
 | `DO_SPACES_BUCKET` | Bucket name. |
 | `DO_SPACES_FOLDER` | Key prefix inside the bucket (optional). |
 | `DO_SPACES_CDN_ENDPOINT` | CDN origin, e.g. `https://<bucket>.sgp1.cdn.digitaloceanspaces.com`: public delivery only. |
-| `DATABASE_URL` | Legacy PostgreSQL (migration script / rollback only). |
 
 `src/lib/env.ts` validates these at boot (`src/instrumentation.ts`): a missing/invalid `MONGODB_URI` or a **partly** filled Spaces
 configuration stops the server with a message that names the variables (never their values). All Spaces variables empty = uploads stay
@@ -65,16 +64,13 @@ npm run db:up            # local MongoDB replica set on :27017 (keep running)
 npm run db:indexes       # create collections + indexes (idempotent)
 npm run db:seed          # DEMO content + local CMS logins
 npm run db:reset         # LOCAL only: drop, re-index, seed
-npm run db:pg:up         # legacy local PostgreSQL (rollback / migration source)
-npm run db:pg:backup     # JSON + schema backup of PostgreSQL into backups/
-npm run db:migrate       # copy PostgreSQL -> MongoDB, verify every document (--reset to overwrite)
 npm run media:to-spaces  # copy ./.uploads files to Spaces and verify sizes (-- --dry-run to preview)
 npm run media:check      # bucket vs media library: orphans and missing objects
 ```
 
 ## Rollback
-1. Set the app back to PostgreSQL: restore `prisma/postgres/schema.prisma` as `prisma/schema.prisma` and the previous `src/lib/db.ts`
-   (git), `npx prisma generate`, `npm run db:pg:up`. The PostgreSQL database was only read by the migration.
+1. The PostgreSQL tooling (schema, migrations, `db:pg:*` and `db:migrate` scripts, `embedded-postgres`) was removed once the migration
+   was complete. To roll back, check out commit `93e2866` or earlier, where it all still exists.
 2. A backup of PostgreSQL is in `backups/pg-<timestamp>/` (`schema.sql` = applied migrations, one JSON file per table, `counts.json`).
 3. Media: empty the `DO_SPACES_*` variables and the app serves `./.uploads` again (files were copied, never moved). Stored URLs are
    `/media/<key>` in both setups.

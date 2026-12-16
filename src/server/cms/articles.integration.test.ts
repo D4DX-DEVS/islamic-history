@@ -1,4 +1,4 @@
-// Integration tests against the real local PostgreSQL (npm run db:up + db:seed first).
+// Integration tests against the real local MongoDB (npm run db:up + db:seed first).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import * as A from "./articles";

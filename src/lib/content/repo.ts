@@ -1,4 +1,4 @@
-// Data-access layer over PostgreSQL (Prisma). Pages import ONLY from here (same signatures as the Step-4 fixture version).
+// Data-access layer over MongoDB (Prisma). Pages import ONLY from here (same signatures as the Step-4 fixture version).
 // Public reads expose PUBLISHED articles only — drafts / in-review / approved-but-unpublished never leak (FR-90).
 import "server-only";
 import { cache } from "react";

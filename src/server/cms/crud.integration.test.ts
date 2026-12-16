@@ -1,4 +1,4 @@
-// Integration tests for the generic CMS CRUD engine against the real local PostgreSQL (needs db:up + db:seed).
+// Integration tests for the generic CMS CRUD engine against the real local MongoDB (needs db:up + db:seed).
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import type { CmsActor } from "./guard";

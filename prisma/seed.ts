@@ -1,4 +1,4 @@
-// DEMO SEED. Loads the sample fixtures into PostgreSQL. All content is placeholder, flagged isDemo, and not verified history.
+// DEMO SEED. Loads the sample fixtures into MongoDB. All content is placeholder, flagged isDemo, and not verified history.
 // Run: npm run db:seed   (idempotent: wipes content tables first, keeps nothing user-generated — local dev only)
 import { PrismaClient, type ArticleStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";

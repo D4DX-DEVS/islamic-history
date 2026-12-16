@@ -1,4 +1,4 @@
-// Integration test against the local PostgreSQL (needs db:up + db:seed). Creates a throwaway user and removes everything it made.
+// Integration test against the local MongoDB (needs db:up + db:seed). Creates a throwaway user and removes everything it made.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { applyOps, batchSchema, MAX_OPS, mergeBookmarks } from "./sync-core";

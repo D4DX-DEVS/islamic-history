@@ -1,8 +1,8 @@
 # Database & backend (Step 5)
 
 > **Now MongoDB.** The data layer moved from PostgreSQL to MongoDB (and media to DigitalOcean Spaces + CDN): see
-> [MONGODB-SPACES.md](MONGODB-SPACES.md) for collections, indexes, kept SQL semantics, commands and rollback. The PostgreSQL schema
-> and migrations are kept in `prisma/postgres/` for rollback only.
+> [MONGODB-SPACES.md](MONGODB-SPACES.md) for collections, indexes, kept SQL semantics, commands and rollback. The old PostgreSQL
+> schema, migrations and migration scripts were removed after the migration (they remain in git history).
 
 ## Local setup
 ```powershell

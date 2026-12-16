@@ -9,8 +9,6 @@ const httpsUrl = (v: string) => { try { return new URL(v).protocol === "https:";
 const schema = z
   .object({
     MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\/\S+$/, "MONGODB_URI must be a mongodb:// or mongodb+srv:// connection string"),
-    // PostgreSQL is no longer used by the app: only by scripts/migrate-pg-to-mongo.mts and as the rollback database.
-    DATABASE_URL: z.string().url().optional().or(z.literal("")),
     SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 chars"),
     APP_URL: z.string().url().default("http://localhost:3000"),
     DO_SPACES_KEY: z.string().optional(),

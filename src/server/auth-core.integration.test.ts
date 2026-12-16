@@ -1,4 +1,4 @@
-// Integration tests (real PostgreSQL): registration, password login, mandatory CMS 2FA, replay/recovery codes, OTP, deletion.
+// Integration tests (real local MongoDB): registration, password login, mandatory CMS 2FA, replay/recovery codes, OTP, deletion.
 import { afterAll, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
