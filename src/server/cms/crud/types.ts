@@ -32,6 +32,7 @@ export interface FieldDef {
   default?: string | boolean; // initial value on the New form
   allowPath?: boolean; // url: also accept an internal path like /articles/x
   excludeSelf?: boolean; // multiselect of the same model: never contains the row itself
+  rows?: number; // textarea: visible rows (long book text)
 }
 
 export type ColumnDef = { name: string; label: string; kind?: "text" | "bool" | "date" | "enum"; rel?: string; sortable?: boolean };

@@ -52,7 +52,7 @@ export function FieldsForm({ fields, initial, options, readOnly, excludeId, subm
     const id = `${idPrefix}-${f.name}`;
     const common = { id, "aria-invalid": !!err(f.name) || undefined, ...langProps(f) };
     switch (f.type) {
-      case "textarea": return <Textarea rows={f.lang ? 5 : 4} {...common} {...register(f.name)} className={`${common.className ?? ""} min-h-28`} />;
+      case "textarea": return <Textarea rows={f.rows ?? (f.lang ? 5 : 4)} {...common} {...register(f.name)} className={`${common.className ?? ""} min-h-28`} />;
       case "number": return <Input type="number" inputMode={f.float ? "decimal" : "numeric"} step={f.float ? "any" : 1} {...common} {...register(f.name)} />;
       case "boolean": return (
         <label className="flex min-h-11 items-center gap-3 text-sm">

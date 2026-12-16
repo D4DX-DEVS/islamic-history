@@ -1,0 +1,89 @@
+// Public reads for books. Only published books, and only their published introduction / chapters, are exposed.
+import "server-only";
+import { cache } from "react";
+import { db } from "@/lib/db";
+import type { L10n } from "@/lib/content/types";
+import { readingMinutes } from "./format";
+
+const l = (ml?: string | null, en?: string | null): L10n => ({ ml: ml ?? "", en: en || ml || "" });
+
+export type BookCard = { slug: string; title: L10n; author?: L10n; description?: L10n; chapterCount: number; hasIntro: boolean };
+export type ChapterLink = { number: number; name: L10n; subheadings: string[] };
+export type BookDetail = BookCard & { intro: { title: L10n } | null; chapters: ChapterLink[] };
+export type Footnote = { number: number; text: string };
+export type BookIntroPage = { book: { slug: string; title: L10n; author?: L10n }; title: L10n; body: string; signature?: string; footnotes: Footnote[]; firstChapter?: ChapterLink; minutes: number };
+export type BookChapterPage = {
+  book: { slug: string; title: L10n; author?: L10n; hasIntro: boolean };
+  number: number; name: L10n; description: string;
+  subheadings: { id: string; heading: L10n; body: string }[];
+  footnotes: Footnote[]; prev?: ChapterLink; next?: ChapterLink; minutes: number;
+};
+
+const PUB = { published: true } as const;
+
+async function listBooksUncached(): Promise<BookCard[]> {
+  const rows = await db.book.findMany({
+    where: PUB, orderBy: [{ sortOrder: "asc" }, { titleMl: "asc" }],
+    select: { slug: true, titleMl: true, titleEn: true, authorMl: true, authorEn: true, descriptionMl: true, descriptionEn: true, intro: { select: { published: true } }, _count: { select: { chapters: { where: PUB } } } },
+  });
+  return rows.map((b) => ({
+    slug: b.slug, title: l(b.titleMl, b.titleEn), author: b.authorMl || b.authorEn ? l(b.authorMl, b.authorEn) : undefined,
+    description: b.descriptionMl || b.descriptionEn ? l(b.descriptionMl, b.descriptionEn) : undefined,
+    chapterCount: b._count.chapters, hasIntro: !!b.intro?.published,
+  }));
+}
+
+async function getBookUncached(slug: string): Promise<BookDetail | null> {
+  const b = await db.book.findFirst({
+    where: { slug, ...PUB },
+    include: {
+      intro: { select: { titleMl: true, titleEn: true, published: true } },
+      chapters: { where: PUB, orderBy: { number: "asc" }, select: { number: true, nameMl: true, nameEn: true, subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { headingMl: true } } } },
+    },
+  });
+  if (!b) return null;
+  return {
+    slug: b.slug, title: l(b.titleMl, b.titleEn), author: b.authorMl || b.authorEn ? l(b.authorMl, b.authorEn) : undefined,
+    description: b.descriptionMl || b.descriptionEn ? l(b.descriptionMl, b.descriptionEn) : undefined,
+    chapterCount: b.chapters.length, hasIntro: !!b.intro?.published,
+    intro: b.intro?.published ? { title: l(b.intro.titleMl, b.intro.titleEn) } : null,
+    chapters: b.chapters.map((c) => ({ number: c.number, name: l(c.nameMl, c.nameEn), subheadings: c.subheadings.map((s) => s.headingMl) })),
+  };
+}
+
+async function getBookIntroUncached(slug: string): Promise<BookIntroPage | null> {
+  const book = await getBook(slug);
+  if (!book?.intro) return null;
+  const i = await db.bookIntro.findFirst({ where: { book: { slug }, published: true }, include: { footnotes: { orderBy: { number: "asc" } } } });
+  if (!i) return null;
+  return {
+    book: { slug: book.slug, title: book.title, author: book.author }, title: l(i.titleMl, i.titleEn), body: i.body, signature: i.signature ?? undefined,
+    footnotes: i.footnotes.map((f) => ({ number: f.number, text: f.text })), firstChapter: book.chapters[0], minutes: readingMinutes(i.body),
+  };
+}
+
+async function getBookChapterUncached(slug: string, number: number): Promise<BookChapterPage | null> {
+  const book = await getBook(slug);
+  if (!book) return null;
+  const at = book.chapters.findIndex((c) => c.number === number);
+  if (at < 0) return null;
+  const c = await db.bookChapter.findFirst({
+    where: { book: { slug }, number, ...PUB },
+    include: { subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, footnotes: { orderBy: { number: "asc" } } },
+  });
+  if (!c) return null;
+  return {
+    book: { slug: book.slug, title: book.title, author: book.author, hasIntro: book.hasIntro },
+    number: c.number, name: l(c.nameMl, c.nameEn), description: c.description,
+    subheadings: c.subheadings.map((s) => ({ id: s.id, heading: l(s.headingMl, s.headingEn), body: s.body })),
+    footnotes: c.footnotes.map((f) => ({ number: f.number, text: f.text })),
+    prev: book.chapters[at - 1], next: book.chapters[at + 1],
+    minutes: readingMinutes(c.description, ...c.subheadings.map((s) => s.body)),
+  };
+}
+
+// cache(): one DB round trip per request even when metadata and the page both ask.
+export const listBooks = cache(listBooksUncached);
+export const getBook = cache(getBookUncached);
+export const getBookIntro = cache(getBookIntroUncached);
+export const getBookChapter = cache(getBookChapterUncached);

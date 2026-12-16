@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { EntityForm } from "@/components/admin/crud/entity-form";
 import { toFormDef } from "@/server/cms/crud/types";
 import { MapChildren } from "@/components/admin/crud/map-children";
+import { BookStructure } from "@/components/admin/books/book-editors";
+import { getBookTree } from "@/server/cms/books";
 import { EntityNotice } from "@/components/admin/crud/notice";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -32,6 +34,7 @@ export default async function EditEntityPage({ params }: Props) {
   if (!row.ok || !opts.ok) return <ErrorState title="Could not load this item" hint="Reload the page, or go back to the list." />;
   const canEdit = can(user.role, def.cap);
   const kids = def.key === "maps" ? await listMapChildren(actor, id) : null;
+  const tree = def.key === "books" ? await getBookTree(id) : null;
   return (
     <>
       <p className="mb-1 text-sm"><Link href={`/admin/${def.key}`} className="text-brown-500 underline">{def.plural}</Link> / {row.label}</p>
@@ -44,6 +47,7 @@ export default async function EditEntityPage({ params }: Props) {
         <p className="mb-4 text-sm">Status: {row.meta.sentAt ? <Badge tone="success">Sent {row.meta.sentAt.slice(0, 16).replace("T", " ")} UTC</Badge> : <Badge tone="neutral">Not sent</Badge>}</p>
       )}
       <Card className="p-6"><EntityForm def={toFormDef(def)} id={id} label={row.label} initial={row.values} options={opts.options} readOnly={!canEdit} /></Card>
+      {tree?.ok && <BookStructure tree={tree} canEdit={canEdit} />}
       {kids?.ok && <MapChildren mapId={id} markers={kids.markers} routes={kids.routes} events={kids.events} places={kids.places} canEdit={canEdit} />}
     </>
   );

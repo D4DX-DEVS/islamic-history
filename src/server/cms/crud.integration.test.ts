@@ -49,8 +49,8 @@ afterAll(async () => {
 });
 
 describe("registry", () => {
-  it("defines the 12 entities with the right capabilities", () => {
-    expect(ENTITY_LIST.map((e) => e.key).sort()).toEqual(["banners", "dynasties", "eras", "events", "glossary", "maps", "notifications", "people", "places", "references", "timeline", "topics"]);
+  it("defines the 13 entities with the right capabilities", () => {
+    expect(ENTITY_LIST.map((e) => e.key).sort()).toEqual(["banners", "books", "dynasties", "eras", "events", "glossary", "maps", "notifications", "people", "places", "references", "timeline", "topics"]);
     for (const e of ENTITY_LIST) expect(e.cap).toBe(e.key === "banners" || e.key === "notifications" ? "notification.send" : "entity.edit");
   });
   it("slugify is Malayalam-safe (ASCII only, empty for pure Malayalam so callers fall back)", () => {

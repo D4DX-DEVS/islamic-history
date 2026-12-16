@@ -8,6 +8,8 @@ import type { PersonCategory } from "@/lib/content/types";
 import { CardGrid, EraCard, eraCounts } from "@/components/browse/era-card";
 import { DynastiesGrid, EntryCard, EventsGrid, PeopleGrid } from "@/components/browse/directory";
 import { FilterChips } from "@/components/browse/filter-chips";
+import { BS } from "@/i18n/strings-books";
+import { listBooks } from "@/lib/books/repo";
 
 export const metadata: Metadata = { title: "Explore", description: "Eras, dynasties, people, events, timeline, glossary and maps." };
 
@@ -19,7 +21,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const category = CATS.find((c) => c === sp.category);
   const flags = await getFlags();
-  const [eras, dynasties, people, events] = await Promise.all([listEras(), listDynasties(), listPeople({ category }), listEvents()]);
+  const [eras, dynasties, people, events, books] = await Promise.all([listEras(), listDynasties(), listPeople({ category }), listEvents(), listBooks()]);
+  const bs = BS[locale];
   const counts = eraCounts(eras);
   const chips = [{ key: "all", label: s.all, href: "/explore#people" }, ...CATS.map((c) => ({ key: c, label: s.cat[c], href: `/explore?category=${c}#people` }))];
 
@@ -49,6 +52,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <SectionHeading title={s.events} caps />
         <EventsGrid events={events} s={s} locale={locale} />
       </section>
+
+      {books.length > 0 && (
+        <div className="mt-11">
+          <EntryCard href="/books" title={bs.books} hint={bs.exploreHint} cta={bs.openBooks} />
+        </div>
+      )}
 
       <div className="mt-11 grid gap-4 md:grid-cols-3">
         <EntryCard href="/timeline" title={s.timeline} hint={s.timelineHint} cta={s.openTimelineCta} />

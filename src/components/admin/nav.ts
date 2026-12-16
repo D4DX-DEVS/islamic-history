@@ -2,7 +2,7 @@ import type { Capability } from "@/lib/rbac";
 
 // Single source of truth for CMS routes. `cap` = capability required to SEE the item (pages must still enforce it server-side).
 export type NavIcon =
-  | "dashboard" | "articles" | "eras" | "people" | "events" | "places" | "dynasties" | "references" | "glossary" | "timeline" | "maps"
+  | "dashboard" | "articles" | "books" | "eras" | "people" | "events" | "places" | "dynasties" | "references" | "glossary" | "timeline" | "maps"
   | "media" | "quizzes" | "paths" | "notifications" | "banners" | "reports" | "analytics" | "users" | "audit" | "settings";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; cap?: Capability; exact?: boolean };
@@ -15,6 +15,7 @@ export const CMS_NAV: NavGroup[] = [
   { title: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: "dashboard", exact: true }, { href: "/admin/analytics", label: "Analytics", icon: "analytics", cap: "analytics.view" }] },
   { title: "Content", items: [
     { href: "/admin/articles", label: "Articles", icon: "articles" },
+    { href: "/admin/books", label: "Books", icon: "books" },
     { href: "/admin/eras", label: "Eras", icon: "eras" },
     { href: "/admin/topics", label: "Topics", icon: "eras" },
     { href: "/admin/people", label: "People", icon: "people" },

@@ -1,0 +1,220 @@
+// Book structure editors (introduction, chapters, sub-headings, footnotes). Same rules as the generic CMS engine:
+// capability check, Zod validation from the field definitions, and an audit entry for every write.
+import { db } from "@/lib/db";
+import { can } from "@/lib/rbac";
+import { footnoteRefs } from "@/lib/books/format";
+import { cmsFail, writeAudit, type CmsActor } from "./guard";
+import { parseInput } from "./crud/schema";
+import type { CrudResult } from "./crud/service";
+import { chapterFields, footnoteFields, introFields, subheadingFields } from "./books-fields";
+
+const forbidden = () => cmsFail("FORBIDDEN", "You do not have permission to do that.");
+const invalid = (fieldErrors: Record<string, string>) => ({ ...cmsFail("VALIDATION", "Please fix the highlighted fields."), fieldErrors });
+const notFound = (what: string) => cmsFail("NOT_FOUND", `${what} not found.`);
+const canEdit = (a: CmsActor) => can(a.role, "entity.edit");
+
+export type FootnoteRow = { id: string; number: number; text: string };
+export type ChapterSummary = { id: string; number: number; nameMl: string; nameEn: string | null; published: boolean; subheadings: number; footnotes: number };
+export type BookTree = {
+  book: { id: string; slug: string; titleMl: string; published: boolean };
+  intro: { id: string; titleMl: string; published: boolean; footnotes: number; parts: number } | null;
+  chapters: ChapterSummary[];
+};
+
+export async function getBookTree(bookId: string): Promise<CrudResult<BookTree>> {
+  const b = await db.book.findUnique({
+    where: { id: bookId },
+    select: {
+      id: true, slug: true, titleMl: true, published: true,
+      intro: { select: { id: true, titleMl: true, published: true, body: true, _count: { select: { footnotes: true } } } },
+      chapters: { orderBy: { number: "asc" }, select: { id: true, number: true, nameMl: true, nameEn: true, published: true, _count: { select: { subheadings: true, footnotes: true } } } },
+    },
+  });
+  if (!b) return notFound("Book");
+  return {
+    ok: true,
+    book: { id: b.id, slug: b.slug, titleMl: b.titleMl, published: b.published },
+    intro: b.intro ? { id: b.intro.id, titleMl: b.intro.titleMl, published: b.intro.published, footnotes: b.intro._count.footnotes, parts: (b.intro.body.match(/^---/gm) ?? []).length } : null,
+    chapters: b.chapters.map((c) => ({ id: c.id, number: c.number, nameMl: c.nameMl, nameEn: c.nameEn, published: c.published, subheadings: c._count.subheadings, footnotes: c._count.footnotes })),
+  };
+}
+
+/** Footnote numbers referenced in the text but missing, and footnotes never referenced. Shown as warnings in the editor. */
+export function footnoteCheck(texts: string[], notes: { number: number }[]) {
+  const refs = footnoteRefs(...texts);
+  const have = new Set(notes.map((n) => n.number));
+  return { missing: refs.filter((n) => !have.has(n)), unused: notes.map((n) => n.number).filter((n) => !refs.includes(n)) };
+}
+
+// ── Introduction ──────────────────────────────────────────────────────────────
+export type IntroEdit = { book: { id: string; titleMl: string; slug: string }; intro: { id: string; values: Record<string, unknown> } | null; footnotes: FootnoteRow[]; check: ReturnType<typeof footnoteCheck> };
+
+export async function getIntroForEdit(bookId: string): Promise<CrudResult<IntroEdit>> {
+  const b = await db.book.findUnique({ where: { id: bookId }, select: { id: true, titleMl: true, slug: true, intro: { include: { footnotes: { orderBy: { number: "asc" } } } } } });
+  if (!b) return notFound("Book");
+  const i = b.intro;
+  const footnotes = i?.footnotes.map((f) => ({ id: f.id, number: f.number, text: f.text })) ?? [];
+  return {
+    ok: true, book: { id: b.id, titleMl: b.titleMl, slug: b.slug }, footnotes,
+    intro: i ? { id: i.id, values: { titleMl: i.titleMl, titleEn: i.titleEn ?? "", body: i.body, signature: i.signature ?? "", published: i.published } } : null,
+    check: footnoteCheck([i?.body ?? ""], footnotes),
+  };
+}
+
+export async function saveIntro(actor: CmsActor, bookId: string, input: unknown): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await db.book.findUnique({ where: { id: bookId }, select: { id: true } }))) return notFound("Book");
+  const p = parseInput(introFields, input);
+  if (!p.ok) return invalid(p.fieldErrors);
+  const d = p.data as { titleMl: string; titleEn: string | null; body: string | null; signature: string | null; published: boolean };
+  const data = { titleMl: d.titleMl, titleEn: d.titleEn, body: d.body ?? "", signature: d.signature, published: d.published };
+  const existing = await db.bookIntro.findUnique({ where: { bookId }, select: { id: true } });
+  const id = existing ? (await db.bookIntro.update({ where: { bookId }, data, select: { id: true } })).id : (await db.bookIntro.create({ data: { ...data, bookId }, select: { id: true } })).id;
+  await writeAudit(actor, existing ? "book.intro.update" : "book.intro.create", "BookIntro", id, { bookId, chars: data.body.length });
+  return { ok: true, id };
+}
+
+export async function deleteIntro(actor: CmsActor, bookId: string): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  const i = await db.bookIntro.findUnique({ where: { bookId }, select: { id: true } });
+  if (!i) return notFound("Introduction");
+  await db.bookIntro.delete({ where: { id: i.id } });
+  await writeAudit(actor, "book.intro.delete", "BookIntro", i.id, { bookId });
+  return { ok: true, id: i.id };
+}
+
+// ── Chapters ──────────────────────────────────────────────────────────────────
+export type SubheadingRow = { id: string; sortOrder: number; headingMl: string; headingEn: string | null; body: string };
+export type ChapterEdit = {
+  book: { id: string; titleMl: string; slug: string };
+  chapter: { id: string; number: number; values: Record<string, unknown> } | null;
+  subheadings: SubheadingRow[]; footnotes: FootnoteRow[]; check: ReturnType<typeof footnoteCheck>; nextNumber: number;
+};
+
+export async function getChapterForEdit(bookId: string, chapterId: string | null): Promise<CrudResult<ChapterEdit>> {
+  const b = await db.book.findUnique({ where: { id: bookId }, select: { id: true, titleMl: true, slug: true, chapters: { select: { number: true } } } });
+  if (!b) return notFound("Book");
+  const nextNumber = Math.max(0, ...b.chapters.map((c) => c.number)) + 1;
+  if (!chapterId) return { ok: true, book: { id: b.id, titleMl: b.titleMl, slug: b.slug }, chapter: null, subheadings: [], footnotes: [], check: { missing: [], unused: [] }, nextNumber };
+  const c = await db.bookChapter.findFirst({
+    where: { id: chapterId, bookId },
+    include: { subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, footnotes: { orderBy: { number: "asc" } } },
+  });
+  if (!c) return notFound("Chapter");
+  const subheadings = c.subheadings.map((s) => ({ id: s.id, sortOrder: s.sortOrder, headingMl: s.headingMl, headingEn: s.headingEn, body: s.body }));
+  const footnotes = c.footnotes.map((f) => ({ id: f.id, number: f.number, text: f.text }));
+  return {
+    ok: true, book: { id: b.id, titleMl: b.titleMl, slug: b.slug }, nextNumber, subheadings, footnotes,
+    chapter: { id: c.id, number: c.number, values: { number: c.number, nameMl: c.nameMl, nameEn: c.nameEn ?? "", description: c.description, published: c.published } },
+    check: footnoteCheck([c.description, ...subheadings.map((s) => s.body)], footnotes),
+  };
+}
+
+export async function saveChapter(actor: CmsActor, bookId: string, chapterId: string | null, input: unknown): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await db.book.findUnique({ where: { id: bookId }, select: { id: true } }))) return notFound("Book");
+  const p = parseInput(chapterFields, input);
+  if (!p.ok) return invalid(p.fieldErrors);
+  const d = p.data as { number: number; nameMl: string; nameEn: string | null; description: string | null; published: boolean };
+  const clash = await db.bookChapter.findFirst({ where: { bookId, number: d.number, ...(chapterId ? { id: { not: chapterId } } : {}) }, select: { id: true } });
+  if (clash) return invalid({ number: `Chapter ${d.number} already exists in this book` });
+  const data = { number: d.number, nameMl: d.nameMl, nameEn: d.nameEn, description: d.description ?? "", published: d.published };
+  let id = chapterId;
+  if (id) {
+    if (!(await db.bookChapter.findFirst({ where: { id, bookId }, select: { id: true } }))) return notFound("Chapter");
+    await db.bookChapter.update({ where: { id }, data });
+  } else id = (await db.bookChapter.create({ data: { ...data, bookId }, select: { id: true } })).id;
+  await writeAudit(actor, chapterId ? "book.chapter.update" : "book.chapter.create", "BookChapter", id, { bookId, number: d.number, name: d.nameMl });
+  return { ok: true, id };
+}
+
+export async function deleteChapter(actor: CmsActor, bookId: string, chapterId: string): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  const c = await db.bookChapter.findFirst({ where: { id: chapterId, bookId }, select: { id: true, number: true } });
+  if (!c) return notFound("Chapter");
+  await db.bookChapter.delete({ where: { id: c.id } }); // sub-headings and footnotes cascade
+  await writeAudit(actor, "book.chapter.delete", "BookChapter", c.id, { bookId, number: c.number });
+  return { ok: true, id: c.id };
+}
+
+// ── Sub-headings ──────────────────────────────────────────────────────────────
+async function chapterOf(bookId: string, chapterId: string) {
+  return db.bookChapter.findFirst({ where: { id: chapterId, bookId }, select: { id: true } });
+}
+
+export async function saveSubheading(actor: CmsActor, bookId: string, chapterId: string, id: string | null, input: unknown): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await chapterOf(bookId, chapterId))) return notFound("Chapter");
+  const p = parseInput(subheadingFields, input);
+  if (!p.ok) return invalid(p.fieldErrors);
+  const d = p.data as { headingMl: string; headingEn: string | null; body: string | null };
+  const data = { headingMl: d.headingMl, headingEn: d.headingEn, body: d.body ?? "" };
+  let sid = id;
+  if (sid) {
+    if (!(await db.bookSubheading.findFirst({ where: { id: sid, chapterId }, select: { id: true } }))) return notFound("Sub-heading");
+    await db.bookSubheading.update({ where: { id: sid }, data });
+  } else {
+    const last = await db.bookSubheading.findFirst({ where: { chapterId }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true } });
+    sid = (await db.bookSubheading.create({ data: { ...data, chapterId, sortOrder: (last?.sortOrder ?? -1) + 1 }, select: { id: true } })).id;
+  }
+  await writeAudit(actor, id ? "book.subheading.update" : "book.subheading.create", "BookSubheading", sid, { chapterId, heading: d.headingMl });
+  return { ok: true, id: sid };
+}
+
+/** Moves a sub-heading one place up or down. Order numbers are rewritten 0..n-1 so gaps or ties never confuse it. */
+export async function moveSubheading(actor: CmsActor, bookId: string, chapterId: string, id: string, dir: "up" | "down"): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await chapterOf(bookId, chapterId))) return notFound("Chapter");
+  const rows = await db.bookSubheading.findMany({ where: { chapterId }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { id: true, sortOrder: true } });
+  const i = rows.findIndex((r) => r.id === id);
+  if (i < 0) return notFound("Sub-heading");
+  const j = dir === "up" ? i - 1 : i + 1;
+  if (j < 0 || j >= rows.length) return { ok: true, id };
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  await Promise.all(rows.map((r, k) => (r.sortOrder === k ? null : db.bookSubheading.update({ where: { id: r.id }, data: { sortOrder: k } }))));
+  await writeAudit(actor, "book.subheading.move", "BookSubheading", id, { chapterId, dir, position: j + 1 });
+  return { ok: true, id };
+}
+
+export async function deleteSubheading(actor: CmsActor, bookId: string, chapterId: string, id: string): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await chapterOf(bookId, chapterId))) return notFound("Chapter");
+  const r = await db.bookSubheading.deleteMany({ where: { id, chapterId } });
+  if (!r.count) return notFound("Sub-heading");
+  await writeAudit(actor, "book.subheading.delete", "BookSubheading", id, { chapterId });
+  return { ok: true, id };
+}
+
+// ── Footnotes (of a chapter or of the introduction) ──────────────────────────
+export type FootnoteOwner = { kind: "chapter"; id: string } | { kind: "intro"; id: string };
+
+async function ownerExists(bookId: string, o: FootnoteOwner) {
+  return o.kind === "chapter" ? !!(await chapterOf(bookId, o.id)) : !!(await db.bookIntro.findFirst({ where: { id: o.id, bookId }, select: { id: true } }));
+}
+const ownerWhere = (o: FootnoteOwner) => (o.kind === "chapter" ? { chapterId: o.id } : { introId: o.id });
+
+export async function saveFootnote(actor: CmsActor, bookId: string, owner: FootnoteOwner, id: string | null, input: unknown): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await ownerExists(bookId, owner))) return notFound(owner.kind === "chapter" ? "Chapter" : "Introduction");
+  const p = parseInput(footnoteFields, input);
+  if (!p.ok) return invalid(p.fieldErrors);
+  const d = p.data as { number: number; text: string };
+  const clash = await db.bookFootnote.findFirst({ where: { ...ownerWhere(owner), number: d.number, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });
+  if (clash) return invalid({ number: `Footnote ${d.number} already exists here` });
+  let fid = id;
+  if (fid) {
+    if (!(await db.bookFootnote.findFirst({ where: { id: fid, ...ownerWhere(owner) }, select: { id: true } }))) return notFound("Footnote");
+    await db.bookFootnote.update({ where: { id: fid }, data: { number: d.number, text: d.text } });
+  } else fid = (await db.bookFootnote.create({ data: { ...ownerWhere(owner), number: d.number, text: d.text }, select: { id: true } })).id;
+  await writeAudit(actor, id ? "book.footnote.update" : "book.footnote.create", "BookFootnote", fid, { [owner.kind === "chapter" ? "chapterId" : "introId"]: owner.id, number: d.number });
+  return { ok: true, id: fid };
+}
+
+export async function deleteFootnote(actor: CmsActor, bookId: string, owner: FootnoteOwner, id: string): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await ownerExists(bookId, owner))) return notFound(owner.kind === "chapter" ? "Chapter" : "Introduction");
+  const r = await db.bookFootnote.deleteMany({ where: { id, ...ownerWhere(owner) } });
+  if (!r.count) return notFound("Footnote");
+  await writeAudit(actor, "book.footnote.delete", "BookFootnote", id, { [owner.kind === "chapter" ? "chapterId" : "introId"]: owner.id });
+  return { ok: true, id };
+}

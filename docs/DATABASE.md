@@ -37,6 +37,36 @@ Deliberate choices
 | `src/server/feedback.ts` + `actions/feedback.ts` | Error reports / topic suggestions / contact messages → `Feedback` (CMS queue, FR-93). Zod-validated, rate-limited, honeypot-ready. |
 | `src/server/actions/search-log.ts` | Records searches for the "no results" report (FR-101). |
 
+## Books (Book · BookIntro · BookChapter · BookSubheading · BookFootnote)
+
+Full books (first: *Millat-e-Islamiyah*) follow the source book's structure:
+
+- **Book**: title, author, short description, slug, order, published.
+- **BookIntro** (one per book): the Introduction (ആമുഖം) as its own section, never a chapter. Text with numbered parts, the author's signature, and its own footnotes.
+- **BookChapter**: `number` (unique per book), name, description (the text before the first sub-heading), published.
+- **BookSubheading**: heading and text, ordered by `sortOrder`.
+- **BookFootnote**: `number` and text, owned by a chapter or by the introduction. The text cites it as `[^number]`.
+
+Body text uses the book text format in `src/lib/books/format.ts`:
+- a blank line starts a new paragraph;
+- `> ` is a verse or quotation line;
+- `--- 2` is the divider for numbered part 2;
+- `### ` is a boxed note title, and `| ` is one of its lines;
+- `**bold**` marks bold text.
+
+Admin: **CMS → Books**. Open a book to manage its Introduction, chapters, sub-headings (add, edit, reorder, delete) and footnotes.
+Public pages:
+- `/books`
+- `/books/<slug>`
+- `/books/<slug>/introduction`
+- `/books/<slug>/chapters/<number>`
+
+Import a Word file. Run a dry run first; it prints the structure it found:
+
+```
+npx tsx scripts/import-book-docx.mts <file.docx> --slug <slug> [--title-en "..."] [--author-en "..."] [--unpublished] [--apply] [--replace]
+```
+
 ## Local CMS logins (DEMO only — created by the seed; password = `SEED_SUPER_ADMIN_PASSWORD`)
 `admin@local.test` (Super Admin) · `editor@local.test` · `translator@local.test` · `reviewer@local.test` · `publisher@local.test`.
 Never seed these in production (the seed refuses when `NODE_ENV=production`). Sign-in UI arrives in Step 6.

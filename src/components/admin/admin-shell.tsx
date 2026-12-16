@@ -4,7 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftToLine, ArrowRightToLine, Loader2,
-  BarChart3, BookOpen, Bell, BookMarked, CalendarClock, Castle, GraduationCap, Image as ImageIcon, LayoutPanelTop, Map as MapIcon, MapPin,
+  BarChart3, BookOpen, BookOpenText, Bell, BookMarked, CalendarClock, Castle, GraduationCap, Image as ImageIcon, LayoutPanelTop, Map as MapIcon, MapPin,
   Moon, PenLine, Route, ScrollText, Settings, ShieldCheck, TrendingUp, UserRound, Users, Languages, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { NAV_COOKIE, type NavGroup, type NavIcon } from "./nav";
 import { AlertsMenu, CmsSearch, ProfileMenu, type BellItem, type ProfileLink } from "./top-bar";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
-  dashboard: BarChart3, articles: PenLine, eras: BookOpen, people: UserRound, events: CalendarClock, places: MapPin, dynasties: Castle,
+  dashboard: BarChart3, articles: PenLine, books: BookOpenText, eras: BookOpen, people: UserRound, events: CalendarClock, places: MapPin, dynasties: Castle,
   references: BookMarked, glossary: Languages, timeline: TrendingUp, maps: MapIcon, media: ImageIcon, quizzes: GraduationCap, paths: Route,
   notifications: Bell, banners: LayoutPanelTop, reports: ShieldCheck, analytics: BarChart3, users: Users, audit: ScrollText, settings: Settings,
 };

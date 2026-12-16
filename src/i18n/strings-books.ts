@@ -1,0 +1,20 @@
+import type { Locale } from "./messages";
+
+const ml = {
+  books: "ഗ്രന്ഥങ്ങൾ", booksSub: "ഇസ്‌ലാമിക ചരിത്ര ഗ്രന്ഥങ്ങൾ, അധ്യായം തിരിച്ച് വായിക്കാം.", booksEmpty: "ഗ്രന്ഥങ്ങൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.",
+  allBooks: "എല്ലാ ഗ്രന്ഥങ്ങളും", by: "രചന", contents: "ഉള്ളടക്കം", intro: "ആമുഖം", chapter: (n: number) => `അധ്യായം ${n}`,
+  chapters: (n: number) => `${n} അധ്യായങ്ങൾ`, startReading: "വായന തുടങ്ങുക", readIntro: "ആമുഖം വായിക്കുക",
+  footnotes: "അടിക്കുറിപ്പുകൾ", backToText: "വാചകത്തിലേക്ക് മടങ്ങുക", footnote: (n: number) => `അടിക്കുറിപ്പ് ${n}`,
+  prev: "മുൻ അധ്യായം", next: "അടുത്ത അധ്യായം", minRead: (n: number) => `${n} മിനിറ്റ് വായന`, inThisChapter: "ഈ അധ്യായത്തിൽ",
+  exploreHint: "പൂർണ ഗ്രന്ഥങ്ങൾ അധ്യായം തിരിച്ച്, അടിക്കുറിപ്പുകൾ സഹിതം.", openBooks: "ഗ്രന്ഥങ്ങൾ തുറക്കുക",
+};
+const en: typeof ml = {
+  books: "Books", booksSub: "Books on Islamic history, to read chapter by chapter.", booksEmpty: "No books have been published yet.",
+  allBooks: "All books", by: "By", contents: "Contents", intro: "Introduction", chapter: (n) => `Chapter ${n}`,
+  chapters: (n) => `${n} chapters`, startReading: "Start reading", readIntro: "Read the introduction",
+  footnotes: "Footnotes", backToText: "Back to the text", footnote: (n) => `Footnote ${n}`,
+  prev: "Previous chapter", next: "Next chapter", minRead: (n) => `${n} min read`, inThisChapter: "In this chapter",
+  exploreHint: "Complete books, chapter by chapter, with footnotes.", openBooks: "Open books",
+};
+
+export const BS: Record<Locale, typeof ml> = { ml, en };

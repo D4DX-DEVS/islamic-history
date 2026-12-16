@@ -1064,3 +1064,82 @@ model AppSetting {
   key   String @id @map("_id")
   value Json
 }
+
+// ── Books (e.g. "Millat-e-Islamiyah") ─────────────────────────────────────────────
+// Book → Introduction (Aamukham, its own section, never a chapter) + Chapters → Sub-headings.
+// Footnotes belong to the chapter or introduction whose text references them with [^n].
+// Body text uses the book text format (src/lib/books/format.ts): blank line = new paragraph,
+// "> " = verse/quote line, "--- 2" = numbered part divider, "1. " = list item, "### " / "| " = boxed note.
+model Book {
+  id            String        @id @default(cuid()) @map("_id")
+  slug          String        @unique
+  titleMl       String
+  titleEn       String?
+  authorMl      String?
+  authorEn      String?
+  descriptionMl String?
+  descriptionEn String?
+  published     Boolean       @default(false)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  intro         BookIntro?
+  chapters      BookChapter[]
+
+  @@index([published, sortOrder])
+}
+
+model BookIntro {
+  id        String         @id @default(cuid()) @map("_id")
+  bookId    String         @unique
+  book      Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  titleMl   String
+  titleEn   String?
+  body      String         @default("")
+  signature String?
+  published Boolean        @default(true)
+  updatedAt DateTime       @updatedAt
+  footnotes BookFootnote[]
+}
+
+model BookChapter {
+  id          String           @id @default(cuid()) @map("_id")
+  bookId      String
+  book        Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  number      Int
+  nameMl      String
+  nameEn      String?
+  description String           @default("")
+  published   Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  subheadings BookSubheading[]
+  footnotes   BookFootnote[]
+
+  @@unique([bookId, number])
+}
+
+model BookSubheading {
+  id        String      @id @default(cuid()) @map("_id")
+  chapterId String
+  chapter   BookChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  sortOrder Int         @default(0)
+  headingMl String
+  headingEn String?
+  body      String      @default("")
+
+  @@index([chapterId, sortOrder])
+}
+
+model BookFootnote {
+  id        String       @id @default(cuid()) @map("_id")
+  chapterId String?
+  chapter   BookChapter? @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  introId   String?
+  intro     BookIntro?   @relation(fields: [introId], references: [id], onDelete: Cascade)
+  number    Int
+  text      String
+
+  @@index([chapterId, number])
+  @@index([introId, number])
+}
