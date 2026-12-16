@@ -26,7 +26,7 @@ export default async function EventsPage() {
           ))}
         </ul>
       )}
-      <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>
+      {events.some((e) => e.demo) && <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>}
     </>
   );
 }

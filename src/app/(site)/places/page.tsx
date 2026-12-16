@@ -23,7 +23,7 @@ export default async function PlacesPage() {
           ))}
         </ul>
       )}
-      <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>
+      {places.some((p) => p.demo) && <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>}
     </>
   );
 }

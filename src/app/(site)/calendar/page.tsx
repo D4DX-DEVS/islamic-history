@@ -107,7 +107,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       </nav>
-      <p className="mt-6 text-xs text-brown-600">{s.cal.note} {s.demoNote}</p>
+      <p className="mt-6 text-xs text-brown-600">{s.cal.note}{monthEvents.some((e) => e.demo) ? ` ${s.demoNote}` : ""}</p>
     </>
   );
 }

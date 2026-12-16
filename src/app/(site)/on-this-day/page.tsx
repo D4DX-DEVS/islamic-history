@@ -34,7 +34,7 @@ export default async function OnThisDayPage() {
           ))}
         </ul>
       )}
-      <p className="mt-8 text-xs text-brown-600">{s.cal.note} {s.demoNote}</p>
+      <p className="mt-8 text-xs text-brown-600">{s.cal.note}{events.some((e) => e.demo) ? ` ${s.demoNote}` : ""}</p>
     </>
   );
 }

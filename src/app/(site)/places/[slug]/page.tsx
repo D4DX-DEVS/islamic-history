@@ -47,7 +47,7 @@ export default async function PlacePage({ params }: P) {
         {p.nameAr && <span lang="ar" className="arabic !text-[1.6rem] text-cream-300">{p.nameAr}</span>}
       </header>
       <p className="mt-6 text-[18px] leading-[2]">{tr(p.description, locale)}</p>
-      <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>
+      {p.demo && <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>}
       {p.history && <Section title={s.places.history}><p className="text-[18px] leading-[2]">{tr(p.history, locale)}</p></Section>}
 
       <Section title={s.places.map}>

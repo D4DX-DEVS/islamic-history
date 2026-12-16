@@ -66,7 +66,7 @@ export default async function PersonPage({ params }: P) {
         <div>
           <Section title={s.people.bio}>
             <p className="text-[18px] leading-[2]">{tr(p.bio, locale)}</p>
-            <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>
+            {p.demo && <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>}
           </Section>
 
           {compact(p.relations.map((r, i) => (relPeople[i] ? { r, o: relPeople[i]! } : null))).length > 0 && (

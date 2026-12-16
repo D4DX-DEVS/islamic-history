@@ -61,7 +61,7 @@ export default async function EventPage({ params }: P) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div>
           <p className="mt-8 text-[18px] leading-[2]">{tr(e.description, locale)}</p>
-          <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>
+          {e.demo && <p className="mt-2 text-xs text-brown-600">{s.demoNote}</p>}
           {sections.map(([title, text]) => text ? <Section key={title} title={title}><p className="text-[18px] leading-[2]">{text}</p></Section> : null)}
           {compact(people).length > 0 && <Section title={s.events.people}><LinkChips items={compact(people).map((x) => ({ href: `/people/${x.slug}`, label: tr(x.name, locale) }))} /></Section>}
           {compact(articles).length > 0 && <Section title={s.events.articles}><LinkChips items={compact(articles).map((x) => ({ href: `/articles/${x.slug}`, label: tr(x.title, locale) }))} /></Section>}

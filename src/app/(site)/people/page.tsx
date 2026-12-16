@@ -47,7 +47,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           </ul>
         </section>
       ))}
-      <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>
+      {all.some((p) => p.demo) && <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>}
     </>
   );
 }
