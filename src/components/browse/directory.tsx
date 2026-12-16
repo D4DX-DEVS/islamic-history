@@ -13,7 +13,7 @@ export function PeopleGrid({ people, s, locale }: { people: Person[]; s: BrowseS
     <CardGrid>
       {people.map((p) => (
         <li key={p.slug}>
-          <EntityCard href={`/people/${p.slug}`} tag={s.cat[p.category]} title={tr(p.name, locale)} meta={tr(p.role, locale)} sub={yearRange(undefined, p.deathHijri, s.hijriUnit) ?? undefined} demo />
+          <EntityCard href={`/people/${p.slug}`} tag={s.cat[p.category]} title={tr(p.name, locale)} meta={tr(p.role, locale)} sub={yearRange(undefined, p.deathHijri, s.hijriUnit) ?? undefined} demo={p.demo} />
         </li>
       ))}
     </CardGrid>

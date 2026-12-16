@@ -26,7 +26,7 @@ export async function loadIndex(): Promise<SearchIndex> {
     db.article.findMany({
       where: { status: "PUBLISHED" },
       select: {
-        slug: true, readingMinutes: true, era: { select: { slug: true } },
+        slug: true, isDemo: true, readingMinutes: true, era: { select: { slug: true } },
         translations: { select: { lang: true, title: true, summary: true } },
         people: { select: { person: { select: { published: true, nameMl: true, nameEn: true, alternateNames: true } } } },
         events: { select: { event: { select: { slug: true, published: true } } } },
@@ -35,8 +35,8 @@ export async function loadIndex(): Promise<SearchIndex> {
         quizzes: { where: { published: true }, select: { slug: true } },
       },
     }),
-    db.person.findMany({ where: { published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true, nameAr: true, alternateNames: true, roleMl: true, roleEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } }, events: { select: { event: { select: { era: { select: { slug: true } } } } } } } }),
-    db.event.findMany({ where: { published: true }, select: { slug: true, nameMl: true, nameEn: true, yearHijri: true, yearGreg: true, era: { select: { slug: true } }, place: { select: { slug: true } }, people: { select: { person: { select: { nameMl: true, nameEn: true } } } } } }),
+    db.person.findMany({ where: { published: true }, select: { id: true, slug: true, isDemo: true, nameMl: true, nameEn: true, nameAr: true, alternateNames: true, roleMl: true, roleEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } }, events: { select: { event: { select: { era: { select: { slug: true } } } } } } } }),
+    db.event.findMany({ where: { published: true }, select: { slug: true, isDemo: true, nameMl: true, nameEn: true, yearHijri: true, yearGreg: true, era: { select: { slug: true } }, place: { select: { slug: true } }, people: { select: { person: { select: { nameMl: true, nameEn: true } } } } } }),
     db.place.findMany({ where: { published: true }, select: { slug: true, nameMl: true, nameEn: true, nameAr: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } }, events: { select: { era: { select: { slug: true } } } } } }),
     db.topic.findMany({ select: { slug: true, nameMl: true, nameEn: true, era: { select: { slug: true } } } }),
     db.glossaryTerm.findMany({ select: { slug: true, termMl: true, termEn: true, termAr: true, shortMl: true, shortEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } } } }),
@@ -51,18 +51,18 @@ export async function loadIndex(): Promise<SearchIndex> {
     if (!ml && !en) continue;
     const linked = a.people.filter((p) => p.person.published).flatMap((p) => [p.person.nameMl, p.person.nameEn, ...p.person.alternateNames]);
     docs.push(makeDoc({
-      kind: "article", slug: a.slug, href: `/articles/${a.slug}`, title: l(ml?.title, en?.title), eraSlug: a.era.slug, minutes: a.readingMinutes,
+      kind: "article", slug: a.slug, demo: a.isDemo, href: `/articles/${a.slug}`, title: l(ml?.title, en?.title), eraSlug: a.era.slug, minutes: a.readingMinutes,
       names: [ml?.title, en?.title], summaries: [ml?.summary, en?.summary], linked,
       eventSlugs: a.events.filter((e) => e.event.published).map((e) => e.event.slug),
     }));
   }
   for (const p of people) {
     const eraSet = [...new Set([...pubEras(p.articles), ...p.events.map((e) => e.event.era?.slug).filter((x): x is string => !!x)])];
-    docs.push(makeDoc({ kind: "person", slug: p.slug, href: `/people/${p.slug}`, title: l(p.nameMl, p.nameEn), meta: l(p.roleMl, p.roleEn), eras: eraSet, names: [p.nameMl, p.nameEn, p.nameAr], alts: p.alternateNames }));
+    docs.push(makeDoc({ kind: "person", slug: p.slug, demo: p.isDemo, href: `/people/${p.slug}`, title: l(p.nameMl, p.nameEn), meta: l(p.roleMl, p.roleEn), eras: eraSet, names: [p.nameMl, p.nameEn, p.nameAr], alts: p.alternateNames }));
   }
   for (const e of events) {
     docs.push(makeDoc({
-      kind: "event", slug: e.slug, href: `/events/${e.slug}`, title: l(e.nameMl, e.nameEn), meta: yearsMeta(e.yearHijri, e.yearGreg), eraSlug: e.era?.slug,
+      kind: "event", slug: e.slug, demo: e.isDemo, href: `/events/${e.slug}`, title: l(e.nameMl, e.nameEn), meta: yearsMeta(e.yearHijri, e.yearGreg), eraSlug: e.era?.slug,
       yearHijri: e.yearHijri, yearGreg: e.yearGreg, names: [e.nameMl, e.nameEn], linked: e.people.flatMap((p) => [p.person.nameMl, p.person.nameEn]),
     }));
   }

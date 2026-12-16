@@ -42,7 +42,7 @@ export default async function DynastyPage({ params }: P) {
       <SectionHeading title={s.rulers} />
       {rulers.length === 0 ? <EmptyState title={s.noRulers} /> : (
         <CardGrid>
-          {rulers.map((p) => <li key={p.slug}><EntityCard href={`/people/${p.slug}`} title={tr(p.name, locale)} meta={tr(p.role, locale)} demo /></li>)}
+          {rulers.map((p) => <li key={p.slug}><EntityCard href={`/people/${p.slug}`} title={tr(p.name, locale)} meta={tr(p.role, locale)} demo={p.demo} /></li>)}
         </CardGrid>
       )}
     </>

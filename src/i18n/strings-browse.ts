@@ -5,7 +5,7 @@ export const S = {
   ml: {
     heroEyebrow: "പ്രീ-ഇസ്‌ലാമിക് അറേബ്യ മുതൽ ആധുനിക കാലം വരെ",
     heroTitle: "ഇസ്‌ലാമിക ചരിത്രം, മലയാളത്തിൽ",
-    heroSub: "കാലഘട്ടങ്ങൾ, വ്യക്തിത്വങ്ങൾ, സംഭവങ്ങൾ, സ്ഥലങ്ങൾ. ഓരോ ലേഖനവും ഉറവിടങ്ങൾ സഹിതം, പണ്ഡിതർ പരിശോധിച്ചത് (ഇപ്പോഴുള്ളത് മാതൃകാ ഉള്ളടക്കം).",
+    heroSub: "കാലഘട്ടങ്ങൾ, വ്യക്തിത്വങ്ങൾ, സംഭവങ്ങൾ, സ്ഥലങ്ങൾ. ഓരോ ലേഖനവും ഉറവിടങ്ങൾ സഹിതം, പണ്ഡിതർ പരിശോധിച്ചത്.",
     searchPlaceholder: "ലേഖനം, വ്യക്തി, സംഭവം, സ്ഥലം…",
     timeline: "കാലരേഖ", people: "വ്യക്തിത്വങ്ങൾ", maps: "ഭൂപടങ്ങൾ", glossary: "ചരിത്ര നിഘണ്ടു", calendar: "ഹിജ്റ കലണ്ടർ",
     continueReading: "വായന തുടരുക",
@@ -56,7 +56,7 @@ export const S = {
   en: {
     heroEyebrow: "From pre-Islamic Arabia to the modern age",
     heroTitle: "Islamic history, fully in Malayalam",
-    heroSub: "Eras, people, events and places. Every article with sources, scholar-reviewed (current content is DEMO sample material).",
+    heroSub: "Eras, people, events and places. Every article with sources, scholar-reviewed.",
     searchPlaceholder: "Article, person, event, place…",
     timeline: "Timeline", people: "People", maps: "Maps", glossary: "Glossary", calendar: "Hijri calendar",
     continueReading: "Continue reading",

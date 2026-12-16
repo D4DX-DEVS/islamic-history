@@ -29,7 +29,7 @@ export default async function PathsPage() {
               <li key={p.slug}>
                 <Link href={`/paths/${p.slug}`} className="block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
                   <CardHover className="flex h-full flex-col gap-2 p-5">
-                    <span className="flex flex-wrap items-center gap-2"><DemoBadge />{p.certificate && <Badge tone="info">{s.certificate}</Badge>}</span>
+                    <span className="flex flex-wrap items-center gap-2">{p.demo && <DemoBadge />}{p.certificate && <Badge tone="info">{s.certificate}</Badge>}</span>
                     <h2 className="font-head text-2xl leading-snug">{tr(p.title, locale)}</h2>
                     <p className="text-sm leading-7 text-brown-600">{tr(p.description, locale)}</p>
                     <p className="mt-auto flex items-center justify-between pt-2 text-sm font-semibold">

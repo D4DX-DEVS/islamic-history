@@ -53,7 +53,7 @@ export default async function PersonPage({ params }: P) {
       {jsonLd.map((j, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(j) }} />)}
       <Link href="/people" className="text-sm font-semibold text-brown-500 underline">← {s.people.back}</Link>
       <header className="mt-4 rounded-[28px] bg-brown px-6 py-8 text-cream sm:px-11">
-        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-soft">{s.people.cat[p.category]} <DemoBadge /><span className="ms-auto"><BookmarkToggle locale={locale} target="PERSON" slug={slug} initial={bookmarked} /></span></div>
+        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-soft">{s.people.cat[p.category]} {p.demo && <DemoBadge />}<span className="ms-auto"><BookmarkToggle locale={locale} target="PERSON" slug={slug} initial={bookmarked} /></span></div>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(p.name, locale)}</h1>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-cream-300">
           {p.nameAr && <span lang="ar" className="arabic !text-[1.6rem]">{p.nameAr}</span>}

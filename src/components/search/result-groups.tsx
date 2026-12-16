@@ -25,7 +25,7 @@ export function ResultGroups({ results, s, locale, eras }: { results: SearchResu
                   <Card className="flex flex-col gap-1 p-4 transition hover:shadow-[0_12px_30px_rgba(58,34,20,.18)]">
                     <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-brown-500">
                       {s.kindsOne[r.kind]}
-                      {(r.kind === "article" || r.kind === "person" || r.kind === "event") && <DemoBadge />}
+                      {r.demo && <DemoBadge />}
                     </span>
                     <span className="font-head text-xl font-bold leading-snug">{tr(r.title, locale)}</span>
                     <span className="text-sm text-brown-600">

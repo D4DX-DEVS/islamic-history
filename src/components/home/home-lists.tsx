@@ -46,7 +46,7 @@ export function PeopleSection({ people, s, locale }: { people: Person[]; s: Brow
     <HomeSection id="home-people" title={s.popularPeople} action={<SeeAll href="/people">{s.allPeople}</SeeAll>}>
       <CardGrid>
         {people.map((p) => (
-          <li key={p.slug}><EntityCard href={`/people/${p.slug}`} title={tr(p.name, locale)} meta={tr(p.role, locale)} demo /></li>
+          <li key={p.slug}><EntityCard href={`/people/${p.slug}`} title={tr(p.name, locale)} meta={tr(p.role, locale)} demo={p.demo} /></li>
         ))}
       </CardGrid>
     </HomeSection>

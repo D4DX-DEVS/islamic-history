@@ -29,7 +29,7 @@ export default async function QuizzesPage() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {quizzes.map((z) => (
               <li key={z.slug}>
-                <EntityCard href={`/quizzes/${z.slug}`} tag={`${z.questions.length} ${s.questions}`} title={tr(z.title, locale)} meta={s.start + " →"} demo />
+                <EntityCard href={`/quizzes/${z.slug}`} tag={`${z.questions.length} ${s.questions}`} title={tr(z.title, locale)} meta={s.start + " →"} demo={z.demo} />
               </li>
             ))}
           </ul>

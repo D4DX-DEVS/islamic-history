@@ -21,7 +21,7 @@ export default async function EventsPage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => (
             <li key={e.slug}>
-              <EntityCard href={`/events/${e.slug}`} tag={s.events.types[e.type]} title={tr(e.name, locale)} meta={yearLabel(locale, e.yearHijri, e.yearGreg) ?? s.timeline.yearUnknown} demo />
+              <EntityCard href={`/events/${e.slug}`} tag={s.events.types[e.type]} title={tr(e.name, locale)} meta={yearLabel(locale, e.yearHijri, e.yearGreg) ?? s.timeline.yearUnknown} demo={e.demo} />
             </li>
           ))}
         </ul>

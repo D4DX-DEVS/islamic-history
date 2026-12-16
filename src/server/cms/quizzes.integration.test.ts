@@ -69,7 +69,7 @@ describe("quiz CMS (FR-94)", () => {
         return x.type === "MCQ" ? { ...rest, options: x.options.map((o) => o.text), correct: x.options.findIndex((o) => o.id === x.correct) } : rest;
       }),
     });
-    const stripExpected = { ...expected, questions: expected.questions.map((x) => {
+    const stripExpected = { ...expected, demo: false, questions: expected.questions.map((x) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { id: _id, ...rest } = x;
       return x.type === "MCQ" ? { ...rest, options: x.options.map((o) => o.text), correct: x.options.findIndex((o) => o.id === x.correct) } : rest;

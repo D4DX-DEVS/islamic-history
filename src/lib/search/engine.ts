@@ -6,7 +6,7 @@ import { convertRange, type YearQuery } from "./year";
 export type Field = { w: number; toks: Tok[]; fullP: string; fullS: string };
 export type EraRange = { startHijri?: number | null; endHijri?: number | null; startGreg?: number | null; endGreg?: number | null };
 export type Doc = {
-  kind: SearchKind; slug: string; href: string; title: L10n; meta?: L10n; eraSlug?: string; eras: string[]; minutes?: number;
+  kind: SearchKind; slug: string; href: string; title: L10n; meta?: L10n; eraSlug?: string; eras: string[]; minutes?: number; demo?: boolean;
   fields: Field[]; yearHijri?: number | null; yearGreg?: number | null; eventSlugs?: string[];
 };
 export type SearchIndex = { docs: Doc[]; eras: Map<string, EraRange>; vocab: Map<string, { display: string; n: number }>; builtAt: number };
@@ -90,7 +90,7 @@ const passes = (d: Doc, f: Filters) => {
   }
   return true;
 };
-const toResult = (d: Doc): SearchResult => ({ kind: d.kind, slug: d.slug, href: d.href, title: d.title, meta: d.meta, eraSlug: d.eraSlug, minutes: d.minutes });
+const toResult = (d: Doc): SearchResult => ({ kind: d.kind, slug: d.slug, href: d.href, title: d.title, meta: d.meta, eraSlug: d.eraSlug, minutes: d.minutes, demo: d.demo });
 
 export function searchIndex(ix: SearchIndex, query: string, f: Filters = {}, limit = 300): SearchResult[] {
   const qt = queryTokens(query);

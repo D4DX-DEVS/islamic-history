@@ -19,7 +19,7 @@ export default async function PlacesPage() {
       {places.length === 0 ? <div className="mt-6"><EmptyState title={s.timeline.empty} /></div> : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {places.map((p) => (
-            <li key={p.slug}><EntityCard href={`/places/${p.slug}`} tag={p.region} title={tr(p.name, locale)} meta={p.nameAr} demo /></li>
+            <li key={p.slug}><EntityCard href={`/places/${p.slug}`} tag={p.region} title={tr(p.name, locale)} meta={p.nameAr} demo={p.demo} /></li>
           ))}
         </ul>
       )}

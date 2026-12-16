@@ -41,7 +41,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             {list.map((p) => (
               <li key={p.slug}>
                 <EntityCard href={`/people/${p.slug}`} tag={s.people.cat[p.category]} title={tr(p.name, locale)} meta={tr(p.role, locale)}
-                  sub={yearLabel(locale, p.deathHijri, p.deathGreg) ? `${s.people.died}: ${yearLabel(locale, p.deathHijri, p.deathGreg)}` : undefined} demo />
+                  sub={yearLabel(locale, p.deathHijri, p.deathGreg) ? `${s.people.died}: ${yearLabel(locale, p.deathHijri, p.deathGreg)}` : undefined} demo={p.demo} />
               </li>
             ))}
           </ul>

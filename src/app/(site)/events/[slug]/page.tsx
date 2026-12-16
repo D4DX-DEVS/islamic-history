@@ -53,7 +53,7 @@ export default async function EventPage({ params }: P) {
       {jsonLd.map((j, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(j) }} />)}
       <Link href="/events" className="text-sm font-semibold text-brown-500 underline">← {s.events.back}</Link>
       <header className="mt-4 rounded-[28px] bg-brown px-6 py-8 text-cream sm:px-11">
-        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-soft">{s.events.types[e.type]} <DemoBadge /><span className="ms-auto"><BookmarkToggle locale={locale} target="EVENT" slug={slug} initial={bookmarked} /></span></div>
+        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-soft">{s.events.types[e.type]} {e.demo && <DemoBadge />}<span className="ms-auto"><BookmarkToggle locale={locale} target="EVENT" slug={slug} initial={bookmarked} /></span></div>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(e.name, locale)}</h1>
         <p className="mt-2 text-lg text-cream-300">{date}</p>
       </header>

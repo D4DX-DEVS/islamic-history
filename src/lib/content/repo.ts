@@ -128,7 +128,7 @@ const personInclude = {
   articles: { include: { article: { select: { slug: true, status: true } } } }, birthPlace: { select: { slug: true } },
 } satisfies Prisma.PersonInclude;
 const toPerson = (p: Prisma.PersonGetPayload<{ include: typeof personInclude }>): Person => ({
-  slug: p.slug, name: l(p.nameMl, p.nameEn), nameAr: p.nameAr ?? undefined, alternateNames: p.alternateNames, kunya: p.kunya ?? undefined,
+  slug: p.slug, demo: p.isDemo, name: l(p.nameMl, p.nameEn), nameAr: p.nameAr ?? undefined, alternateNames: p.alternateNames, kunya: p.kunya ?? undefined,
   title: lo(p.titleMl, p.titleEn), category: p.category, birthHijri: p.birthHijri ?? undefined, deathHijri: p.deathHijri ?? undefined,
   birthGreg: p.birthGreg ?? undefined, deathGreg: p.deathGreg ?? undefined, role: l(p.roleMl, p.roleEn), bio: l(p.bioMl, p.bioEn),
   relations: p.relationsFrom.map((r) => ({ kind: r.kind, slug: r.to.slug })),
@@ -149,7 +149,7 @@ const eventInclude = {
   articles: { include: { article: { select: { slug: true, status: true } } } },
 } satisfies Prisma.EventInclude;
 const toEvent = (e: Prisma.EventGetPayload<{ include: typeof eventInclude }>): HistEvent => ({
-  slug: e.slug, eraSlug: e.era?.slug ?? "", name: l(e.nameMl, e.nameEn), type: e.type, region: e.region ?? undefined,
+  slug: e.slug, demo: e.isDemo, eraSlug: e.era?.slug ?? "", name: l(e.nameMl, e.nameEn), type: e.type, region: e.region ?? undefined,
   yearHijri: e.yearHijri ?? undefined, hijriMonth: e.hijriMonth ?? undefined, hijriDay: e.hijriDay ?? undefined, yearGreg: e.yearGreg ?? undefined,
   placeSlug: e.place?.slug, description: l(e.descriptionMl, e.descriptionEn), causes: lo(e.causesMl, e.causesEn), outcome: lo(e.outcomeMl, e.outcomeEn),
   significance: lo(e.significanceMl, e.significanceEn), personSlugs: e.people.map((p) => p.person.slug),
@@ -173,7 +173,7 @@ async function getOnThisDayUncached(hijriMonth: number, hijriDay: number): Promi
 
 const placeInclude = { events: { select: { slug: true } }, births: { select: { slug: true } } } satisfies Prisma.PlaceInclude;
 const toPlace = (p: Prisma.PlaceGetPayload<{ include: typeof placeInclude }>): Place => ({
-  slug: p.slug, name: l(p.nameMl, p.nameEn), nameAr: p.nameAr ?? undefined, region: p.region ?? undefined, lat: p.lat ?? undefined, lng: p.lng ?? undefined,
+  slug: p.slug, demo: p.isDemo, name: l(p.nameMl, p.nameEn), nameAr: p.nameAr ?? undefined, region: p.region ?? undefined, lat: p.lat ?? undefined, lng: p.lng ?? undefined,
   description: l(p.descriptionMl, p.descriptionEn), history: lo(p.historyMl, p.historyEn), eventSlugs: p.events.map((e) => e.slug), personSlugs: p.births.map((x) => x.slug),
 });
 const listPlacesUncached = async (): Promise<Place[]> => (await db.place.findMany({ where: { published: true }, include: placeInclude, orderBy: { nameEn: "asc" } })).map(toPlace);
@@ -246,7 +246,7 @@ async function toQuiz(z: Prisma.QuizGetPayload<{ include: typeof quizInc }>): Pr
   const ids = [...new Set(z.questions.map((q) => q.linkArticleId).filter((x): x is string => !!x))];
   const arts = ids.length ? await db.article.findMany({ where: { id: { in: ids }, ...PUBLISHED }, select: { id: true, slug: true } }) : [];
   const map = new Map(arts.map((a) => [a.id, a.slug]));
-  return { slug: z.slug, title: l(z.titleMl, z.titleEn), articleSlug: z.article?.slug, questions: z.questions.map((q) => toQuestion(q, map)) };
+  return { slug: z.slug, demo: z.isDemo, title: l(z.titleMl, z.titleEn), articleSlug: z.article?.slug, questions: z.questions.map((q) => toQuestion(q, map)) };
 }
 async function getQuizUncached(slug: string): Promise<Quiz | null> {
   const z = await db.quiz.findFirst({ where: { slug, published: true }, include: quizInc });
@@ -259,7 +259,7 @@ async function listQuizzesUncached(): Promise<Quiz[]> {
 const pathInc = { items: { orderBy: { sortOrder: "asc" }, include: { article: { select: { slug: true } }, quiz: { select: { slug: true } } } } } as const;
 const toPath = (p: Prisma.LearningPathGetPayload<{ include: typeof pathInc }>): LearningPath => {
   const items = p.items.flatMap((i): LearningPath["items"] => (i.article ? [{ kind: "article", slug: i.article.slug }] : i.quiz ? [{ kind: "quiz", slug: i.quiz.slug }] : []));
-  return { slug: p.slug, title: l(p.titleMl, p.titleEn), description: l(p.descriptionMl, p.descriptionEn), itemCount: items.length, certificate: p.certificate, featured: p.featured, items };
+  return { slug: p.slug, demo: p.isDemo, title: l(p.titleMl, p.titleEn), description: l(p.descriptionMl, p.descriptionEn), itemCount: items.length, certificate: p.certificate, featured: p.featured, items };
 };
 const listPathsUncached = async (): Promise<LearningPath[]> => (await db.learningPath.findMany({ where: { published: true }, include: pathInc })).map(toPath);
 async function getPathUncached(slug: string): Promise<LearningPath | null> {

@@ -31,7 +31,7 @@ export default async function QuizPage({ params }: Props) {
       <Link href="/quizzes" className="inline-flex min-h-11 items-center font-semibold text-brown-500 underline-offset-4 hover:underline">← {t.back}</Link>
       <div className="mx-auto mb-6 mt-2 flex max-w-[720px] flex-wrap items-center gap-3">
         <h1 className="font-head text-3xl font-bold leading-snug text-brown">{tr(quiz.title, locale)}</h1>
-        <DemoBadge />
+        {quiz.demo && <DemoBadge />}
       </div>
       <QuizPlayer quiz={quiz} locale={locale} signedIn={signedIn} />
     </div>

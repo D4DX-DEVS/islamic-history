@@ -40,7 +40,7 @@ export default async function PathDetailPage({ params }: { params: Promise<{ slu
   return (
     <div className="pb-16">
       <PageHero title={tr(path.title, locale)} subtitle={tr(path.description, locale)}>
-        <div className="mt-2 flex flex-wrap items-center gap-2"><DemoBadge />{path.certificate && <Badge tone="info">{s.certificate}</Badge>}</div>
+        <div className="mt-2 flex flex-wrap items-center gap-2">{path.demo && <DemoBadge />}{path.certificate && <Badge tone="info">{s.certificate}</Badge>}</div>
       </PageHero>
       <p className="mt-6 font-semibold">{s.progress(0, path.items.length)} <span className="font-normal text-brown-600">· {s.progressNote}</span></p>
       <div className="mt-5"><DownloadPackage kind="path" slug={slug} title={tr(path.title, locale)} articleSlugs={items.filter((i) => i.kind === "article" && i.title).map((i) => i.slug)} audioUrls={items.flatMap((i) => (i.audioUrl ? [i.audioUrl] : []))} locale={locale} /></div>
