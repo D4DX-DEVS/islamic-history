@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookText, FootnoteList } from "@/components/books/book-text";
+import { BookText } from "@/components/books/book-text";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
-import { footnoteRefs } from "@/lib/books/format";
 import { getBookIntro } from "@/lib/books/repo";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
@@ -35,9 +34,8 @@ export default async function BookIntroPage({ params }: P) {
         <p className="mt-2 text-sm text-cream-300">{s.minRead(i.minutes)}</p>
       </header>
       <div lang="ml" className="mx-auto mt-8 max-w-[760px] font-ml text-[18px] leading-[2]">
-        <BookText text={i.body} refs={new Set()} footnoteLabel={s.footnote} />
+        <BookText text={i.body} notes={Object.fromEntries(i.footnotes.map((f) => [f.number, f.text]))} footnoteLabel={s.footnote} />
         {i.signature && <p className="mt-6 text-end font-bold text-brown">{i.signature}</p>}
-        <FootnoteList notes={i.footnotes} cited={footnoteRefs(i.body)} title={s.footnotes} back={s.backToText} />
         {i.firstChapter && (
           <nav aria-label={s.contents} className="mt-10 flex justify-end">
             <Link href={`/books/${slug}/chapters/${i.firstChapter.number}`} className="flex min-h-11 max-w-[360px] flex-col items-end rounded-card border border-cream-300 bg-cream-50 px-5 py-3 text-end hover:shadow-md">

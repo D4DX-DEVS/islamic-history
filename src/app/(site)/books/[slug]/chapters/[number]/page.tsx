@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookText, FootnoteList } from "@/components/books/book-text";
+import { BookText } from "@/components/books/book-text";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
-import { footnoteRefs } from "@/lib/books/format";
 import { getBookChapter } from "@/lib/books/repo";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
@@ -31,8 +30,7 @@ export default async function BookChapterPage({ params }: P) {
   const s = BS[locale];
   const c = await getBookChapter(slug, n);
   if (!c) notFound();
-  const refs = new Set<number>();
-  const cited = footnoteRefs(c.description, ...c.subheadings.map((h) => h.body));
+  const notes = Object.fromEntries(c.footnotes.map((f) => [f.number, f.text]));
   const toc = (
     <ol className="space-y-1 pb-2 text-sm leading-[1.7]">
       {c.subheadings.map((h) => <li key={h.id}><a href={`#sh-${h.id}`} className="font-ml text-brown-600 hover:text-brown hover:underline">{tr(h.heading, locale)}</a></li>)}
@@ -50,14 +48,13 @@ export default async function BookChapterPage({ params }: P) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div lang="ml" className="min-w-0 font-ml text-[18px] leading-[2]">
-          {c.description && <BookText text={c.description} refs={refs} footnoteLabel={s.footnote} />}
+          {c.description && <BookText text={c.description} notes={notes} footnoteLabel={s.footnote} />}
           {c.subheadings.map((h) => (
             <section key={h.id} aria-labelledby={`sh-${h.id}`} className="mt-10">
               <h2 id={`sh-${h.id}`} className="mb-4 scroll-mt-24 font-head text-[1.45em] font-bold leading-snug text-brown">{tr(h.heading, locale)}</h2>
-              <BookText text={h.body} refs={refs} footnoteLabel={s.footnote} />
+              <BookText text={h.body} notes={notes} footnoteLabel={s.footnote} />
             </section>
           ))}
-          <FootnoteList notes={c.footnotes} cited={cited} title={s.footnotes} back={s.backToText} />
           <nav aria-label={s.contents} className="mt-10 grid gap-3 sm:grid-cols-2">
             {prevHref ? (
               <Link href={prevHref} className="flex min-h-11 flex-col rounded-card border border-cream-300 bg-cream-50 px-5 py-3 hover:shadow-md">
