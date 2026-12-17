@@ -7,6 +7,7 @@ import { BS } from "@/i18n/strings-books";
 import { getBookChapter } from "@/lib/books/repo";
 import { getChapterLinks } from "@/lib/books/links";
 import { RelatedContent } from "@/components/books/related-links";
+import { ChapterToc, ReadingProgress, RememberPlace } from "@/components/books/chapter-reader";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
 import { baseUrl } from "@/lib/seo-server";
@@ -33,14 +34,11 @@ export default async function BookChapterPage({ params }: P) {
   const [c, related] = await Promise.all([getBookChapter(slug, n), getChapterLinks(slug, n)]);
   if (!c) notFound();
   const notes = Object.fromEntries(c.footnotes.map((f) => [f.number, f.text]));
-  const toc = (
-    <ol className="space-y-1 pb-2 text-sm leading-[1.7]">
-      {c.subheadings.map((h) => <li key={h.id}><a href={`#sh-${h.id}`} className="font-ml text-brown-600 hover:text-brown hover:underline">{tr(h.heading, locale)}</a></li>)}
-    </ol>
-  );
   const prevHref = c.prev ? `/books/${slug}/chapters/${c.prev.number}` : c.book.hasIntro ? `/books/${slug}/introduction` : null;
   return (
     <article className="pb-8">
+      <ReadingProgress targetId="book-reading" label={s.progress} />
+      <RememberPlace slug={slug} number={c.number} />
       <Link href={`/books/${slug}`} className="text-sm font-semibold text-brown-500 underline">← {tr(c.book.title, locale)}</Link>
       <header className="mt-4 rounded-[28px] bg-brown px-6 py-8 text-cream sm:px-11">
         <p className="text-sm font-semibold text-amber-soft">{s.chapter(c.number)}</p>
@@ -49,7 +47,7 @@ export default async function BookChapterPage({ params }: P) {
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div lang="ml" className="min-w-0 font-ml text-[18px] leading-[2]">
+        <div id="book-reading" lang="ml" className="min-w-0 font-ml text-[18px] leading-[2]">
           {c.description && <BookText text={c.description} notes={notes} footnoteLabel={s.footnote} />}
           {c.subheadings.map((h) => (
             <section key={h.id} aria-labelledby={`sh-${h.id}`} className="mt-10">
@@ -75,14 +73,7 @@ export default async function BookChapterPage({ params }: P) {
         </div>
         {c.subheadings.length > 0 && (
           <aside aria-label={s.inThisChapter} className="order-first lg:order-none">
-            <details className="rounded-card border border-cream-300 bg-cream-50 px-4 py-2 lg:hidden">
-              <summary className="min-h-9 cursor-pointer py-1.5 text-sm font-bold text-brown-500">{s.inThisChapter} ({c.subheadings.length})</summary>
-              {toc}
-            </details>
-            <div className="hidden rounded-card border border-cream-300 bg-cream-50 p-4 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-auto">
-              <p className="mb-2 text-sm font-bold text-brown-500">{s.inThisChapter}</p>
-              {toc}
-            </div>
+            <ChapterToc items={c.subheadings.map((h) => ({ id: h.id, label: tr(h.heading, locale) }))} title={s.inThisChapter} />
           </aside>
         )}
       </div>

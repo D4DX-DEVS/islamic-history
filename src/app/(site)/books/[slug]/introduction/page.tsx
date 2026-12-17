@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookText } from "@/components/books/book-text";
+import { ReadingProgress, RememberPlace } from "@/components/books/chapter-reader";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
 import { getBookIntro } from "@/lib/books/repo";
@@ -33,7 +34,9 @@ export default async function BookIntroPage({ params }: P) {
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(i.title, locale)}</h1>
         <p className="mt-2 text-sm text-cream-300">{s.minRead(i.minutes)}</p>
       </header>
-      <div lang="ml" className="mx-auto mt-8 max-w-[760px] font-ml text-[18px] leading-[2]">
+      <ReadingProgress targetId="book-reading" label={s.progress} />
+      <RememberPlace slug={slug} number={0} />
+      <div id="book-reading" lang="ml" className="mx-auto mt-8 max-w-[760px] font-ml text-[18px] leading-[2]">
         <BookText text={i.body} notes={Object.fromEntries(i.footnotes.map((f) => [f.number, f.text]))} footnoteLabel={s.footnote} />
         {i.signature && <p className="mt-6 text-end font-bold text-brown">{i.signature}</p>}
         {i.firstChapter && (

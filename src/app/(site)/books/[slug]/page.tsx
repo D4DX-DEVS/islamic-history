@@ -5,6 +5,7 @@ import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
 import { getBook } from "@/lib/books/repo";
 import { getBookLinks } from "@/lib/books/links";
+import { ContinueReading } from "@/components/books/chapter-reader";
 import { RelatedContent } from "@/components/books/related-links";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
@@ -35,7 +36,17 @@ export default async function BookPage({ params }: P) {
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(b.title, locale)}</h1>
         {b.author && <p className="mt-2 text-lg text-cream-300">{s.by}: {tr(b.author, locale)}</p>}
         {b.description && <p className="mt-3 max-w-[720px] text-cream-300">{tr(b.description, locale)}</p>}
-        {first && <Link href={first} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-amber px-5 font-bold text-brown hover:bg-amber-soft">{s.startReading}</Link>}
+        <div className="flex flex-wrap gap-x-3">
+          {first && <Link href={first} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-amber px-5 font-bold text-brown hover:bg-amber-soft">{s.startReading}</Link>}
+          <ContinueReading
+            slug={slug}
+            label={s.continueReading}
+            places={[
+              ...(b.intro ? [{ number: 0, label: tr(b.intro.title, locale), href: `/books/${slug}/introduction` }] : []),
+              ...b.chapters.map((c) => ({ number: c.number, label: s.chapter(c.number), href: `/books/${slug}/chapters/${c.number}` })),
+            ]}
+          />
+        </div>
       </header>
 
       <section aria-labelledby="contents" className="mt-8">
