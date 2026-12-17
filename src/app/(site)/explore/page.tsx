@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero, SectionHeading } from "@/components/site/page-hero";
 import { getMessages } from "@/i18n/server";
 import { getFlags } from "@/lib/flags";
@@ -12,6 +13,12 @@ import { BS } from "@/i18n/strings-books";
 import { listBooks } from "@/lib/books/repo";
 
 export const metadata: Metadata = { title: "Explore", description: "Eras, dynasties, people, events, timeline, glossary and maps." };
+
+// People and events are previewed here (the full lists have their own pages): rendering every card made Explore slow.
+const PREVIEW = 12;
+const ViewAll = ({ href, label }: { href: string; label: string }) => (
+  <p className="mt-4 text-end"><Link href={href} className="inline-flex min-h-11 items-center font-semibold text-brown-500 underline hover:text-brown">{label}</Link></p>
+);
 
 const CATS: PersonCategory[] = ["PROPHET", "SAHABA", "AHL_BAYT", "CALIPH", "SCHOLAR", "RULER", "SCIENTIST", "KERALA_FIGURE", "OTHER"];
 
@@ -45,12 +52,14 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       <section id="people" className="scroll-mt-24">
         <SectionHeading title={s.people} caps />
         <FilterChips label={s.category} items={chips} active={category ?? "all"} />
-        <PeopleGrid people={people} s={s} locale={locale} />
+        <PeopleGrid people={people.slice(0, PREVIEW)} s={s} locale={locale} />
+        {people.length > PREVIEW && <ViewAll href={category ? `/people?category=${category}` : "/people"} label={s.viewAll(people.length)} />}
       </section>
 
       <section id="events" className="scroll-mt-24">
         <SectionHeading title={s.events} caps />
-        <EventsGrid events={events} s={s} locale={locale} />
+        <EventsGrid events={events.slice(0, PREVIEW)} s={s} locale={locale} />
+        {events.length > PREVIEW && <ViewAll href="/events" label={s.viewAll(events.length)} />}
       </section>
 
       {books.length > 0 && (
