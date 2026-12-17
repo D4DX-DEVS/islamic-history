@@ -5,7 +5,7 @@ import { ChapterEditor } from "@/components/admin/books/book-editors";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/states";
 import { can } from "@/lib/rbac";
-import { getChapterForEdit } from "@/server/cms/books";
+import { getChapterForEdit, getLinksForEdit } from "@/server/cms/books";
 import { requireAdmin } from "@/server/session";
 
 type Props = { params: Promise<{ entity: string; id: string; chapterId: string }> };
@@ -21,6 +21,7 @@ export default async function BookChapterPage({ params }: Props) {
   if (isNew && !canEdit) notFound();
   const r = await getChapterForEdit(id, isNew ? null : chapterId);
   if (!r.ok && r.code === "NOT_FOUND") notFound();
+  const links = !isNew ? await getLinksForEdit({ bookId: id, chapterId }) : null;
   if (!r.ok) return <ErrorState title="Could not load this chapter" hint="Reload the page, or go back to the book." />;
   return (
     <>
@@ -29,7 +30,7 @@ export default async function BookChapterPage({ params }: Props) {
         {r.chapter ? (canEdit ? `Edit chapter ${r.chapter.number}` : `Chapter ${r.chapter.number}`) : "New chapter"}
         {!canEdit && <Badge tone="info">Read-only for your role</Badge>}
       </h1>
-      <ChapterEditor key={r.chapter?.id ?? "new"} data={r} canEdit={canEdit} />
+      <ChapterEditor key={r.chapter?.id ?? "new"} data={r} links={links?.ok ? links : undefined} canEdit={canEdit} />
     </>
   );
 }

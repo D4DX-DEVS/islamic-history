@@ -55,6 +55,17 @@ Body text uses the book text format in `src/lib/books/format.ts`:
 - `**bold**` marks bold text.
 
 Admin: **CMS → Books**. Open a book to manage its Introduction, chapters, sub-headings (add, edit, reorder, delete) and footnotes.
+
+**Cross-links.** A book and each chapter can link to existing records: eras, articles, places, events, timeline entries and maps.
+- Storage: id lists on `Book` and `BookChapter` (`eraIds`, `articleIds`, `placeIds`, `eventIds`, `timelineIds`, `mapIds`), kept in the admin's order, each with an index.
+- Nothing is copied, and the linked models themselves are unchanged.
+- On save, duplicates are removed and every id must name an existing record of the right kind (`saveLinks` in `src/server/cms/books.ts`).
+- The website shows only published records (`src/lib/books/links.ts`), and records deleted later drop out.
+- A book or chapter page shows the links as "Related content".
+- An era, article, place, event or map page lists the published books and chapters that link to it, under "In books".
+- A timeline entry opens its event page, or the timeline filtered to its era when it has no event.
+- Admin: the "Related content" card on the book page and on each chapter page.
+
 Public pages:
 - `/books`
 - `/books/<slug>`

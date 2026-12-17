@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMessages } from "@/i18n/server";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-reader";
 import { tr, type L10n } from "@/lib/content/types";
 import { getAdjacentArticles, getArticle, getEra, getEvent, getGlossaryTerm, getPerson, getPlace, getQuiz, getTopic } from "@/lib/content/repo";
@@ -91,6 +93,7 @@ export default async function ArticlePage({ params }: Props) {
           readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo, kicker,
         }}
       >
+        <InBooks items={await getBookCitations("article", slug)} locale={locale} />
         <ArticleEndMatter
           locale={locale}
           references={article.references}

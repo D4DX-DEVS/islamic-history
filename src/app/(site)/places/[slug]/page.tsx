@@ -11,6 +11,8 @@ import { isBookmarked } from "@/lib/content/user-data";
 import { buildMetadata, breadcrumbJsonLd, jsonLdString, placeJsonLd } from "@/lib/seo";
 import { baseUrl, isDemoEntity } from "@/lib/seo-server";
 import { getMessages } from "@/i18n/server";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-entities";
 
 type P = { params: Promise<{ slug: string }> };
@@ -61,6 +63,7 @@ export default async function PlacePage({ params }: P) {
       </Section>
 
       {compact(events).length > 0 && <Section title={s.places.events}><LinkChips items={compact(events).map((x) => ({ href: `/events/${x.slug}`, label: tr(x.name, locale) }))} /></Section>}
+      <InBooks items={await getBookCitations("place", slug)} locale={locale} />
       {compact(people).length > 0 && <Section title={s.places.people}><LinkChips items={compact(people).map((x) => ({ href: `/people/${x.slug}`, label: tr(x.name, locale) }))} /></Section>}
     </article>
   );

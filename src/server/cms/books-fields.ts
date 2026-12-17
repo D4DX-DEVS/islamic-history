@@ -31,6 +31,17 @@ export const footnoteFields: FieldDef[] = [
   { ...area("text", "Footnote text", { required: true, maxLen: 4000, rows: 3, lang: "ml" }) },
 ];
 
+/** Cross-links to existing records (multiselect of ids). Options come from linkOptions() in ./books. */
+const link = (name: string, label: string, hint: string): FieldDef => ({ name, label, type: "multiselect", ...(hint ? { hint } : {}) });
+export const linkFields: FieldDef[] = [
+  link("eraIds", "Eras", "The period(s) this covers."),
+  link("articleIds", "Articles", "Drafts can be linked; the website shows only published articles."),
+  link("placeIds", "Places", ""),
+  link("eventIds", "Historical events", ""),
+  link("timelineIds", "Timeline entries", "An entry tied to an event opens that event; others open the era's timeline."),
+  link("mapIds", "Maps", ""),
+];
+
 /** The Book itself uses the generic CRUD engine (list / create / edit / delete). */
 export const books: EntityDef = {
   key: "books", model: "book", audit: "book", label: "Book", plural: "Books", cap: "entity.edit", labelField: "titleMl", hasSlug: true,

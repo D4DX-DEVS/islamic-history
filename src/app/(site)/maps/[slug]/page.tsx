@@ -8,6 +8,8 @@ import { Section } from "@/components/entities/bits";
 import { getEra, getMap } from "@/lib/content/repo";
 import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-entities";
 
 type P = { params: Promise<{ slug: string }> };
@@ -59,6 +61,7 @@ export default async function MapPage({ params }: P) {
           </>
         )}
       </Section>
+      <InBooks items={await getBookCitations("map", slug)} locale={locale} />
     </article>
   );
 }

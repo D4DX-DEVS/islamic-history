@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { cmsFail, withAdmin, type CmsResult } from "../cms/guard";
 import {
-  deleteChapter, deleteFootnote, deleteIntro, deleteSubheading, moveSubheading, saveChapter, saveFootnote, saveIntro, saveSubheading,
+  deleteChapter, deleteFootnote, deleteIntro, deleteSubheading, moveSubheading, saveChapter, saveFootnote, saveIntro, saveLinks, saveSubheading,
   type FootnoteOwner,
 } from "../cms/books";
 
@@ -52,4 +52,12 @@ export async function deleteFootnoteAction(bookId: string, o: FootnoteOwner, not
   const own = owner(o);
   if (!own || !ok(bookId, noteId)) return bad();
   return withAdmin("entity.edit", async (a) => { const r = await deleteFootnote(a, bookId, own, noteId); if (r.ok) refresh(bookId); return r; });
+}
+export async function saveLinksAction(bookId: string, chapterId: string | null, input: unknown): R {
+  if (!ok(bookId, chapterId)) return bad();
+  return withAdmin("entity.edit", async (a) => {
+    const r = await saveLinks(a, { bookId, chapterId }, input);
+    if (r.ok) { refresh(bookId); for (const p of ["/eras", "/articles", "/places", "/events", "/maps"]) revalidatePath(p, "layout"); }
+    return r;
+  });
 }

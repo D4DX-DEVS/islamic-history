@@ -1085,8 +1085,21 @@ model Book {
   updatedAt     DateTime      @updatedAt
   intro         BookIntro?
   chapters      BookChapter[]
+  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap), in the admin's order.
+  eraIds        String[]      @default([])
+  articleIds    String[]      @default([])
+  placeIds      String[]      @default([])
+  eventIds      String[]      @default([])
+  timelineIds   String[]      @default([])
+  mapIds        String[]      @default([])
 
   @@index([published, sortOrder])
+  @@index([eraIds])
+  @@index([articleIds])
+  @@index([placeIds])
+  @@index([eventIds])
+  @@index([timelineIds])
+  @@index([mapIds])
 }
 
 model BookIntro {
@@ -1115,8 +1128,21 @@ model BookChapter {
   updatedAt   DateTime         @updatedAt
   subheadings BookSubheading[]
   footnotes   BookFootnote[]
+  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap), in the admin's order.
+  eraIds        String[]      @default([])
+  articleIds    String[]      @default([])
+  placeIds      String[]      @default([])
+  eventIds      String[]      @default([])
+  timelineIds   String[]      @default([])
+  mapIds        String[]      @default([])
 
   @@unique([bookId, number])
+  @@index([eraIds])
+  @@index([articleIds])
+  @@index([placeIds])
+  @@index([eventIds])
+  @@index([timelineIds])
+  @@index([mapIds])
 }
 
 model BookSubheading {

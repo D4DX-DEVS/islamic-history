@@ -6,7 +6,10 @@ import { footnoteRefs } from "@/lib/books/format";
 import { cmsFail, writeAudit, type CmsActor } from "./guard";
 import { parseInput } from "./crud/schema";
 import type { CrudResult } from "./crud/service";
-import { chapterFields, footnoteFields, introFields, subheadingFields } from "./books-fields";
+import { chapterFields, footnoteFields, introFields, linkFields, subheadingFields } from "./books-fields";
+import { LINK_FIELD, LINK_KINDS, LINK_MODEL, pickLinks, type LinkIds } from "@/lib/books/links-def";
+import { delegate } from "./crud/delegate";
+import type { Opt } from "./crud/types";
 
 const forbidden = () => cmsFail("FORBIDDEN", "You do not have permission to do that.");
 const invalid = (fieldErrors: Record<string, string>) => ({ ...cmsFail("VALIDATION", "Please fix the highlighted fields."), fieldErrors });
@@ -216,5 +219,85 @@ export async function deleteFootnote(actor: CmsActor, bookId: string, owner: Foo
   const r = await db.bookFootnote.deleteMany({ where: { id, ...ownerWhere(owner) } });
   if (!r.count) return notFound("Footnote");
   await writeAudit(actor, "book.footnote.delete", "BookFootnote", id, { [owner.kind === "chapter" ? "chapterId" : "introId"]: owner.id });
+  return { ok: true, id };
+}
+
+// ── Cross-links (book or chapter → existing eras, articles, places, events, timeline entries, maps) ──────────
+export type LinksOwner = { bookId: string; chapterId: string | null };
+export type LinksEdit = { values: LinkIds; options: Record<string, Opt[]> };
+
+const both = (en?: string | null, ml?: string | null) => [en, ml].filter(Boolean).join(" · ") || "(untitled)";
+
+/** Every record that can be linked, labelled for the admin picker (English · Malayalam, plus status / year hints). */
+export async function linkOptions(): Promise<Record<string, Opt[]>> {
+  const [eras, articles, places, events, timeline, maps] = await Promise.all([
+    db.era.findMany({ orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }], select: { id: true, nameEn: true, nameMl: true, published: true } }),
+    db.article.findMany({ orderBy: { slug: "asc" }, select: { id: true, slug: true, status: true, translations: { select: { lang: true, title: true } } } }),
+    db.place.findMany({ orderBy: { nameEn: "asc" }, select: { id: true, nameEn: true, nameMl: true, published: true } }),
+    db.event.findMany({ orderBy: [{ yearHijri: "asc" }, { nameEn: "asc" }], select: { id: true, nameEn: true, nameMl: true, yearHijri: true, published: true } }),
+    db.timelineItem.findMany({ orderBy: [{ yearHijri: "asc" }, { sortOrder: "asc" }], select: { id: true, titleEn: true, titleMl: true, yearHijri: true, era: { select: { nameEn: true } }, event: { select: { nameEn: true, nameMl: true } } } }),
+    db.historicalMap.findMany({ orderBy: { nameEn: "asc" }, select: { id: true, nameEn: true, nameMl: true } }),
+  ]);
+  const hidden = (p: boolean) => (p ? "" : " (hidden)");
+  const year = (y: number | null) => (y != null ? ` · ${y} AH` : "");
+  return {
+    eraIds: eras.map((e) => ({ value: e.id, label: both(e.nameEn, e.nameMl) + hidden(e.published) })),
+    articleIds: articles.map((a) => {
+      const t = (l: "en" | "ml") => a.translations.find((x) => x.lang === l)?.title;
+      return { value: a.id, label: both(t("en"), t("ml")).replace("(untitled)", a.slug) + (a.status === "PUBLISHED" ? "" : ` (${a.status.toLowerCase().replace("_", " ")})`) };
+    }),
+    placeIds: places.map((p) => ({ value: p.id, label: both(p.nameEn, p.nameMl) + hidden(p.published) })),
+    eventIds: events.map((e) => ({ value: e.id, label: both(e.nameEn, e.nameMl) + year(e.yearHijri) + hidden(e.published) })),
+    timelineIds: timeline.map((t) => ({ value: t.id, label: both(t.titleEn ?? t.event?.nameEn, t.titleMl ?? t.event?.nameMl) + year(t.yearHijri) + ` · ${t.era.nameEn}` })),
+    mapIds: maps.map((m) => ({ value: m.id, label: both(m.nameEn, m.nameMl) })),
+  };
+}
+
+async function linksRow(o: LinksOwner) {
+  const select = Object.fromEntries(LINK_KINDS.map((k) => [LINK_FIELD[k], true]));
+  return o.chapterId
+    ? db.bookChapter.findFirst({ where: { id: o.chapterId, bookId: o.bookId }, select })
+    : db.book.findUnique({ where: { id: o.bookId }, select });
+}
+
+/** Ids that still exist, per field, in the stored order (links to deleted records are dropped from the editor). */
+async function existing(links: LinkIds): Promise<LinkIds> {
+  const out = { ...links };
+  await Promise.all(LINK_KINDS.map(async (k) => {
+    const ids = links[LINK_FIELD[k]];
+    if (!ids.length) return;
+    const found = new Set((await delegate(db, LINK_MODEL[k]).findMany({ where: { id: { in: ids } }, select: { id: true } })).map((r) => r.id as string));
+    out[LINK_FIELD[k]] = ids.filter((id) => found.has(id));
+  }));
+  return out;
+}
+
+export async function getLinksForEdit(o: LinksOwner): Promise<CrudResult<LinksEdit>> {
+  const row = await linksRow(o);
+  if (!row) return notFound(o.chapterId ? "Chapter" : "Book");
+  const [values, options] = await Promise.all([existing(pickLinks(row as Partial<LinkIds>)), linkOptions()]);
+  return { ok: true, values, options };
+}
+
+/** Replaces the six link lists. Duplicates are removed (parseInput) and every id must name an existing record. */
+export async function saveLinks(actor: CmsActor, o: LinksOwner, input: unknown): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await linksRow(o))) return notFound(o.chapterId ? "Chapter" : "Book");
+  const p = parseInput(linkFields, input);
+  if (!p.ok) return invalid(p.fieldErrors);
+  const data = pickLinks(p.data as Partial<LinkIds>);
+  const valid = await existing(data);
+  const errors: Record<string, string> = {};
+  for (const k of LINK_KINDS) {
+    const f = LINK_FIELD[k];
+    const gone = data[f].length - valid[f].length;
+    if (gone) errors[f] = `${gone} selected item${gone > 1 ? "s" : ""} no longer exist${gone > 1 ? "" : "s"}. Reload the page and try again.`;
+  }
+  if (Object.keys(errors).length) return invalid(errors);
+  const id = o.chapterId ?? o.bookId;
+  if (o.chapterId) await db.bookChapter.update({ where: { id: o.chapterId }, data });
+  else await db.book.update({ where: { id: o.bookId }, data });
+  const counts = Object.fromEntries(LINK_KINDS.map((k) => [k, data[LINK_FIELD[k]].length]));
+  await writeAudit(actor, o.chapterId ? "book.chapter.links" : "book.links", o.chapterId ? "BookChapter" : "Book", id, { bookId: o.bookId, ...counts });
   return { ok: true, id };
 }

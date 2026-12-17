@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/ui/states";
 import { baseUrl } from "@/lib/seo-server";
 import { breadcrumbJsonLd, buildMetadata, jsonLdString } from "@/lib/seo";
 import { getMessages } from "@/i18n/server";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { getS } from "@/i18n/strings-browse";
 import { getEra, getPerson, listArticles, listEvents, listTopics } from "@/lib/content/repo";
 import { tr, type Person } from "@/lib/content/types";
@@ -32,7 +34,7 @@ export default async function EraPage({ params }: P) {
   if (!era) notFound();
   const { locale } = await getMessages();
   const s = getS(locale);
-  const [topics, articles, events] = await Promise.all([listTopics(slug), listArticles({ eraSlug: slug }), listEvents({ eraSlug: slug })]);
+  const [topics, articles, events, inBooks] = await Promise.all([listTopics(slug), listArticles({ eraSlug: slug }), listEvents({ eraSlug: slug }), getBookCitations("era", slug)]);
   const personSlugs = [...new Set([...articles.flatMap((a) => a.personSlugs), ...events.flatMap((e) => e.personSlugs)])];
   const people = (await Promise.all(personSlugs.map(getPerson))).filter((p): p is Person => !!p);
   const d = eraDates(era, s.hijriUnit, s.gregUnit);
@@ -98,6 +100,8 @@ export default async function EraPage({ params }: P) {
         <SectionHeading title={s.keyEvents} />
         <EventsGrid events={events} s={s} locale={locale} />
       </section>
+
+      <InBooks items={inBooks} locale={locale} />
 
       <div className="mt-11 flex flex-wrap gap-3">
         <Link href={`/timeline?era=${slug}`} className={btn}>{s.eraTimeline}</Link>

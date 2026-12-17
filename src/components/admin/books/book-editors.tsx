@@ -11,11 +11,11 @@ import { toast } from "@/components/ui/toaster";
 import { FieldsForm } from "@/components/admin/crud/fields-form";
 import {
   deleteChapterAction, deleteFootnoteAction, deleteIntroAction, deleteSubheadingAction, moveSubheadingAction,
-  saveChapterAction, saveFootnoteAction, saveIntroAction, saveSubheadingAction,
+  saveChapterAction, saveFootnoteAction, saveIntroAction, saveLinksAction, saveSubheadingAction,
 } from "@/server/actions/cms-books";
-import { chapterFields, footnoteFields, introFields, subheadingFields } from "@/server/cms/books-fields";
+import { chapterFields, footnoteFields, introFields, linkFields, subheadingFields } from "@/server/cms/books-fields";
 import { emptyValues } from "@/server/cms/crud/values";
-import type { BookTree, ChapterEdit, FootnoteOwner, FootnoteRow, IntroEdit, SubheadingRow } from "@/server/cms/books";
+import type { BookTree, ChapterEdit, FootnoteOwner, FootnoteRow, IntroEdit, LinksEdit, SubheadingRow } from "@/server/cms/books";
 
 type Del = { label: string; run: () => Promise<{ ok: boolean; error?: string }>; after?: () => void } | null;
 
@@ -180,7 +180,7 @@ export function IntroEditor({ data, canEdit }: { data: IntroEdit; canEdit: boole
   );
 }
 
-export function ChapterEditor({ data, canEdit }: { data: ChapterEdit; canEdit: boolean }) {
+export function ChapterEditor({ data, links, canEdit }: { data: ChapterEdit; links?: LinksEdit; canEdit: boolean }) {
   const router = useRouter();
   const { ask, dialog } = useDelete();
   const bookId = data.book.id;
@@ -207,8 +207,9 @@ export function ChapterEditor({ data, canEdit }: { data: ChapterEdit; canEdit: b
         <>
           <SubheadingsEditor bookId={bookId} chapterId={chapter.id} rows={data.subheadings} canEdit={canEdit} />
           <FootnotesEditor bookId={bookId} owner={{ kind: "chapter", id: chapter.id }} footnotes={data.footnotes} check={data.check} canEdit={canEdit} />
+          {links && <LinksEditor bookId={bookId} chapterId={chapter.id} data={links} canEdit={canEdit} />}
         </>
-      ) : <p className="text-sm text-brown-600">Create the chapter first, then add its sub-headings and footnotes.</p>}
+      ) : <p className="text-sm text-brown-600">Create the chapter first, then add its sub-headings, footnotes and related content.</p>}
       {dialog}
     </div>
   );
@@ -269,6 +270,28 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
       )}
       {editing === "new" && form(null)}
       {dialog}
+    </Card>
+  );
+}
+
+/** Links a book (chapterId null) or a chapter to existing eras, articles, places, events, timeline entries and maps.
+ *  Visitors see them as "Related content"; each linked page lists this chapter under "In books". */
+export function LinksEditor({ bookId, chapterId, data, canEdit }: { bookId: string; chapterId: string | null; data: LinksEdit; canEdit: boolean }) {
+  const router = useRouter();
+  const total = Object.values(data.values).reduce((n, ids) => n + ids.length, 0);
+  return (
+    <Card className="p-5">
+      <h2 className="text-lg font-bold text-brown">Related content <span className="text-sm font-normal text-brown-600">({total} linked)</span></h2>
+      <p className="mb-4 text-sm text-brown-600">
+        Link existing records to this {chapterId ? "chapter" : "book"}. The website shows them as “Related content”, and each linked page shows this {chapterId ? "chapter" : "book"} under “In books”.
+        Only published records appear on the website. Nothing is copied: remove a link here and the record itself stays.
+      </p>
+      <FieldsForm
+        fields={linkFields} initial={data.values} options={data.options} readOnly={!canEdit} idPrefix={chapterId ? "chl" : "bkl"}
+        submitLabel="Save links"
+        onSubmit={(v) => saveLinksAction(bookId, chapterId, v)}
+        onSaved={() => { toast.success("Links saved"); router.refresh(); }}
+      />
     </Card>
   );
 }

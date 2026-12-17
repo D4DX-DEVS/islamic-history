@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
 import { getBook } from "@/lib/books/repo";
+import { getBookLinks } from "@/lib/books/links";
+import { RelatedContent } from "@/components/books/related-links";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
 import { baseUrl } from "@/lib/seo-server";
@@ -22,7 +24,7 @@ export default async function BookPage({ params }: P) {
   const { slug } = await params;
   const { locale } = await getMessages();
   const s = BS[locale];
-  const b = await getBook(slug);
+  const [b, related] = await Promise.all([getBook(slug), getBookLinks(slug)]);
   if (!b) notFound();
   const first = b.intro ? `/books/${slug}/introduction` : b.chapters[0] ? `/books/${slug}/chapters/${b.chapters[0].number}` : null;
   return (
@@ -62,6 +64,7 @@ export default async function BookPage({ params }: P) {
           ))}
         </ol>
       </section>
+      <RelatedContent groups={related} locale={locale} />
     </article>
   );
 }

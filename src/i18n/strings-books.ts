@@ -7,6 +7,8 @@ const ml = {
   footnote: (n: number) => `അടിക്കുറിപ്പ് ${n}`,
   prev: "മുൻ അധ്യായം", next: "അടുത്ത അധ്യായം", minRead: (n: number) => `${n} മിനിറ്റ് വായന`, inThisChapter: "ഈ അധ്യായത്തിൽ",
   exploreHint: "പൂർണ ഗ്രന്ഥങ്ങൾ അധ്യായം തിരിച്ച്, അടിക്കുറിപ്പുകൾ സഹിതം.", openBooks: "ഗ്രന്ഥങ്ങൾ തുറക്കുക",
+  related: "ബന്ധപ്പെട്ട ഉള്ളടക്കം", inBooks: "ഗ്രന്ഥങ്ങളിൽ",
+  groups: { era: "കാലഘട്ടങ്ങൾ", article: "ലേഖനങ്ങൾ", place: "സ്ഥലങ്ങൾ", event: "ചരിത്രസംഭവങ്ങൾ", timeline: "സമയരേഖ", map: "ഭൂപടങ്ങൾ" },
 };
 const en: typeof ml = {
   books: "Books", booksSub: "Books on Islamic history, to read chapter by chapter.", booksEmpty: "No books have been published yet.",
@@ -15,6 +17,8 @@ const en: typeof ml = {
   footnote: (n) => `Footnote ${n}`,
   prev: "Previous chapter", next: "Next chapter", minRead: (n) => `${n} min read`, inThisChapter: "In this chapter",
   exploreHint: "Complete books, chapter by chapter, with footnotes.", openBooks: "Open books",
+  related: "Related content", inBooks: "In books",
+  groups: { era: "Eras", article: "Articles", place: "Places", event: "Historical events", timeline: "Timeline", map: "Maps" },
 };
 
 export const BS: Record<Locale, typeof ml> = { ml, en };

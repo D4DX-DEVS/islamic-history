@@ -12,6 +12,8 @@ import { isBookmarked } from "@/lib/content/user-data";
 import { buildMetadata, breadcrumbJsonLd, jsonLdString, eventJsonLd } from "@/lib/seo";
 import { baseUrl, isDemoEntity } from "@/lib/seo-server";
 import { getMessages } from "@/i18n/server";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-entities";
 
 type P = { params: Promise<{ slug: string }> };
@@ -65,6 +67,7 @@ export default async function EventPage({ params }: P) {
           {sections.map(([title, text]) => text ? <Section key={title} title={title}><p className="text-[18px] leading-[2]">{text}</p></Section> : null)}
           {compact(people).length > 0 && <Section title={s.events.people}><LinkChips items={compact(people).map((x) => ({ href: `/people/${x.slug}`, label: tr(x.name, locale) }))} /></Section>}
           {compact(articles).length > 0 && <Section title={s.events.articles}><LinkChips items={compact(articles).map((x) => ({ href: `/articles/${x.slug}`, label: tr(x.title, locale) }))} /></Section>}
+          <InBooks items={await getBookCitations("event", slug)} locale={locale} />
         </div>
         <aside>
           <Card className="mt-8 p-5">

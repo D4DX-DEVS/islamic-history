@@ -5,6 +5,8 @@ import { BookText } from "@/components/books/book-text";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
 import { getBookChapter } from "@/lib/books/repo";
+import { getChapterLinks } from "@/lib/books/links";
+import { RelatedContent } from "@/components/books/related-links";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
 import { baseUrl } from "@/lib/seo-server";
@@ -28,7 +30,7 @@ export default async function BookChapterPage({ params }: P) {
   if (!Number.isFinite(n)) notFound();
   const { locale } = await getMessages();
   const s = BS[locale];
-  const c = await getBookChapter(slug, n);
+  const [c, related] = await Promise.all([getBookChapter(slug, n), getChapterLinks(slug, n)]);
   if (!c) notFound();
   const notes = Object.fromEntries(c.footnotes.map((f) => [f.number, f.text]));
   const toc = (
@@ -55,6 +57,7 @@ export default async function BookChapterPage({ params }: P) {
               <BookText text={h.body} notes={notes} footnoteLabel={s.footnote} />
             </section>
           ))}
+          <div lang={locale} className="text-base leading-normal"><RelatedContent groups={related} locale={locale} /></div>
           <nav aria-label={s.contents} className="mt-10 grid gap-3 sm:grid-cols-2">
             {prevHref ? (
               <Link href={prevHref} className="flex min-h-11 flex-col rounded-card border border-cream-300 bg-cream-50 px-5 py-3 hover:shadow-md">
