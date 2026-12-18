@@ -8,6 +8,7 @@ import {
   Moon, PenLine, Route, ScrollText, Settings, ShieldCheck, TrendingUp, UserRound, Users, Languages, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PoweredBy } from "@/components/site/powered-by";
 import { NAV_COOKIE, type NavGroup, type NavIcon } from "./nav";
 import { AlertsMenu, CmsSearch, ProfileMenu, type BellItem, type ProfileLink } from "./top-bar";
 
@@ -166,6 +167,10 @@ export function AdminShell({ roleLabel, userLabel, contact, alerts = [], profile
             ))}
           </div>
         </nav>
+        {/* Pinned to the bottom of the sidebar: the menu above scrolls on its own, so this never moves. */}
+        <div className={cn("flex shrink-0 justify-center border-t border-cream-300/15 px-3 py-3", collapsed && "md:px-1.5")}>
+          <PoweredBy small compact={collapsed} className="text-cream-300/80 hover:text-cream" nameClassName="text-cream" />
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col md:min-h-0">
         {/* Top bar (md+: same height as the brand block): compact search, bell and profile avatar grouped on the right.

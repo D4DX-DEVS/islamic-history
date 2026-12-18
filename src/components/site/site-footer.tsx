@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Moon } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getFlags } from "@/lib/flags";
+import { PoweredBy } from "./powered-by";
 
 export async function SiteFooter() {
   const [{ t }, flags] = await Promise.all([getMessages(), getFlags()]);
@@ -38,7 +39,7 @@ export async function SiteFooter() {
       <div className="border-t border-amber-soft/25">
         <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-1 px-5 py-3 text-center font-ui text-xs text-[#D8BF8E] sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-6 sm:gap-y-2 sm:px-8 sm:py-4 sm:text-left sm:text-[13px]">
           <span>© {new Date().getFullYear()} Islamic History · ഇസ്‌ലാമിക ചരിത്രം. {f.rights}</span>
-          <span>Powered by <b className="text-amber-soft">D4DX Innovations</b></span>
+          <PoweredBy small className="hover:text-cream" nameClassName="font-bold text-amber-soft" />
         </div>
       </div>
     </footer>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, FileSearch, Globe2, ScrollText, Search, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavGroup } from "./nav";
+import { PoweredBy } from "@/components/site/powered-by";
 
 // CMS top bar pieces: page search (Ctrl/Cmd+K), work-waiting bell, and the profile menu that now holds the user's
 // name and role (the old "Role: …" pill). Colours are the existing CMS brown / cream / amber.
@@ -218,6 +219,9 @@ export function ProfileMenu({ name, role, contact, links, signOut }: {
               <div className="pb-1.5">{signOut}</div>
             </div>
           )}
+          <div className="flex justify-center border-t border-cream-300 bg-cream-100/60 px-4 py-2.5">
+            <PoweredBy small className="text-brown-600 hover:text-brown" nameClassName="text-brown" />
+          </div>
         </div>
       )}
     </div>
