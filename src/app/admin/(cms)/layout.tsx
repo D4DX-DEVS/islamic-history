@@ -33,11 +33,12 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
       profileLinks={profileLinks}
       nav={nav}
       signOut={
-        <SignOutForm>
-          <button type="submit" className="flex min-h-11 w-full items-center gap-3 px-4 text-start text-sm font-semibold text-[#7A1F13] hover:bg-cream-200 focus-visible:bg-cream-200 focus-visible:outline-none">
-            <LogOut size={17} aria-hidden />
-            {t.shell.signOut}
-          </button>
+        <SignOutForm
+          redirectTo="/admin/login"
+          className="flex min-h-11 w-full items-center gap-3 px-4 text-start text-sm font-semibold text-[#7A1F13] hover:bg-cream-200 focus-visible:bg-cream-200 focus-visible:outline-none disabled:cursor-wait disabled:opacity-70"
+        >
+          <LogOut size={17} aria-hidden />
+          {t.shell.signOut}
         </SignOutForm>
       }
     >

@@ -11,6 +11,7 @@ import type { AcctStrings } from "@/i18n/strings-account";
 import { signUpSchema } from "./schemas";
 import { errText, keyText, passwordRules } from "./auth-utils";
 import { useAfterAuth } from "./use-after-auth";
+import { authErrorToast } from "@/components/ui/auth-notice";
 import { FormError } from "./form-error";
 
 type V = { name: string; email: string; password: string };
@@ -49,7 +50,7 @@ export function SignUpForm({ a, next }: { a: AcctStrings; next: string }) {
         start(async () => {
           const r = await signUp({ name: v.name.trim() || undefined, email: v.email, password: v.password });
           if (r.ok) done();
-          else setErr(errText(a, r.code));
+          else { const m = errText(a, r.code); setErr(m); authErrorToast(m); }
         });
       })}
     >

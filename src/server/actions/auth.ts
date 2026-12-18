@@ -44,6 +44,16 @@ export async function signOutAction() {
   await signOut({ redirectTo: "/" });
 }
 
+/** Same sign-out without the redirect, so the page can report success or failure and then navigate itself. */
+export async function signOutQuietly(): Promise<{ ok: boolean }> {
+  try {
+    await signOut({ redirect: false });
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
 // ── CMS 2FA enrolment (pre-login; requires the correct password) ──
 export async function adminBeginEnrollment(input: { email: string; password: string }) {
   const r = await beginTotpEnrollment({ ...input, ip: await clientIp() });

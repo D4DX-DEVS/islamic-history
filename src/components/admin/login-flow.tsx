@@ -5,6 +5,7 @@ import { adminBeginEnrollment, adminConfirmEnrollment, signInWithPassword } from
 import { A } from "@/i18n/strings-admin";
 import { isSixDigits, type LoginStep } from "./login-helpers";
 import { CopyButton, RecoveryCodes } from "./recovery-codes";
+import { authErrorToast, queueAuthNotice } from "@/components/ui/auth-notice";
 
 const t = A.en.login;
 const input = "min-h-11 w-full rounded-xl border border-brown/30 bg-white px-3.5 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber";
@@ -28,8 +29,11 @@ export function LoginFlow({ next, expired }: { next: string; expired: boolean })
   const success = () => {
     setPassword("");
     setCode("");
+    queueAuthNotice("signedIn");
     window.location.assign(next); // hard navigation: new session cookie must reach middleware + layouts
   };
+  // Failed sign-in: keep the inline message and also show it as an error toast.
+  const fail = (m: string) => { setError(m); authErrorToast(m); };
   const reset = () => { go("credentials"); setPassword(""); setSecret(""); setQr(""); setRecovery([]); };
 
   const submitCredentials = (e: React.FormEvent) => {
@@ -42,8 +46,8 @@ export function LoginFlow({ next, expired }: { next: string; expired: boolean })
         if (r.ok) return success();
         if (r.code === "TOTP_REQUIRED") return go("totp");
         if (r.code === "TWO_FACTOR_SETUP_REQUIRED") return go("enrol-start");
-        setError(msg(r.code === "INVALID_CREDENTIALS" ? "INVALID_CREDENTIALS" : r.code));
-      } catch { setError(t.errors.GENERIC); }
+        fail(msg(r.code === "INVALID_CREDENTIALS" ? "INVALID_CREDENTIALS" : r.code));
+      } catch { fail(t.errors.GENERIC); }
     });
   };
 
@@ -56,8 +60,8 @@ export function LoginFlow({ next, expired }: { next: string; expired: boolean })
       try {
         const r = await signInWithPassword({ email: email.trim(), password, totp: c });
         if (r.ok) return success();
-        setError(msg(r.code));
-      } catch { setError(t.errors.GENERIC); }
+        fail(msg(r.code));
+      } catch { fail(t.errors.GENERIC); }
     });
   };
 

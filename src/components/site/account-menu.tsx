@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { User } from "lucide-react";
+import { Loader2, User } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { signOutAction } from "@/server/actions/auth";
-import { clearPrivateCaches } from "@/lib/offline/clear-private-caches";
+import { useSignOut } from "@/components/ui/auth-notice";
 
 export type AccountMenuLabels = {
   open: string;
@@ -14,9 +13,10 @@ export type AccountMenuLabels = {
   signedInAs: string;
 };
 
-/** Signed-in dropdown. Items are real links / a real sign-out form; nothing here is decorative. */
+/** Signed-in dropdown. Items are real links / a real sign-out action; nothing here is decorative. */
 export function AccountMenu({ name, email, isCms, labels }: { name: string; email: string | null; isCms: boolean; labels: AccountMenuLabels }) {
   const initial = (name.trim()[0] ?? "?").toUpperCase();
+  const { pending, signOut } = useSignOut("/");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -36,11 +36,18 @@ export function AccountMenu({ name, email, isCms, labels }: { name: string; emai
         <DropdownMenuItem asChild><Link href="/settings">{labels.settings}</Link></DropdownMenuItem>
         {isCms && <DropdownMenuItem asChild><Link href="/admin">{labels.admin}</Link></DropdownMenuItem>}
         <DropdownMenuSeparator />
-        <form action={signOutAction} onSubmit={() => { void clearPrivateCaches(); }}>
-          <DropdownMenuItem asChild>
-            <button type="submit" className="w-full text-left">{labels.signOut}</button>
-          </DropdownMenuItem>
-        </form>
+        {/* Signs out from the item's own select event. (A submit button inside a form here could lose the click: the
+            menu closes and removes the form before the browser submits it.) The menu stays open with a spinner and the
+            item disabled until the request finishes, so a second click cannot start a second sign-out. */}
+        <DropdownMenuItem
+          disabled={pending}
+          aria-busy={pending}
+          onSelect={(e) => { e.preventDefault(); void signOut(); }}
+          className="data-[disabled]:cursor-wait data-[disabled]:opacity-70"
+        >
+          {labels.signOut}
+          {pending && <Loader2 size={16} aria-hidden className="ms-auto animate-spin" />}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -10,6 +10,7 @@ import type { AcctStrings } from "@/i18n/strings-account";
 import { otpSchema, phoneSchema } from "./schemas";
 import { errText, keyText, normalizePhone } from "./auth-utils";
 import { useAfterAuth } from "./use-after-auth";
+import { authErrorToast } from "@/components/ui/auth-notice";
 import { FormError, FormNote } from "./form-error";
 
 export function PhoneOtpForm({ a, labels, next }: { a: AcctStrings; labels: { phone: string; phoneHint: string; send: string }; next: string }) {
@@ -31,7 +32,7 @@ export function PhoneOtpForm({ a, labels, next }: { a: AcctStrings; labels: { ph
           start(async () => {
             const r = await signInWithOtp({ phone, code: v.code });
             if (r.ok) done();
-            else setErr(errText(a, r.code));
+            else { const m = errText(a, r.code); setErr(m); authErrorToast(m); }
           });
         })}
       >

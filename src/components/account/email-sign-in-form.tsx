@@ -10,6 +10,7 @@ import type { AcctStrings } from "@/i18n/strings-account";
 import { signInSchema } from "./schemas";
 import { errText, keyText } from "./auth-utils";
 import { useAfterAuth } from "./use-after-auth";
+import { authErrorToast } from "@/components/ui/auth-notice";
 import { FormError } from "./form-error";
 
 type V = { email: string; password: string };
@@ -28,7 +29,7 @@ export function EmailSignInForm({ a, labels, next }: { a: AcctStrings; labels: {
         start(async () => {
           const r = await signInWithPassword({ email: v.email, password: v.password });
           if (r.ok) done();
-          else setErr(errText(a, r.code));
+          else { const m = errText(a, r.code); setErr(m); authErrorToast(m); }
         });
       })}
     >
