@@ -1,35 +1,38 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { AccountStrings, AcctStrings } from "@/i18n/strings-account";
 import { EmailSignInForm } from "./email-sign-in-form";
-import { PhoneOtpForm } from "./phone-otp-form";
 import { OAuthButtons } from "./oauth-buttons";
 
 type Flags = { google: boolean; apple: boolean; sms: boolean };
 
+// One column, no boxes: email and password first, then "or" and the Google / Apple buttons, then guest and privacy.
+// (Phone OTP sign-in is not offered on this page for now; PhoneOtpForm is kept for when it returns.)
 export function SignInPanel({ s, a, flags, next }: { s: AccountStrings["signIn"]; a: AcctStrings; flags: Flags; next: string }) {
   const signUpHref = next === "/" ? "/sign-up" : `/sign-up?next=${encodeURIComponent(next)}`;
   return (
-    <div className="grid gap-5">
-      <Card className="grid gap-4 p-5">
-        <OAuthButtons a={a} labels={{ google: s.google, apple: s.apple }} flags={flags} next={next} />
-      </Card>
-      <Card className="p-5">
-        <h2 className="mb-3 font-head text-xl">{a.signIn.emailTitle}</h2>
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="si-email-title" className="flex flex-col gap-3">
+        <h2 id="si-email-title" className="sr-only">{a.signIn.emailTitle}</h2>
         <EmailSignInForm a={a} labels={{ email: s.emailLabel, password: s.passwordLabel }} next={next} />
-        <p className="mt-4 text-sm text-brown-600">
+        <p className="text-center text-sm text-brown-600">
           {a.signIn.noAccount}{" "}
-          <Link href={signUpHref} className="font-semibold underline underline-offset-4">{a.signIn.createAccount}</Link>
+          <Link href={signUpHref} className="font-semibold text-brown underline underline-offset-4">{a.signIn.createAccount}</Link>
         </p>
-      </Card>
-      <Card className="p-5">
-        <h2 className="mb-3 font-head text-xl">{a.signIn.phoneTitle}</h2>
-        <PhoneOtpForm a={a} labels={{ phone: s.phoneLabel, phoneHint: s.phoneHint, send: s.sendOtp }} next={next} />
-        {!flags.sms && <p className="mt-3 text-xs text-brown-600">{s.smsNotConfigured}</p>}
-      </Card>
-      <p className="text-center text-sm text-brown-600">{a.signIn.guestNote}</p>
-      <Button asChild size="lg" variant="accent"><Link href="/">{s.guest}</Link></Button>
+      </section>
+
+      <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[.12em] text-brown-500" role="separator">
+        <span aria-hidden className="h-px flex-1 bg-cream-300" />
+        {s.or}
+        <span aria-hidden className="h-px flex-1 bg-cream-300" />
+      </div>
+
+      <OAuthButtons a={a} labels={{ google: s.google, apple: s.apple }} flags={flags} next={next} className="sm:grid-cols-2 [&_button]:text-sm" />
+
+      <div className="flex flex-col gap-2 border-t border-cream-300 pt-4">
+        <Button asChild variant="accent" className="w-full"><Link href="/">{s.guest}</Link></Button>
+        <p className="text-center text-sm text-brown-600">{a.signIn.guestNote}</p>
+      </div>
       <p className="text-center text-xs text-brown-600">
         {s.legal} <Link href="/privacy" className="underline underline-offset-4">{s.privacy}</Link>
       </p>
