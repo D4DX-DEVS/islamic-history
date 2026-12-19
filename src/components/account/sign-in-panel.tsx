@@ -27,10 +27,10 @@ export function SignInPanel({ s, a, flags, next }: { s: AccountStrings["signIn"]
         <span aria-hidden className="h-px flex-1 bg-cream-300" />
       </div>
 
-      <OAuthButtons a={a} labels={{ google: s.google, apple: s.apple }} flags={flags} next={next} className="sm:grid-cols-2 [&_button]:text-sm" />
+      <OAuthButtons a={a} labels={{ google: s.google, apple: s.apple }} flags={flags} next={next} className="gap-2.5" compact />
 
       <div className="flex flex-col gap-2 border-t border-cream-300 pt-4">
-        <Button asChild variant="accent" className="w-full"><Link href="/">{s.guest}</Link></Button>
+        <Button asChild variant="accent" size="sm" className="w-full"><Link href="/">{s.guest}</Link></Button>
         <p className="text-center text-sm text-brown-600">{a.signIn.guestNote}</p>
       </div>
       <p className="text-center text-xs text-brown-600">

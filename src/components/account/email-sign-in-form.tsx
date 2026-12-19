@@ -34,13 +34,13 @@ export function EmailSignInForm({ a, labels, next }: { a: AcctStrings; labels: {
       })}
     >
       <Field label={labels.email} htmlFor="si-email" error={keyText(a, errors.email?.message)}>
-        <Input id="si-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
+        <Input id="si-email" className="min-h-11" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label={labels.password} htmlFor="si-pass" error={keyText(a, errors.password?.message)}>
-        <Input id="si-pass" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
+        <Input id="si-pass" className="min-h-11" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       <FormError>{err}</FormError>
-      <Button type="submit" disabled={busy} className="w-full">{busy ? a.signIn.submitting : a.signIn.submit}</Button>
+      <Button type="submit" size="sm" disabled={busy} className="mt-1 w-full">{busy ? a.signIn.submitting : a.signIn.submit}</Button>
     </form>
   );
 }

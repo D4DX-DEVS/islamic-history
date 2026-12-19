@@ -14,20 +14,22 @@ export function SignInShowcase({ appName, eyebrow, title, desc, features }: { ap
       <Arches />
 
       <div className="flex h-full flex-col gap-8 px-6 py-7 sm:px-10 sm:py-9 lg:justify-between lg:gap-10">
-        <Link href="/" className="flex w-fit items-center gap-3 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-amber">
-          <span className="grid size-11 place-items-center rounded-[14px] bg-cream-50/10 text-amber-soft ring-1 ring-amber-soft/30">
-            <Moon size={24} strokeWidth={1.8} aria-hidden />
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-head text-[19px] font-bold">{appName}</span>
-            <span className="font-ui text-[10px] font-semibold uppercase tracking-[.16em] text-amber-soft">Islamic History</span>
-          </span>
-        </Link>
+        <div className="flex flex-col gap-8 lg:gap-14">
+          <Link href="/" className="flex w-fit items-center gap-3 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-amber">
+            <span className="grid size-11 place-items-center rounded-[14px] bg-cream-50/10 text-amber-soft ring-1 ring-amber-soft/30">
+              <Moon size={24} strokeWidth={1.8} aria-hidden />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-head text-[19px] font-bold">{appName}</span>
+              <span className="font-ui text-[10px] font-semibold uppercase tracking-[.16em] text-amber-soft">Islamic History</span>
+            </span>
+          </Link>
 
-        <div className="flex max-w-[440px] flex-col gap-3">
-          <span className="w-fit rounded-full bg-amber-soft/15 px-3 py-1 text-xs font-semibold text-amber-soft ring-1 ring-amber-soft/25">{eyebrow}</span>
-          <h2 className="font-head text-[26px] leading-[1.35] sm:text-[34px]">{title}</h2>
-          <p className="text-sm leading-[1.8] text-cream-300">{desc}</p>
+          <div className="flex max-w-[440px] flex-col gap-3">
+            <span className="w-fit rounded-full bg-amber-soft/15 px-3 py-1 text-xs font-semibold text-amber-soft ring-1 ring-amber-soft/25">{eyebrow}</span>
+            <h2 className="font-head text-[26px] leading-[1.35] sm:text-[34px]">{title}</h2>
+            <p className="text-sm leading-[1.8] text-cream-300">{desc}</p>
+          </div>
         </div>
 
         <ul className="hidden list-none flex-wrap gap-2 p-0 sm:flex">

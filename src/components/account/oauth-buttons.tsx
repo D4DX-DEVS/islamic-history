@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 
 type Flags = { google: boolean; apple: boolean };
 
-export function OAuthButtons({ a, labels, flags, next, className }: { a: AcctStrings; labels: { google: string; apple: string }; flags: Flags; next: string; className?: string }) {
+/** `compact`: smaller rows (label and "not configured" badge on one line where it fits), for the sign-in page. */
+export function OAuthButtons({ a, labels, flags, next, className, compact = false }: { a: AcctStrings; labels: { google: string; apple: string }; flags: Flags; next: string; className?: string; compact?: boolean }) {
   const [busy, setBusy] = React.useState<string | null>(null);
   const items = [
     { id: "google" as const, label: labels.google, on: flags.google },
@@ -23,14 +24,15 @@ export function OAuthButtons({ a, labels, flags, next, className }: { a: AcctStr
           variant="ghost"
           disabled={!i.on || busy !== null}
           aria-describedby={i.on ? undefined : "oauth-off"}
-          className="h-auto w-full flex-wrap justify-between gap-y-1 whitespace-normal py-2 text-left"
+          size={compact ? "sm" : undefined}
+          className={cn("h-auto w-full flex-wrap justify-between gap-y-1 whitespace-normal py-2 text-left", compact && "py-1.5 font-semibold")}
           onClick={() => {
             setBusy(i.id);
             void signIn(i.id, { callbackUrl: next });
           }}
         >
           <span>{busy === i.id ? a.signIn.redirecting : i.label}</span>
-          {!i.on && <Badge>{a.signIn.providerOff}</Badge>}
+          {!i.on && <Badge className={compact ? "px-2 py-0.5 text-[11px]" : undefined}>{a.signIn.providerOff}</Badge>}
         </Button>
       ))}
       {(!flags.google || !flags.apple) && <p id="oauth-off" className="col-span-full text-xs text-brown-600">{a.signIn.providerOffHint}</p>}
