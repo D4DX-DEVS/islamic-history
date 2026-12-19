@@ -21,8 +21,15 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const link = "rounded-lg underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber";
   return (
     <div className="flex min-h-[calc(100dvh-32px)] items-center justify-center lg:min-h-[calc(100dvh-24px)]">
+      {/* Calm, blurred backdrop behind the card: soft brand-coloured glows, heavily blurred, fixed to the window. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-cream">
+        <div className="absolute -start-32 -top-32 size-[460px] rounded-full bg-amber-pale/70 blur-3xl" />
+        <div className="absolute -bottom-40 -end-24 size-[520px] rounded-full bg-[#8F5410]/20 blur-3xl" />
+        <div className="absolute start-1/2 top-1/3 size-[380px] -translate-x-1/2 rounded-full bg-cream-200/80 blur-3xl" />
+        <div className="absolute inset-0 bg-cream-50/30 backdrop-blur-2xl" />
+      </div>
       <div className="mx-auto w-full max-w-[420px]">
-        <div className="overflow-hidden rounded-[28px] border border-cream-300 bg-cream-50 shadow-[0_18px_40px_rgba(58,34,20,.14)]">
+        <div className="overflow-hidden rounded-[28px] border border-cream-300/80 bg-cream-50/95 shadow-[0_24px_60px_rgba(58,34,20,.18)] backdrop-blur">
           <div className="relative isolate overflow-hidden bg-brown px-7 pb-6 pt-6 text-cream">
             <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#4A2E3A] via-brown to-[#8F5410]" aria-hidden />
             <svg aria-hidden viewBox="0 0 240 240" fill="none" stroke="currentColor" className="pointer-events-none absolute -end-12 -top-14 -z-10 size-[190px] text-amber-soft">
@@ -42,7 +49,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
                 <span className="font-ui text-[10px] font-semibold uppercase tracking-[.16em] text-amber-soft">Islamic History</span>
               </span>
             </Link>
-            <h1 className="mt-5 font-head text-2xl leading-tight">{a.signUp.title}</h1>
+            <h1 className="mt-4 font-head text-lg leading-tight">{a.signUp.title}</h1>
           </div>
 
           <div className="px-7 pb-6 pt-5">
