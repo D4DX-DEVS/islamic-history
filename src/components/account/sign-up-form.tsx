@@ -37,14 +37,13 @@ export function PasswordRules({ a, value }: { a: AcctStrings; value: string }) {
 
 export function SignUpForm({ a, next }: { a: AcctStrings; next: string }) {
   const done = useAfterAuth(next);
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<V>({ resolver: zodResolver(signUpSchema), defaultValues: { name: "", email: "", password: "" } });
+  const { register, handleSubmit, formState: { errors } } = useForm<V>({ resolver: zodResolver(signUpSchema), defaultValues: { name: "", email: "", password: "" } });
   const [err, setErr] = React.useState<string>();
   const [busy, start] = React.useTransition();
-  const pw = watch("password");
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
       onSubmit={handleSubmit((v) => {
         setErr(undefined);
         start(async () => {
@@ -55,17 +54,16 @@ export function SignUpForm({ a, next }: { a: AcctStrings; next: string }) {
       })}
     >
       <Field label={a.signUp.name} htmlFor="su-name" error={keyText(a, errors.name?.message)}>
-        <Input id="su-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+        <Input id="su-name" className="min-h-11 lg:min-h-10" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <Field label={a.signUp.email} htmlFor="su-email" error={keyText(a, errors.email?.message)}>
-        <Input id="su-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
+        <Input id="su-email" className="min-h-11 lg:min-h-10" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label={a.signUp.password} htmlFor="su-pass" error={keyText(a, errors.password?.message)}>
-        <Input id="su-pass" type="password" autoComplete="new-password" aria-invalid={!!errors.password} aria-describedby="su-rules" {...register("password")} />
+        <Input id="su-pass" className="min-h-11 lg:min-h-10" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
-      <div id="su-rules"><PasswordRules a={a} value={pw ?? ""} /></div>
       <FormError>{err}</FormError>
-      <div><Button type="submit" disabled={busy}>{busy ? a.signUp.submitting : a.signUp.submit}</Button></div>
+      <Button type="submit" size="sm" disabled={busy} className="mt-1 w-full lg:min-h-10">{busy ? a.signUp.submitting : a.signUp.submit}</Button>
     </form>
   );
 }
