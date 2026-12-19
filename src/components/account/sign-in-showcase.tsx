@@ -13,8 +13,8 @@ export function SignInShowcase({ appName, eyebrow, title, desc, features }: { ap
       <StarRings />
       <Arches />
 
-      <div className="flex h-full flex-col gap-8 px-6 py-7 sm:px-10 sm:py-9 lg:justify-between lg:gap-10">
-        <div className="flex flex-col gap-8 lg:gap-14">
+      <div className="flex h-full flex-col gap-8 px-6 py-7 sm:px-10 sm:py-9 lg:justify-between lg:gap-6 lg:py-7">
+        <div className="flex flex-col gap-8 lg:gap-10">
           <Link href="/" className="flex w-fit items-center gap-3 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-amber">
             <span className="grid size-11 place-items-center rounded-[14px] bg-cream-50/10 text-amber-soft ring-1 ring-amber-soft/30">
               <Moon size={24} strokeWidth={1.8} aria-hidden />

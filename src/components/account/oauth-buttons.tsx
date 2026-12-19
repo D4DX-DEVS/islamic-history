@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 
 type Flags = { google: boolean; apple: boolean };
 
-/** `compact`: smaller rows (label and "not configured" badge on one line where it fits), for the sign-in page. */
+/** `compact`: slim rows (label and "not configured" badge on one line), and the "not configured" note is kept for
+ *  screen readers only, since the badges already say it. Used on the sign-in page. */
 export function OAuthButtons({ a, labels, flags, next, className, compact = false }: { a: AcctStrings; labels: { google: string; apple: string }; flags: Flags; next: string; className?: string; compact?: boolean }) {
   const [busy, setBusy] = React.useState<string | null>(null);
   const items = [
@@ -25,17 +26,17 @@ export function OAuthButtons({ a, labels, flags, next, className, compact = fals
           disabled={!i.on || busy !== null}
           aria-describedby={i.on ? undefined : "oauth-off"}
           size={compact ? "sm" : undefined}
-          className={cn("h-auto w-full flex-wrap justify-between gap-y-1 whitespace-normal py-2 text-left", compact && "py-1.5 font-semibold")}
+          className={cn("h-auto w-full flex-wrap justify-between gap-y-1 whitespace-normal py-2 text-left", compact && "min-h-10 flex-nowrap gap-2 px-3 py-1 text-[13px] font-semibold")}
           onClick={() => {
             setBusy(i.id);
             void signIn(i.id, { callbackUrl: next });
           }}
         >
-          <span>{busy === i.id ? a.signIn.redirecting : i.label}</span>
-          {!i.on && <Badge className={compact ? "px-2 py-0.5 text-[11px]" : undefined}>{a.signIn.providerOff}</Badge>}
+          <span className={compact ? "min-w-0" : undefined}>{busy === i.id ? a.signIn.redirecting : i.label}</span>
+          {!i.on && <Badge className={compact ? "shrink-0 px-2 py-0.5 text-[11px]" : undefined}>{a.signIn.providerOff}</Badge>}
         </Button>
       ))}
-      {(!flags.google || !flags.apple) && <p id="oauth-off" className="col-span-full text-xs text-brown-600">{a.signIn.providerOffHint}</p>}
+      {(!flags.google || !flags.apple) && <p id="oauth-off" className={compact ? "sr-only" : "col-span-full text-xs text-brown-600"}>{a.signIn.providerOffHint}</p>}
     </div>
   );
 }
