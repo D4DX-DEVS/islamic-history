@@ -40,7 +40,7 @@ export function EmailSignInForm({ a, labels, next }: { a: AcctStrings; labels: {
         <Input id="si-pass" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       <FormError>{err}</FormError>
-      <div><Button type="submit" disabled={busy}>{busy ? a.signIn.submitting : a.signIn.submit}</Button></div>
+      <Button type="submit" disabled={busy} className="w-full">{busy ? a.signIn.submitting : a.signIn.submit}</Button>
     </form>
   );
 }

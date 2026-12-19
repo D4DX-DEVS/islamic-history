@@ -42,7 +42,7 @@ export function PhoneOtpForm({ a, labels, next }: { a: AcctStrings; labels: { ph
         </Field>
         <FormError>{err}</FormError>
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={busy}>{busy ? a.signIn.submitting : a.signIn.verify}</Button>
+          <Button type="submit" disabled={busy} className="flex-1">{busy ? a.signIn.submitting : a.signIn.verify}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => { setPhone(null); setErr(undefined); setNote(undefined); o.reset(); }}>{a.signIn.changeNumber}</Button>
         </div>
       </form>
@@ -74,7 +74,7 @@ export function PhoneOtpForm({ a, labels, next }: { a: AcctStrings; labels: { ph
         <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" aria-invalid={!!p.formState.errors.phone} {...p.register("phone")} />
       </Field>
       <FormError>{err}</FormError>
-      <div><Button type="submit" variant="outline" size="sm" disabled={busy}>{busy ? a.signIn.sending : labels.send}</Button></div>
+      <Button type="submit" variant="outline" disabled={busy} className="w-full">{busy ? a.signIn.sending : labels.send}</Button>
     </form>
   );
 }

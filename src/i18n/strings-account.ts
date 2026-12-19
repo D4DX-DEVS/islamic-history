@@ -94,6 +94,7 @@ const en = {
   signIn: {
     title: "Sign in",
     subtitle: "Signing in is optional. It lets your bookmarks and progress sync across devices.",
+    welcome: "Welcome",
     guest: "Continue as guest",
     google: "Continue with Google",
     apple: "Continue with Apple",
@@ -296,6 +297,7 @@ const ml: typeof en = {
   signIn: {
     title: "സൈൻ ഇൻ",
     subtitle: "സൈൻ ഇൻ ചെയ്യുന്നത് ഐച്ഛികമാണ്. ബുക്ക്മാർക്കുകളും പുരോഗതിയും എല്ലാ ഉപകരണങ്ങളിലും സിങ്ക് ചെയ്യാൻ ഇത് സഹായിക്കും.",
+    welcome: "സ്വാഗതം",
     guest: "അതിഥിയായി തുടരുക",
     google: "Google ഉപയോഗിച്ച് തുടരുക",
     apple: "Apple ഉപയോഗിച്ച് തുടരുക",
