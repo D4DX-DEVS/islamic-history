@@ -10,7 +10,7 @@ import { yearRange } from "./format";
 export function PeopleGrid({ people, s, locale }: { people: Person[]; s: BrowseStrings; locale: Locale }) {
   if (!people.length) return <EmptyState title={s.noPeople} />;
   return (
-    <CardGrid>
+    <CardGrid equal>
       {people.map((p) => (
         <li key={p.slug}>
           <EntityCard href={`/people/${p.slug}`} tag={s.cat[p.category]} title={tr(p.name, locale)} meta={tr(p.role, locale)} sub={yearRange(undefined, p.deathHijri, s.hijriUnit) ?? undefined} demo={p.demo} />
@@ -23,7 +23,7 @@ export function PeopleGrid({ people, s, locale }: { people: Person[]; s: BrowseS
 export function EventsGrid({ events, s, locale }: { events: HistEvent[]; s: BrowseStrings; locale: Locale }) {
   if (!events.length) return <EmptyState title={s.noEvents} />;
   return (
-    <CardGrid>
+    <CardGrid equal>
       {events.map((e) => (
         <li key={e.slug}>
           <EntityCard

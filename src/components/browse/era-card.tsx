@@ -51,6 +51,8 @@ export function eraCounts(eras: Era[]): Record<string, number> {
   return Object.fromEntries(eras.map((e) => [e.slug, e.articleCount]));
 }
 
-export const CardGrid = ({ children, cols = 3 }: { children: React.ReactNode; cols?: 2 | 3 }) => (
-  <ul className={`grid list-none gap-4 p-0 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>{children}</ul>
+// `equal`: every row as tall as the tallest card (from two columns up; one column keeps natural heights), so all cards
+// in the grid share one size. Cards must fill their cell (EntityCard does).
+export const CardGrid = ({ children, cols = 3, equal = false }: { children: React.ReactNode; cols?: 2 | 3; equal?: boolean }) => (
+  <ul className={`grid list-none gap-4 p-0 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""} ${equal ? "sm:auto-rows-fr" : ""}`}>{children}</ul>
 );
