@@ -6,6 +6,7 @@ import { S as U } from "@/i18n/strings-userdata";
 import { tr } from "@/lib/content/types";
 import { getMyBookmarks, getMyHighlights, getMyHistory, getMyLists, getMyQuizAttempts } from "@/lib/content/user-data";
 import { isOptedOut } from "@/server/library/progress";
+import { DownloadsCount, DownloadsPanel } from "@/components/library/downloads-panel";
 import { HistoryPanel } from "@/components/library/history-panel";
 import { ListsPanel } from "@/components/library/lists-panel";
 import { NotesLibraryPanel } from "@/components/library/notes-library-panel";
@@ -27,7 +28,7 @@ export default async function LibraryPage() {
   const [bookmarks, attempts, history, lists, highlights] = user ? await Promise.all([getMyBookmarks(), getMyQuizAttempts(), getMyHistory(), getMyLists(), getMyHighlights()]) : [[], [], [], [], []];
 
   const ids = ["bookmarks", "history", "lists", "notes", "downloads", "quiz"] as const;
-  const counts = { bookmarks: bookmarks.length, history: history.length, lists: lists.length, notes: highlights.length, downloads: 0, quiz: attempts.length };
+  const counts = { bookmarks: bookmarks.length, history: history.length, lists: lists.length, notes: highlights.length, downloads: <DownloadsCount />, quiz: attempts.length };
   const date = new Intl.DateTimeFormat(locale === "ml" ? "ml-IN" : "en-GB", { dateStyle: "medium" });
 
   const signInPrompt = (
@@ -59,12 +60,7 @@ export default async function LibraryPage() {
     <EmptyState title={u.lib.quizEmpty} hint={u.lib.quizHint} action={<Button asChild variant="outline" size="sm" className="mt-3"><Link href="/quizzes">{u.lib.quizCta}</Link></Button>} />
   );
 
-  const step8 = (id: "history" | "lists" | "notes" | "downloads") => {
-    const e = u.lib.step8[id];
-    return <EmptyState title={e.title} hint={e.hint} />;
-  };
-
-  const panels = { bookmarks: bookmarksPanel, history: !user ? signInPrompt : <HistoryPanel locale={locale} optedOut={isOptedOut(user.settings)} items={history.map((h) => ({ id: h.id, slug: h.slug, title: tr(h.title, locale), readAt: h.readAt.toISOString(), percent: h.percent }))} />, lists: !user ? signInPrompt : <ListsPanel locale={locale} lists={lists.map((l) => ({ id: l.id, name: l.name, items: l.items.map((i) => ({ slug: i.slug, title: tr(i.title, locale) })) }))} />, notes: !user ? signInPrompt : <NotesLibraryPanel locale={locale} items={highlights.map((h) => ({ id: h.id, slug: h.slug, articleTitle: tr(h.articleTitle, locale), text: h.text, note: h.note, color: h.color, lang: h.lang, createdAt: h.createdAt.toISOString() }))} />, downloads: step8("downloads"), quiz: quizPanel };
+  const panels = { bookmarks: bookmarksPanel, history: !user ? signInPrompt : <HistoryPanel locale={locale} optedOut={isOptedOut(user.settings)} items={history.map((h) => ({ id: h.id, slug: h.slug, title: tr(h.title, locale), readAt: h.readAt.toISOString(), percent: h.percent }))} />, lists: !user ? signInPrompt : <ListsPanel locale={locale} lists={lists.map((l) => ({ id: l.id, name: l.name, items: l.items.map((i) => ({ slug: i.slug, title: tr(i.title, locale) })) }))} />, notes: !user ? signInPrompt : <NotesLibraryPanel locale={locale} items={highlights.map((h) => ({ id: h.id, slug: h.slug, articleTitle: tr(h.articleTitle, locale), text: h.text, note: h.note, color: h.color, lang: h.lang, createdAt: h.createdAt.toISOString() }))} />, downloads: <DownloadsPanel locale={locale} title={s.tabs.downloads} />, quiz: quizPanel };
 
   return (
     <div className="pb-16">

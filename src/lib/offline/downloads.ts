@@ -17,6 +17,12 @@ export type DownloadRecord = {
   savedAt: number;
 };
 
+/** Page of a downloaded article, era or path. Audio-only downloads have no page of their own. */
+export function recordHref(rec: Pick<DownloadRecord, "id" | "kind">): string | null {
+  const base = { article: "/articles/", era: "/eras/", path: "/paths/", audio: null, shared: null }[rec.kind];
+  return base ? base + rec.id.slice(rec.kind.length + 1) : null;
+}
+
 /** URLs that belong only to `rec` (not to any other record): safe to delete from the cache. */
 export function urlsToDelete(rec: DownloadRecord, others: DownloadRecord[]): string[] {
   const keep = new Set(others.filter((o) => o.id !== rec.id).flatMap((o) => o.urls));

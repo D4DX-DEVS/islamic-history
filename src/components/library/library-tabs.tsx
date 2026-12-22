@@ -3,7 +3,7 @@ import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Tab shell only; panel contents are server-rendered and passed in.
-export function LibraryTabs({ tabs, panels }: { tabs: { id: string; label: string; count: number }[]; panels: Record<string, React.ReactNode> }) {
+export function LibraryTabs({ tabs, panels }: { tabs: { id: string; label: string; count: React.ReactNode }[]; panels: Record<string, React.ReactNode> }) {
   return (
     <Tabs defaultValue={tabs[0]?.id}>
       <div className="-mx-4 overflow-x-auto px-4 pb-1">
