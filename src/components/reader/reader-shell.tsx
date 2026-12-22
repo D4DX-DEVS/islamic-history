@@ -62,7 +62,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
         <div className="h-full bg-amber transition-[width] duration-100" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="h-14 rounded-t-[28px] bg-gradient-to-br from-[#4A2E3A] via-[#8F5410] to-[#E8A040] sm:h-40" aria-hidden />
+      <div className="h-10 rounded-t-[28px] bg-banner sm:h-20" aria-hidden />
 
       <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
         <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}

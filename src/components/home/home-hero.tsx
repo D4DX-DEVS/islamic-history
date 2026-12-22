@@ -5,7 +5,7 @@ import { HeroScene } from "./art";
 // edge on the right. Below lg the scene becomes a strip under the text. Other pages keep PageHero unchanged.
 export function HomeHero({ eyebrow, title, subtitle, children }: { eyebrow?: string; title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2415] via-[#6E3A18] to-[#B06A26] text-cream shadow-[0_18px_40px_rgba(58,34,20,.2)]">
+    <section className="relative overflow-hidden rounded-[28px] bg-banner text-cream shadow-[0_18px_40px_rgba(58,34,20,.2)]">
       <div className="relative z-10 flex min-w-0 flex-col gap-2.5 px-5 pb-6 pt-8 sm:px-11 sm:pt-10 lg:w-[62%] lg:pb-10 xl:w-[60%]">
         {eyebrow && (
           <span className="inline-flex items-center gap-3 text-sm font-semibold text-amber-soft">

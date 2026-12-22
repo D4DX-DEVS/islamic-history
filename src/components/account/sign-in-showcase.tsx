@@ -8,8 +8,7 @@ export function SignInShowcase({ appName, eyebrow, title, desc, features }: { ap
   const icons = [Map, GraduationCap];
   return (
     <section className="relative isolate overflow-hidden bg-brown text-cream">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#4A2E3A] to-[#E8A040]" aria-hidden />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brown-900/10 to-brown-900/90" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-banner" aria-hidden />
       <StarRings />
       <Arches />
 

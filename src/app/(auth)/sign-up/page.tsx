@@ -31,7 +31,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       <div className="mx-auto w-full max-w-[420px]">
         <div className="overflow-hidden rounded-[28px] border border-cream-300/80 bg-cream-50/95 shadow-[0_24px_60px_rgba(58,34,20,.18)] backdrop-blur">
           <div className="relative isolate overflow-hidden bg-brown px-7 pb-6 pt-6 text-cream">
-            <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#4A2E3A] via-brown to-[#8F5410]" aria-hidden />
+            <div className="absolute inset-0 -z-10 bg-banner" aria-hidden />
             <svg aria-hidden viewBox="0 0 240 240" fill="none" stroke="currentColor" className="pointer-events-none absolute -end-12 -top-14 -z-10 size-[190px] text-amber-soft">
               <circle cx="120" cy="120" r="116" strokeOpacity=".16" strokeWidth="1.5" />
               <circle cx="120" cy="120" r="92" strokeOpacity=".24" strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" />

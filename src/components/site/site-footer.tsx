@@ -28,7 +28,7 @@ export async function SiteFooter() {
   const f = t.footer;
   return (
     <footer className="mt-10 text-[#F0DDB6]">
-      <FooterScene className="block h-28 w-full sm:h-40 lg:h-[200px]" />
+      <FooterScene className="block h-28 w-full sm:h-40 lg:aspect-[1440/220] lg:h-auto" />
       <div className="-mt-px bg-gradient-to-b from-[#43230f] to-[#2A1409]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-6 px-5 pb-8 pt-4 text-sm leading-[1.8] sm:px-8 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
           <div className="flex flex-col items-start gap-2 col-span-2 lg:col-span-1 lg:pe-8">
