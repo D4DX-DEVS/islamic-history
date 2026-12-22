@@ -7,7 +7,7 @@ import { rateArticle } from "@/server/actions/account";
 import { S } from "@/i18n/strings-userdata";
 import type { Locale } from "@/i18n/messages";
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20 disabled:opacity-60";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold disabled:opacity-60";
 
 export function RateButtons({ locale, slug, initial }: { locale: Locale; slug: string; initial: boolean | null }) {
   const s = S[locale];
@@ -35,10 +35,10 @@ export function RateButtons({ locale, slug, initial }: { locale: Locale; slug: s
 
   return (
     <div role="group" aria-label={s.rateGroup} className="inline-flex flex-wrap gap-2">
-      <button type="button" onClick={() => rate(true)} disabled={pending} aria-pressed={rating === true} className={`${btn} ${rating === true ? "bg-amber/30" : ""}`}>
+      <button type="button" onClick={() => rate(true)} disabled={pending} aria-pressed={rating === true} className={`${btn} ${rating === true ? "bg-amber-soft text-brown" : "bg-brown text-amber-soft hover:bg-brown-900"}`}>
         <ThumbsUp size={16} aria-hidden /> {s.helpful}
       </button>
-      <button type="button" onClick={() => rate(false)} disabled={pending} aria-pressed={rating === false} className={`${btn} ${rating === false ? "bg-amber/30" : ""}`}>
+      <button type="button" onClick={() => rate(false)} disabled={pending} aria-pressed={rating === false} className={`${btn} ${rating === false ? "bg-amber-soft text-brown" : "bg-brown text-amber-soft hover:bg-brown-900"}`}>
         <ThumbsDown size={16} aria-hidden /> {s.notHelpful}
       </button>
     </div>

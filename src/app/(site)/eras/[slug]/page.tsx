@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return buildMetadata({ title: tr(era.name, locale), description: tr(era.intro, locale), path: `/eras/${era.slug}`, base: baseUrl(), locale });
 }
 
-const btn = "inline-flex min-h-12 items-center rounded-xl border-2 border-brown px-5 font-bold text-brown hover:bg-cream-200 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber";
+const btn = "inline-flex min-h-12 items-center rounded-xl border-2 border-brown bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber";
 
 export default async function EraPage({ params }: P) {
   const { slug } = await params;

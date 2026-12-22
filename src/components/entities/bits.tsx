@@ -39,7 +39,7 @@ export function LinkChips({ items }: { items: { href: string; label: string }[] 
 export function Chip({ href, active, children }: { href: string; active?: boolean; children: ReactNode }) {
   return (
     <Link href={href} aria-current={active ? "true" : undefined} scroll={false}
-      className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold ${focus} ${active ? "border-brown bg-brown text-cream" : "border-cream-300 bg-cream-50 text-brown hover:bg-cream-100"}`}>
+      className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold ${focus} ${active ? "border-brown bg-brown text-amber-soft" : "border-cream-300 bg-cream-50 text-brown hover:bg-cream-100"}`}>
       {children}
     </Link>
   );

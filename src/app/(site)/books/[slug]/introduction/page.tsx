@@ -29,7 +29,7 @@ export default async function BookIntroPage({ params }: P) {
   return (
     <article className="pb-8">
       <Link href={`/books/${slug}`} className="text-sm font-semibold text-brown-500 underline">← {tr(i.book.title, locale)}</Link>
-      <header className="mt-4 rounded-[28px] bg-brown px-6 py-8 text-cream sm:px-11">
+      <header className="mt-4 rounded-[28px] bg-banner px-6 py-8 text-cream sm:px-11">
         <p className="text-sm font-semibold text-amber-soft">{tr(i.book.title, locale)}</p>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(i.title, locale)}</h1>
         <p className="mt-2 text-sm text-cream-300">{s.minRead(i.minutes)}</p>

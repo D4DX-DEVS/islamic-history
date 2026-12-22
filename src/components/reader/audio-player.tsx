@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toaster";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 const SLEEP = [0, 5, 10, 15, 30];
+const btn = "min-h-11 rounded-xl border border-[color:var(--line)] bg-brown px-3 text-sm font-bold text-amber-soft hover:bg-brown-900 disabled:opacity-60";
 const ctl = "min-h-11 rounded-xl border border-[color:var(--line)] px-3 text-sm font-bold hover:bg-amber/20";
 
 export type PlaylistItem = { slug: string; title: string; audioUrl: string };
@@ -107,13 +108,13 @@ export function AudioPlayer({ src: srcProp, title: titleProp, locale, playlist }
       {list && <p className="text-sm font-semibold" aria-live="polite">{o.playlist} · {o.nowPlaying(idx + 1, list.length, title)}</p>}
       <audio ref={ref} controls preload="none" src={src} className="w-full" onEnded={() => { if (hasNext) go(1); }}>{s.audioUnsupported}</audio>
       <div className="flex flex-wrap items-center gap-3">
-        {list && <button type="button" className={`${ctl} inline-flex items-center gap-1.5`} onClick={() => go(-1)} disabled={!hasPrev}><SkipBack size={16} aria-hidden /><span className="sr-only">{o.prev}</span></button>}
-        {list && <button type="button" className={`${ctl} inline-flex items-center gap-1.5`} onClick={() => go(1)} disabled={!hasNext}><SkipForward size={16} aria-hidden /><span className="sr-only">{o.next}</span></button>}
-        <button type="button" className={`${ctl} inline-flex items-center gap-1.5`} onClick={() => skip(-15)}><RotateCcw size={16} aria-hidden /> 15 <span className="sr-only">{s.skipBack}</span></button>
-        <button type="button" className={`${ctl} inline-flex items-center gap-1.5`} onClick={() => skip(15)}>15 <RotateCw size={16} aria-hidden /><span className="sr-only">{s.skipFwd}</span></button>
+        {list && <button type="button" className={`${btn} inline-flex items-center gap-1.5`} onClick={() => go(-1)} disabled={!hasPrev}><SkipBack size={16} aria-hidden /><span className="sr-only">{o.prev}</span></button>}
+        {list && <button type="button" className={`${btn} inline-flex items-center gap-1.5`} onClick={() => go(1)} disabled={!hasNext}><SkipForward size={16} aria-hidden /><span className="sr-only">{o.next}</span></button>}
+        <button type="button" className={`${btn} inline-flex items-center gap-1.5`} onClick={() => skip(-15)}><RotateCcw size={16} aria-hidden /> 15 <span className="sr-only">{s.skipBack}</span></button>
+        <button type="button" className={`${btn} inline-flex items-center gap-1.5`} onClick={() => skip(15)}>15 <RotateCw size={16} aria-hidden /><span className="sr-only">{s.skipFwd}</span></button>
         {dlEnabled && hasCacheApi() && (offlineSaved
           ? <span className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"><CheckCircle2 size={16} aria-hidden /> {o.audioSaved}</span>
-          : <button type="button" className={`${ctl} inline-flex items-center gap-1.5`} onClick={download} disabled={dl}><DownloadCloud size={16} aria-hidden /> {dl ? o.saving : o.audioDownload}</button>)}
+          : <button type="button" className={`${btn} inline-flex items-center gap-1.5`} onClick={download} disabled={dl}><DownloadCloud size={16} aria-hidden /> {dl ? o.saving : o.audioDownload}</button>)}
         <label className="flex items-center gap-2 text-sm font-semibold">
           {s.speed}
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className={`${ctl} bg-transparent`}>

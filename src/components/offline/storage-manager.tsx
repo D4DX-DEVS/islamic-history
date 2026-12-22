@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/messages";
 import { hasCacheApi, listRecords, removeAll, removeRecord, type DownloadRecord } from "@/lib/offline/downloads";
 import { formatBytes, usagePercent } from "@/lib/offline/size-estimate";
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20 disabled:opacity-60";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900 disabled:opacity-60";
 
 /** Downloaded content, usage vs quota, delete one / all, persistent-storage request (FR-69). */
 export function StorageManager({ locale }: { locale: Locale }) {

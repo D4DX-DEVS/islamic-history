@@ -52,7 +52,7 @@ export function HistoryPanel({ items, locale, optedOut }: { items: HistoryRow[];
                   <span className="block font-semibold underline-offset-4 hover:underline">{i.title}</span>
                   <span className="block text-sm text-brown-600"><time dateTime={i.readAt}>{date.format(new Date(i.readAt))}</time>{i.percent > 0 && ` · ${s.read(i.percent)}`}</span>
                 </Link>
-                <button type="button" onClick={() => remove(i)} aria-label={s.removeLabel(i.title)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cream-300 px-3 text-sm font-bold hover:bg-amber/20">
+                <button type="button" onClick={() => remove(i)} aria-label={s.removeLabel(i.title)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cream-300 bg-brown text-amber-soft px-3 text-sm font-bold hover:bg-brown-900">
                   <Trash2 size={16} aria-hidden /> {s.remove}
                 </button>
               </li>

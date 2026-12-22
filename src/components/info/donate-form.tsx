@@ -34,7 +34,7 @@ export function DonateForm({ locale, paymentsConfigured }: { locale: Locale; pay
             <button
               key={String(val)} type="button" role="radio" aria-checked={monthly === val}
               onClick={() => setValue("monthly", val as boolean)}
-              className={cn("min-h-12 flex-1 rounded-full text-[15px] font-bold", ring, monthly === val ? "bg-brown text-cream" : "border border-cream-400 bg-cream-50 hover:bg-cream-200")}
+              className={cn("min-h-12 flex-1 rounded-full text-[15px] font-bold", ring, monthly === val ? "bg-brown text-amber-soft" : "border border-cream-400 bg-cream-50 hover:bg-cream-200")}
             >{label as string}</button>
           ))}
         </div>

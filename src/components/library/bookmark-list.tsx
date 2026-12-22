@@ -44,7 +44,7 @@ export function BookmarkList({ items, locale }: { items: BookmarkRow[]; locale: 
               onClick={() => remove(b)}
               disabled={pending}
               aria-label={s.lib.removeLabel(b.title)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cream-300 px-3 text-sm font-bold hover:bg-amber/20 disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cream-300 bg-brown text-amber-soft px-3 text-sm font-bold hover:bg-brown-900 disabled:opacity-60"
             >
               <Trash2 size={16} aria-hidden /> {s.lib.remove}
             </button>

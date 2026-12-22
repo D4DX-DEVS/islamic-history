@@ -14,7 +14,7 @@ export default function CmsError({ error, reset }: { error: Error & { digest?: s
       <p className="text-sm">Your changes on this page may not have been saved. Try again, or return to the dashboard.</p>
       {error.digest && <p className="text-xs text-brown-600">Ref: {error.digest}</p>}
       <div className="flex gap-3">
-        <button type="button" onClick={reset} className="inline-flex min-h-11 items-center rounded-xl bg-brown px-4 text-sm font-bold text-cream hover:bg-brown-900">Try again</button>
+        <button type="button" onClick={reset} className="inline-flex min-h-11 items-center rounded-xl bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900">Try again</button>
         <Link href="/admin" className="inline-flex min-h-11 items-center rounded-xl border border-cream-400 px-4 text-sm font-bold text-brown hover:bg-cream-200">Dashboard</Link>
       </div>
     </div>

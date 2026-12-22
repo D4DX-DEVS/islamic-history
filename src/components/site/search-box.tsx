@@ -71,7 +71,7 @@ export function SearchBox({ placeholder, label, locale }: { placeholder?: string
           placeholder={placeholder}
           className="min-h-12 min-w-0 flex-1 rounded-s-full bg-transparent px-5 text-base text-ink caret-brown placeholder:text-brown-600/80 focus-visible:outline-none sm:px-6"
         />
-        <button aria-label={label} title={label} className="grid h-12 w-14 shrink-0 place-items-center rounded-e-full rounded-s-2xl bg-brown text-cream transition-colors hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
+        <button aria-label={label} title={label} className="grid h-12 w-14 shrink-0 place-items-center rounded-e-full rounded-s-2xl bg-brown text-amber-soft transition-colors hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
           {busy ? <Loader2 size={22} aria-hidden className="animate-spin" /> : <Search size={22} aria-hidden />}
         </button>
       </form>

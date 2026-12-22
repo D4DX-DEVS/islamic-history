@@ -66,7 +66,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
 
       <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
         <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}
-          className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] px-3 text-[13px] font-bold hover:bg-amber/20 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
+          className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-3 text-[13px] font-bold hover:bg-brown-900 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
           <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span className="truncate">{s.controls}</span>
         </button>
       </div>

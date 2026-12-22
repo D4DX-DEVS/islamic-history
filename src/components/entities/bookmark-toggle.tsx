@@ -16,7 +16,7 @@ export function BookmarkToggle({ locale, target, slug, initial }: { locale: Loca
       onClick={toggle}
       disabled={pending}
       aria-pressed={on}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cream-300/60 px-4 text-sm font-bold text-cream hover:bg-cream/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-60"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cream-300/60 bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-60"
     >
       <Icon size={16} aria-hidden /> {on ? s.bookmarked : s.bookmark}
     </button>

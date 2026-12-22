@@ -61,7 +61,7 @@ export function SelectionToolbar() {
   );
 }
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900";
 
 /** Action-bar buttons (replace the previously disabled Highlight / Note buttons). Work on the current selection, so keyboard users can select with Shift+arrows first. */
 export function HighlightActionButtons() {

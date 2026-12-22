@@ -55,7 +55,7 @@ export function ContinueReading({ slug, places, label }: { slug: string; places:
   }, [slug, places]);
   if (!place) return null;
   return (
-    <Link href={place.href} className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-amber-soft px-5 font-bold text-amber-soft hover:bg-amber-soft hover:text-brown">
+    <Link href={place.href} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">
       {label}: {place.label}
     </Link>
   );

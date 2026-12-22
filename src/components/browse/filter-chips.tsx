@@ -12,7 +12,7 @@ export function FilterChips({ label, items, active }: { label: string; items: { 
               <Link
                 href={i.href}
                 aria-current={on ? "true" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full px-5 text-base focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber ${on ? "bg-brown font-semibold text-cream" : "border border-cream-400 text-ink hover:bg-cream-200"}`}
+                className={`inline-flex min-h-11 items-center rounded-full px-5 text-base focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber ${on ? "bg-brown font-semibold text-amber-soft" : "border border-cream-400 text-ink hover:bg-cream-200"}`}
               >
                 {i.label}
               </Link>

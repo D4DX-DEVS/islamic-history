@@ -51,7 +51,7 @@ export function AddToList({ slug, locale }: { slug: string; locale: Locale }) {
   return (
     <>
       <button type="button" onClick={() => { setOpen(true); setRows(null); setGuest(false); void load(); }} aria-haspopup="dialog"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20">
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900">
         <ListPlus size={16} aria-hidden /> {s.addToList}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

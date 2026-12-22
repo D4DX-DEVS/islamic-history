@@ -28,7 +28,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[28px] font-bold text-brown">Audit log</h1>
-        <a href={`/admin/audit/export${qs(filters)}`} className="inline-flex min-h-11 items-center rounded-xl border-2 border-brown px-4 text-sm font-bold text-brown hover:bg-cream-200">Export CSV (current filter, max 5,000 rows)</a>
+        <a href={`/admin/audit/export${qs(filters)}`} className="inline-flex min-h-11 items-center rounded-xl border-2 border-brown bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900">Export CSV (current filter, max 5,000 rows)</a>
       </div>
       <Form action="/admin/audit" aria-label="Filter audit log" className="mb-4 grid gap-3 rounded-card border border-cream-300 bg-cream-50 p-4 sm:grid-cols-2 lg:grid-cols-6">
         <label className="text-sm font-semibold">Actor<Select key={sp.actor ?? ""} name="actor" defaultValue={sp.actor ?? ""}><option value="">Anyone</option>{r.actors.map((a) => <option key={a.id} value={a.id}>{a.name || a.email}</option>)}</Select></label>

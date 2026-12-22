@@ -30,7 +30,7 @@ export function QuizResult({ quiz, results, locale, onRetry, signedIn = false }:
   }, []);
   return (
     <section aria-labelledby="quiz-score" className="mx-auto flex max-w-[720px] flex-col gap-6">
-      <div className="rounded-[28px] bg-brown p-8 text-center text-cream">
+      <div className="rounded-[28px] bg-banner p-8 text-center text-cream">
         <h2 id="quiz-score" className="text-sm font-bold uppercase tracking-wide text-amber-soft">{t.allDone}</h2>
         <p className="mt-2 font-head text-6xl font-bold" aria-label={`${t.score}: ${sum.correct} / ${sum.total}`}>{sum.correct}<span className="text-3xl text-cream-300"> / {sum.total}</span></p>
         <p className="mt-1 text-cream-300">{t.score} · {sum.percent}% {t.scoreOf}</p>

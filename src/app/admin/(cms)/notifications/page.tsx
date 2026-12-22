@@ -40,7 +40,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       <nav aria-label="Filter by status" className="mb-4 flex flex-wrap gap-2 text-sm">
         {["", "draft", "scheduled", "sent"].map((s) => (
           <Link key={s} href={s ? `/admin/notifications?status=${s}` : "/admin/notifications"} aria-current={status === s ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-xl border px-4 font-semibold ${status === s ? "border-brown bg-brown text-cream" : "border-cream-400"}`}>{s ? s[0].toUpperCase() + s.slice(1) : "All"}</Link>
+            className={`inline-flex min-h-11 items-center rounded-xl border px-4 font-semibold ${status === s ? "border-brown bg-brown text-amber-soft" : "border-cream-400"}`}>{s ? s[0].toUpperCase() + s.slice(1) : "All"}</Link>
         ))}
       </nav>
       {!list.ok ? <ErrorState title="Could not load notifications" hint="Reload the page." /> : list.rows.length === 0 ? (

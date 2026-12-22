@@ -33,7 +33,7 @@ export function ReportDialog({ locale, articleTitle, articleSlug }: { locale: Lo
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setDone(false); reset(); } }}>
       <DialogTrigger asChild>
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20"><Flag size={16} aria-hidden /> {s.reportError}</button>
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900"><Flag size={16} aria-hidden /> {s.reportError}</button>
       </DialogTrigger>
       <DialogContent closeLabel={locale === "ml" ? "അടയ്ക്കുക" : "Close"}>
         <DialogTitle>{r.title}</DialogTitle>

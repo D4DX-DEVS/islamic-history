@@ -12,7 +12,7 @@ export const TabsList = ({ className, ...p }: React.ComponentPropsWithoutRef<typ
 
 export const TabsTrigger = ({ className, ...p }: React.ComponentPropsWithoutRef<typeof T.Trigger>) => (
   <T.Trigger
-    className={cn("min-h-10 rounded-full px-4 text-sm font-semibold text-brown data-[state=active]:bg-brown data-[state=active]:text-cream", className)}
+    className={cn("min-h-10 rounded-full px-4 text-sm font-semibold text-brown data-[state=active]:bg-brown data-[state=active]:text-amber-soft", className)}
     {...p}
   />
 );

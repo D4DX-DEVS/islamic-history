@@ -81,7 +81,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </>);
               return has ? (
                 <Link key={c.hijriDay} role="gridcell" href={href({ day: c.hijriDay })} scroll={false} aria-current={isToday ? "date" : undefined} aria-selected={isSel}
-                  aria-label={`${c.hijriDay} ${monthName}, ${s.cal.hasEvents}`} className={`${base} ${isSel ? "bg-brown text-cream" : "bg-amber-pale hover:bg-amber-soft"} ${focus}`}>{inner}</Link>
+                  aria-label={`${c.hijriDay} ${monthName}, ${s.cal.hasEvents}`} className={`${base} ${isSel ? "bg-brown text-amber-soft" : "bg-amber-pale hover:bg-amber-soft"} ${focus}`}>{inner}</Link>
               ) : (
                 <div key={c.hijriDay} role="gridcell" aria-current={isToday ? "date" : undefined} className={`${base} bg-cream-50`}>{inner}</div>
               );

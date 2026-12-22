@@ -31,13 +31,13 @@ export default async function BookPage({ params }: P) {
   return (
     <article className="pb-8">
       <Link href="/books" className="text-sm font-semibold text-brown-500 underline">← {s.allBooks}</Link>
-      <header className="mt-4 rounded-[28px] bg-brown px-6 py-8 text-cream sm:px-11">
+      <header className="mt-4 rounded-[28px] bg-banner px-6 py-8 text-cream sm:px-11">
         <p className="text-sm font-semibold text-amber-soft">{s.books}</p>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(b.title, locale)}</h1>
         {b.author && <p className="mt-2 text-lg text-cream-300">{s.by}: {tr(b.author, locale)}</p>}
         {b.description && <p className="mt-3 max-w-[720px] text-cream-300">{tr(b.description, locale)}</p>}
         <div className="flex flex-wrap gap-x-3">
-          {first && <Link href={first} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-amber px-5 font-bold text-brown hover:bg-amber-soft">{s.startReading}</Link>}
+          {first && <Link href={first} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{s.startReading}</Link>}
           <ContinueReading
             slug={slug}
             label={s.continueReading}

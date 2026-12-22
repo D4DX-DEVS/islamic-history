@@ -8,9 +8,9 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brown text-cream hover:bg-brown-900",
-        accent: "bg-amber text-ink hover:brightness-95",
-        outline: "border-2 border-brown text-brown hover:bg-cream-200",
+        primary: "bg-brown text-amber-soft hover:bg-brown-900",
+        accent: "bg-brown text-amber-soft hover:bg-brown-900",
+        outline: "border-2 border-brown bg-brown text-amber-soft hover:bg-brown-900",
         ghost: "border border-cream-400 bg-transparent text-ink hover:bg-cream-200",
         danger: "bg-[#9B2C1F] text-white hover:bg-[#7F2218]",
         link: "min-h-0 px-0 text-brown-500 underline underline-offset-4",

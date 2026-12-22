@@ -56,7 +56,7 @@ export function useBookmark(locale: Locale, target: BookmarkTargetKind, slug: st
   return { on, pending, toggle };
 }
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20 disabled:opacity-60";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900 disabled:opacity-60";
 
 export function BookmarkButton({ locale, slug, initial }: { locale: Locale; slug: string; initial: boolean }) {
   const s = S[locale];

@@ -13,7 +13,7 @@ import { getArticleUserState } from "./user-state-actions";
 import { AddToList } from "./add-to-list";
 import { HighlightActionButtons } from "./selection-toolbar";
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown px-4 text-sm font-bold text-amber-soft";
 
 /** Share, bookmark and rating work (the last two need sign-in). Highlight and notes stay disabled until Step 8 (no fake buttons). */
 export function ArticleActions({ locale, title, slug }: { locale: Locale; title: string; slug?: string }) {
@@ -49,7 +49,7 @@ export function ArticleActions({ locale, title, slug }: { locale: Locale; title:
   return (
     <div role="group" aria-label={s.actions} className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={share} className={`${btn} hover:bg-amber/20`}><Share2 size={16} aria-hidden /> {s.share}</button>
+        <button type="button" onClick={share} className={`${btn} hover:bg-brown-900`}><Share2 size={16} aria-hidden /> {s.share}</button>
         {slug && <BookmarkButton locale={locale} slug={slug} initial={state.bookmarked} />}
         {slug && <AddToList slug={slug} locale={locale} />}
         <HighlightActionButtons />

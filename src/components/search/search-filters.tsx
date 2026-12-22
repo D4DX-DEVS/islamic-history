@@ -9,7 +9,7 @@ import type { Length } from "./group";
 import { AutoSubmitOnChange } from "./auto-submit";
 
 const chip =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-cream-400 bg-cream-50 px-4 text-[15px] font-semibold has-[:checked]:border-brown has-[:checked]:bg-brown has-[:checked]:text-cream has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-cream-400 bg-cream-50 px-4 text-[15px] font-semibold has-[:checked]:border-brown has-[:checked]:bg-brown has-[:checked]:text-amber-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber";
 const box =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-cream-400 bg-cream-50 px-3.5 text-[15px] has-[:checked]:border-brown has-[:checked]:bg-cream-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber";
 
@@ -31,7 +31,7 @@ export function SearchFilters({
           id="q" name="q" type="search" defaultValue={q} placeholder={s.placeholder} maxLength={200}
           className="min-h-14 min-w-0 flex-1 basis-80 rounded-xl border-2 border-brown bg-cream-50 px-5 text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
         />
-        <button className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brown px-8 font-semibold text-cream hover:bg-brown-900">
+        <button className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brown px-8 font-semibold text-amber-soft hover:bg-brown-900">
           <Search size={20} aria-hidden /> {s.submit}
         </button>
       </div>
@@ -77,7 +77,7 @@ export function SearchFilters({
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button className="inline-flex min-h-11 items-center rounded-xl border-2 border-brown px-5 font-bold text-brown hover:bg-cream-200">{s.apply}</button>
+        <button className="inline-flex min-h-11 items-center rounded-xl border-2 border-brown bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{s.apply}</button>
         <Link href="/search" className="text-sm font-semibold text-brown-500 underline underline-offset-4">{s.reset}</Link>
       </div>
       <p className="text-xs text-brown-600">{s.yearPending}</p>

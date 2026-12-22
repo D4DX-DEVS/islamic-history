@@ -23,8 +23,8 @@ export default async function NotFound() {
         <h1 className="font-head text-3xl text-brown">{t.title}</h1>
         <p className="text-brown-600">{t.body}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <Link href="/" className="inline-flex min-h-12 items-center rounded-xl bg-brown px-5 font-bold text-cream hover:bg-brown-900">{t.home}</Link>
-          <Link href="/search" className="inline-flex min-h-12 items-center rounded-xl border-2 border-brown px-5 font-bold text-brown hover:bg-cream-200">{t.search}</Link>
+          <Link href="/" className="inline-flex min-h-12 items-center rounded-xl bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{t.home}</Link>
+          <Link href="/search" className="inline-flex min-h-12 items-center rounded-xl border-2 border-brown bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{t.search}</Link>
         </div>
       </main>
       <SiteFooter />

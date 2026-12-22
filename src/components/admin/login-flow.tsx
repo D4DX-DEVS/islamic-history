@@ -9,7 +9,7 @@ import { authErrorToast, queueAuthNotice } from "@/components/ui/auth-notice";
 
 const t = A.en.login;
 const input = "min-h-11 w-full rounded-xl border border-brown/30 bg-white px-3.5 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber";
-const primary = "min-h-11 w-full rounded-xl bg-brown px-4 font-bold text-cream disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber";
+const primary = "min-h-11 w-full rounded-xl bg-brown px-4 font-bold text-amber-soft disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber";
 const linkBtn = "min-h-11 text-sm font-semibold text-brown underline";
 
 const msg = (code: string) => t.errors[code] ?? t.errors.GENERIC;

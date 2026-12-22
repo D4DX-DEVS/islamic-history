@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/messages";
 import { downloadPlan, hasCacheApi, listRecords, removeRecord } from "@/lib/offline/downloads";
 import { browserSaveData, useOfflineDownloadsFlag } from "@/lib/offline/flags";
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] px-4 text-sm font-bold hover:bg-amber/20 disabled:opacity-60";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900 disabled:opacity-60";
 
 /** Saves one article (HTML, its static chunks, cover/inline images and audio) into Cache Storage for offline reading (FR-67/68). */
 export function OfflineSaveButton({ slug, locale }: { slug: string; locale: Locale }) {

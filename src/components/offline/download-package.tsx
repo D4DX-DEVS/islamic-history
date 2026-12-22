@@ -8,7 +8,7 @@ import { downloadPlan, hasCacheApi, listRecords, probeSizes, removeRecord } from
 import { browserSaveData, useOfflineDownloadsFlag } from "@/lib/offline/flags";
 import { estimateTotal, formatBytes, withExpectedImages, type Estimate } from "@/lib/offline/size-estimate";
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-brown px-4 text-sm font-bold text-brown hover:bg-cream-200 disabled:opacity-60";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-brown bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900 disabled:opacity-60";
 
 type Phase = "idle" | "estimating" | "ready" | "downloading";
 

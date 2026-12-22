@@ -60,7 +60,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           <nav aria-label="Status" className="mb-4 flex flex-wrap gap-2">
             {[{ key: "", label: "All", n: result.all }, ...STATUSES.map((s) => ({ key: s as string, label: STATUS_LABEL[s], n: result.counts[s] }))].map((t) => (
               <Link key={t.key || "all"} href={href({ status: t.key || undefined, page: undefined })} aria-current={(sp.status ?? "") === t.key ? "page" : undefined}
-                className={cn("inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold", (sp.status ?? "") === t.key ? "border-brown bg-brown text-cream" : "border-cream-400 bg-cream-50 text-brown hover:bg-cream-200")}>
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold", (sp.status ?? "") === t.key ? "border-brown bg-brown text-amber-soft" : "border-cream-400 bg-cream-50 text-brown hover:bg-cream-200")}>
                 {t.label}<span className="rounded-full bg-amber/30 px-2 text-xs text-ink">{t.n}</span>
               </Link>
             ))}

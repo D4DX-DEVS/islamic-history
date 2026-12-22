@@ -13,7 +13,7 @@ export default function OfflinePage() {
       <h1 className="font-head text-3xl">{S.ml.offlinePageTitle}</h1>
       <p className="mt-4 leading-8">{S.ml.offlinePageBody}</p>
       <OfflineList />
-      <p className="mt-8"><Link href="/" className="inline-flex min-h-12 items-center rounded-xl border-2 border-brown px-5 font-bold text-brown">{S.ml.retry}</Link></p>
+      <p className="mt-8"><Link href="/" className="inline-flex min-h-12 items-center rounded-xl border-2 border-brown bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{S.ml.retry}</Link></p>
     </main>
   );
 }

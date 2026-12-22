@@ -64,7 +64,7 @@ export function RecoveryCodes({ codes, onContinue }: { codes: string[]; onContin
         type="button"
         disabled={!saved}
         onClick={onContinue}
-        className="min-h-11 w-full rounded-xl bg-brown px-4 font-bold text-cream disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
+        className="min-h-11 w-full rounded-xl bg-brown px-4 font-bold text-amber-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
       >
         {t.afterSaved}
       </button>

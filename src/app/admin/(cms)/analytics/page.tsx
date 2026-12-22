@@ -14,7 +14,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const range = parseRange((await searchParams).range);
   const a = await getAnalytics({ id: user.id, role: user.role }, range);
   if (!a.ok) return null;
-  const tab = (r: RangeDays) => `inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold border ${r === range ? "border-brown bg-brown text-cream" : "border-cream-400 hover:bg-cream-200"}`;
+  const tab = (r: RangeDays) => `inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold border ${r === range ? "border-brown bg-brown text-amber-soft" : "border-cream-400 hover:bg-cream-200"}`;
   const noRes = sum(a.noResultSeries), total = sum(a.searches);
 
   return (
