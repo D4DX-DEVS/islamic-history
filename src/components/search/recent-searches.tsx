@@ -28,7 +28,7 @@ export function RecentSearches({ current, title, empty, clearLabel }: { current:
 
   return (
     <div>
-      <h2 className="mb-2 font-head text-xl">{title}</h2>
+      <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl">{title}</h2>
       {items.length ? (
         <>
           <ul className="flex flex-wrap gap-2">

@@ -37,7 +37,7 @@ export function QuizResult({ quiz, results, locale, onRetry, signedIn = false }:
       </div>
 
       <div>
-        <h3 className="mb-2 font-head text-lg font-bold text-brown">{t.review}</h3>
+        <h3 className="mb-2 font-head text-[color:var(--heading)] text-lg font-bold">{t.review}</h3>
         <ol className="flex flex-col gap-2">
           {quiz.questions.map((q, i) => {
             const r = results[i];

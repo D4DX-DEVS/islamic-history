@@ -15,7 +15,7 @@ export function ResultGroups({ results, s, locale, eras }: { results: SearchResu
     <div className="flex flex-col gap-8">
       {groupResults(results).map((g) => (
         <section key={g.kind} aria-labelledby={`g-${g.kind}`}>
-          <h3 id={`g-${g.kind}`} className="mb-3 font-head text-xl">
+          <h3 id={`g-${g.kind}`} className="mb-3 font-head text-[color:var(--heading)] text-xl">
             {s.kinds[g.kind]} <span className="text-sm font-normal text-brown-600">({g.items.length})</span>
           </h3>
           <ul className="grid gap-3">

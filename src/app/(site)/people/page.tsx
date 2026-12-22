@@ -36,7 +36,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         <div className="mt-6"><EmptyState title={locale === "ml" ? "ഒന്നും കണ്ടെത്തിയില്ല" : "Nothing found"} hint={s.people.emptyHint} /></div>
       ) : groups.map(({ c, list }) => (
         <section key={c} aria-labelledby={`g-${c}`} className="mt-8">
-          <h2 id={`g-${c}`} className="mb-3 font-head text-2xl text-brown">{s.people.cat[c]}</h2>
+          <h2 id={`g-${c}`} className="mb-3 font-head text-[color:var(--heading)] text-2xl">{s.people.cat[c]}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((p) => (
               <li key={p.slug}>

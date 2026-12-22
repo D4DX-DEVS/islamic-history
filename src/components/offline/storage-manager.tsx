@@ -40,7 +40,7 @@ export function StorageManager({ locale }: { locale: Locale }) {
   const total = recs.reduce((n, r) => n + r.bytes, 0);
   return (
     <section aria-labelledby="offline-storage" className="rounded-2xl border border-cream-300 bg-cream-50 p-5">
-      <h2 id="offline-storage" className="mb-3 flex items-center gap-2 font-head text-xl"><HardDrive size={20} aria-hidden /> {s.storageTitle}</h2>
+      <h2 id="offline-storage" className="mb-3 flex items-center gap-2 font-head text-[color:var(--heading)] text-xl"><HardDrive size={20} aria-hidden /> {s.storageTitle}</h2>
       {!supported ? <p className="text-sm text-brown-600">{s.unsupported}</p> : (
         <div className="grid gap-4">
           {usage ? (

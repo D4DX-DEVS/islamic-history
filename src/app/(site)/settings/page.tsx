@@ -26,9 +26,9 @@ export default async function SettingsPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-3xl pb-16">
-        <h1 className="mb-4 font-head text-4xl">{s.settings.title}</h1>
+        <h1 className="mb-4 font-head text-[color:var(--heading)] text-4xl">{s.settings.title}</h1>
         <Card className="mb-5 p-5">
-          <h2 className="mb-2 font-head text-xl">{a.settings.guestTitle}</h2>
+          <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl">{a.settings.guestTitle}</h2>
           <p className="mb-4 text-sm leading-7 text-brown-600">{a.settings.guestBody}</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="sm"><Link href="/sign-in?next=/settings">{a.signInShort}</Link></Button>
@@ -43,7 +43,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-5 pb-16">
-      <h1 className="font-head text-4xl">{s.settings.title}</h1>
+      <h1 className="font-head text-[color:var(--heading)] text-4xl">{s.settings.title}</h1>
       <ProfileForm a={a} initial={{ name: user.name ?? "" }} email={user.email} phone={user.phone} />
       <ReaderSettingsForm a={a} initial={parseSettings(user.settings)} />
       <PushSettings locale={locale} vapidPublicKey={vapidPublicKey} signedIn />

@@ -15,13 +15,13 @@ export default async function PrivacyPage() {
         <Badge tone="danger">DRAFT</Badge>
         <span className="text-sm text-brown-600">{s.updated}</span>
       </div>
-      <h1 className="mb-4 font-head text-4xl">{s.title}</h1>
+      <h1 className="mb-4 font-head text-[color:var(--heading)] text-4xl">{s.title}</h1>
       <p role="note" className="mb-6 rounded-xl border border-[#E4B0A6] bg-[#FBEAE6] p-4 font-semibold leading-7">{s.draft}</p>
       <p className="mb-8 text-lg leading-9">{s.intent}</p>
       <div className="grid gap-6">
         {s.sections.map((sec, i) => (
           <section key={sec.h}>
-            <h2 className="mb-2 font-head text-2xl">{i + 1}. {sec.h}</h2>
+            <h2 className="mb-2 font-head text-[color:var(--heading)] text-2xl">{i + 1}. {sec.h}</h2>
             <p className="leading-8">{sec.p}</p>
           </section>
         ))}

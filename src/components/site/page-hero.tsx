@@ -34,7 +34,7 @@ export function PageHero({ eyebrow, title, subtitle, children, compact = false }
 export function SectionHeading({ title, action, caps = false }: { title: string; action?: React.ReactNode; caps?: boolean }) {
   return (
     <div className="mb-4 mt-11 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className={cn("font-head text-brown", caps ? "text-xl uppercase leading-tight sm:text-[22px] [html[lang=en]_&]:tracking-wide" : "text-[28px]")}>{title}</h2>
+      <h2 className={cn("font-head text-[color:var(--heading)]", caps ? "text-xl uppercase leading-tight sm:text-[22px] [html[lang=en]_&]:tracking-wide" : "text-[28px]")}>{title}</h2>
       {action}
     </div>
   );

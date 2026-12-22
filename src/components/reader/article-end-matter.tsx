@@ -26,7 +26,7 @@ export function ArticleEndMatter({ locale, references, reviewedBy, people, event
         <section aria-labelledby="end-quiz" className={`${box} flex flex-wrap items-center gap-4`}>
           <BookOpenCheck size={28} aria-hidden className="text-[color:var(--brand)]" />
           <div className="min-w-0 flex-1">
-            <h2 id="end-quiz" className="font-head text-lg font-bold">{s.quizTitle}</h2>
+            <h2 id="end-quiz" className="font-head text-[color:var(--heading)] text-lg font-bold">{s.quizTitle}</h2>
             <p className="text-sm text-[color:var(--muted)]">{tr(quiz.title, locale)} · {s.quizHint}</p>
           </div>
           <Link href={`/quizzes/${quiz.slug}`} className="inline-flex min-h-12 items-center rounded-xl bg-[color:var(--brand)] px-5 font-bold text-[color:var(--bg)]">{s.quizStart}</Link>
@@ -34,7 +34,7 @@ export function ArticleEndMatter({ locale, references, reviewedBy, people, event
       )}
 
       <section aria-labelledby="sources-h">
-        <h2 id="sources-h" className="font-head text-xl font-bold text-[color:var(--brand)]">{s.sources}</h2>
+        <h2 id="sources-h" className="font-head text-[color:var(--heading)] text-xl font-bold">{s.sources}</h2>
         {references.length > 0 ? (
           <ol className="mt-3 list-decimal ps-6 text-[15px] leading-relaxed">
             {references.map((r) => (
@@ -54,7 +54,7 @@ export function ArticleEndMatter({ locale, references, reviewedBy, people, event
 
       {groups.some(([, l]) => l.length > 0) && (
         <section aria-labelledby="related-h">
-          <h2 id="related-h" className="font-head text-xl font-bold text-[color:var(--brand)]">{s.related}</h2>
+          <h2 id="related-h" className="font-head text-[color:var(--heading)] text-xl font-bold">{s.related}</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
             {groups.filter(([, l]) => l.length > 0).map(([label, list]) => (
               <div key={label} className={box}>

@@ -70,7 +70,7 @@ export default async function EraPage({ params }: P) {
         )}
       </section>
 
-      <DownloadPackage kind="era" slug={slug} title={tr(era.name, locale)} articleSlugs={articles.map((a) => a.slug)} audioUrls={articles.flatMap((a) => (a.audioUrl ? [a.audioUrl] : []))} locale={locale} />
+      <div className="mt-4"><DownloadPackage kind="era" slug={slug} title={tr(era.name, locale)} articleSlugs={articles.map((a) => a.slug)} audioUrls={articles.flatMap((a) => (a.audioUrl ? [a.audioUrl] : []))} locale={locale} /></div>
       {articles.some((a) => a.audioUrl) && <div className="mt-4"><AudioPlayer title={tr(era.name, locale)} locale={locale} playlist={articles.filter((a) => a.audioUrl).map((a) => ({ slug: a.slug, title: tr(a.title, locale), audioUrl: a.audioUrl! }))} /></div>}
 
       <section>

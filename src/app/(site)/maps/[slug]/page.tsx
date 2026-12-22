@@ -38,7 +38,7 @@ export default async function MapPage({ params }: P) {
     <article className="pb-8">
       <Link href="/maps" className="text-sm font-semibold text-brown-500 underline">← {s.maps.back}</Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="font-head text-3xl text-brown sm:text-[38px]">{tr(m.name, locale)}</h1>
+        <h1 className="font-head text-[color:var(--heading)] text-3xl sm:text-[38px]">{tr(m.name, locale)}</h1>
         {era && <Badge tone="brand">{tr(era.name, locale)}</Badge>}
       </div>
       <p className="mt-3 rounded-card border border-cream-300 bg-cream-100 p-3 text-sm text-brown-600" role="note">{s.maps.honest}</p>
@@ -56,7 +56,7 @@ export default async function MapPage({ params }: P) {
         </ul>
         {routes.length > 0 && (
           <>
-            <h3 className="mb-2 mt-6 font-head text-xl">{s.maps.routes}</h3>
+            <h3 className="mb-2 mt-6 font-head text-[color:var(--heading)] text-xl">{s.maps.routes}</h3>
             <ul className="list-disc pl-6">{routes.map((r) => <li key={r.name}>{r.name}</li>)}</ul>
           </>
         )}

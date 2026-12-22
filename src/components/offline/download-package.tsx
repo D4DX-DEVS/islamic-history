@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { DownloadCloud } from "lucide-react";
+import { Download, DownloadCloud } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
 import { S } from "@/i18n/strings-offline";
 import type { Locale } from "@/i18n/messages";
@@ -9,6 +9,7 @@ import { browserSaveData, useOfflineDownloadsFlag } from "@/lib/offline/flags";
 import { estimateTotal, formatBytes, withExpectedImages, type Estimate } from "@/lib/offline/size-estimate";
 
 const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-brown bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900 disabled:opacity-60";
+const iconBtn = "inline-grid size-12 place-items-center rounded-xl bg-brown text-amber-soft hover:bg-brown-900";
 
 type Phase = "idle" | "estimating" | "ready" | "downloading";
 
@@ -82,6 +83,8 @@ export function DownloadPackage(props: { kind: "era" | "path"; slug: string; tit
             <span className="text-sm font-semibold">{s.dlSaved}</span>
             <button type="button" className={btn} onClick={async () => { await removeRecord(id).catch(() => {}); setSaved(false); toast(s.removedToast); }}>{s.dlRemove}</button>
           </>
+        ) : kind === "era" ? (
+          <button type="button" className={iconBtn} onClick={estimate} aria-label={label} title={label}><Download size={22} aria-hidden /></button>
         ) : (
           <button type="button" className={btn} onClick={estimate}><DownloadCloud size={16} aria-hidden /> {label}</button>
         )}

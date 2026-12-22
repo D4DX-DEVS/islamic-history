@@ -53,7 +53,7 @@ export default async function BookPage({ params }: P) {
       </header>
 
       <section aria-labelledby="contents" className="mt-8">
-        <h2 id="contents" className="font-head text-2xl font-bold text-brown">{s.contents}</h2>
+        <h2 id="contents" className="font-head text-[color:var(--heading)] text-2xl font-bold">{s.contents}</h2>
         <ol className="mt-4 grid list-none grid-cols-1 items-start gap-4 p-0 lg:grid-cols-2">
           {b.intro && (
             <li>

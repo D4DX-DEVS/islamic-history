@@ -54,7 +54,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="pb-16">
-      <h1 className="mb-5 font-head text-4xl">{s.title}</h1>
+      <h1 className="mb-5 font-head text-[color:var(--heading)] text-4xl">{s.title}</h1>
       <SearchFilters s={s} locale={locale} eras={eras} q={q} kind={kind} selectedEras={selectedEras} length={length} results={resultsNode} />
 
       <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -63,7 +63,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </Card>
         {popular.length > 0 && (
           <Card className="p-5">
-            <h2 className="mb-2 font-head text-xl">{t.popular}</h2>
+            <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl">{t.popular}</h2>
             <ul className="flex flex-wrap gap-2">
               {popular.map((p) => (
                 <li key={p}>

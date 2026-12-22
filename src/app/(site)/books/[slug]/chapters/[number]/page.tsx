@@ -61,7 +61,7 @@ export default async function BookChapterPage({ params }: P) {
           {c.description && <BookText text={c.description} notes={notes} footnoteLabel={s.footnote} />}
           {c.subheadings.map((h) => (
             <section key={h.id} aria-labelledby={`sh-${h.id}`} className="mt-10">
-              <h2 id={`sh-${h.id}`} className="mb-4 scroll-mt-24 font-head text-[1.45em] font-bold leading-snug text-brown">{tr(h.heading, locale)}</h2>
+              <h2 id={`sh-${h.id}`} className="mb-4 scroll-mt-24 font-head text-[color:var(--heading)] text-[1.45em] font-bold leading-snug">{tr(h.heading, locale)}</h2>
               <BookText text={h.body} notes={notes} footnoteLabel={s.footnote} />
             </section>
           ))}

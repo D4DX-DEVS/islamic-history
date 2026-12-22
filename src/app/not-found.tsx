@@ -20,7 +20,7 @@ export default async function NotFound() {
       <main id="main" className="mx-auto flex max-w-[640px] flex-col items-center gap-4 px-4 py-20 text-center">
         <SearchX size={44} className="text-brown-500" aria-hidden />
         <p className="font-ui text-sm font-semibold tracking-widest text-brown-500">404</p>
-        <h1 className="font-head text-3xl text-brown">{t.title}</h1>
+        <h1 className="font-head text-[color:var(--heading)] text-3xl">{t.title}</h1>
         <p className="text-brown-600">{t.body}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
           <Link href="/" className="inline-flex min-h-12 items-center rounded-xl bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{t.home}</Link>

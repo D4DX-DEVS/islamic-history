@@ -26,7 +26,7 @@ export function HomeSection({ id, title, action, children, className }: { id: st
   return (
     <section aria-labelledby={id} className={className ?? "mt-9"}>
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 id={id} className="font-head text-[22px] font-bold leading-tight text-[#5A1E14] sm:text-2xl">{title}</h2>
+        <h2 id={id} className="font-head text-[color:var(--heading)] text-[22px] font-bold leading-tight sm:text-2xl">{title}</h2>
         {action}
       </div>
       {children}

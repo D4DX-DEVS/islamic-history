@@ -39,7 +39,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <div className="mb-2 flex justify-center">
             <Logo name={t.appName} />
           </div>
-          <h1 className="mb-5 text-center font-head text-xl leading-tight">{s.signIn.title}</h1>
+          <h1 className="mb-5 text-center font-head text-[color:var(--heading)] text-xl leading-tight">{s.signIn.title}</h1>
           <SignInPanel s={s.signIn} a={s.acct} flags={flags} next={next} />
         </div>
       </div>

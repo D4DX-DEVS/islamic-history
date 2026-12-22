@@ -55,7 +55,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Chip href={href({ m: offset - 1, day: 0 })}>← {s.cal.prev}</Chip>
         <div className="text-center">
-          <h2 className="font-head text-2xl text-brown" aria-live="polite">{monthName} {month.year} {S[locale].ah}</h2>
+          <h2 className="font-head text-[color:var(--heading)] text-2xl" aria-live="polite">{monthName} {month.year} {S[locale].ah}</h2>
           <p className="text-sm text-brown-600">{greg.format(first)} – {greg.format(last)}</p>
         </div>
         <Chip href={href({ m: offset + 1, day: 0 })}>{s.cal.next} →</Chip>
@@ -92,14 +92,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       </Card>
 
       <section aria-live="polite" className="mt-6">
-        <h2 className="font-head text-2xl text-brown">{s.cal.eventsOn}{selectedEvents ? `: ${selected} ${monthName}` : ""}</h2>
+        <h2 className="font-head text-[color:var(--heading)] text-2xl">{s.cal.eventsOn}{selectedEvents ? `: ${selected} ${monthName}` : ""}</h2>
         {selectedEvents === null ? <p className="mt-2 text-brown-600">{s.cal.pick}</p>
           : selectedEvents.length === 0 ? <p className="mt-2 text-brown-600">{s.cal.none}</p>
           : <div className="mt-3"><LinkChips items={selectedEvents.map((e) => ({ href: `/events/${e.slug}`, label: `${tr(e.name, locale)}${e.yearHijri != null ? ` (${e.yearHijri} ${s.ah})` : ""}` }))} /></div>}
       </section>
 
       <nav aria-label={s.cal.adj} className="mt-8">
-        <h2 className="font-head text-xl text-brown">{s.cal.adj}</h2>
+        <h2 className="font-head text-[color:var(--heading)] text-xl">{s.cal.adj}</h2>
         <p className="mb-2 text-sm text-brown-600">{s.cal.adjHint}</p>
         <ul className="flex flex-wrap gap-2">
           {[-2, -1, 0, 1, 2].map((a) => (

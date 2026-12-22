@@ -73,7 +73,7 @@ export function VolumePanel({ number, book, locale }: { number: number; book: Bo
             <span className="rounded-full bg-brown px-3 py-1 text-amber-soft">{s.volume(number)}</span>
             {s.chapters(book.chapterCount)}
           </p>
-          <h2 id={`volume-${number}-title`} className="mt-2 font-head text-2xl font-bold leading-snug text-brown">
+          <h2 id={`volume-${number}-title`} className="mt-2 font-head text-[color:var(--heading)] text-2xl font-bold leading-snug">
             <Link href={base} className={cn("rounded hover:underline", focus)}>{tr(book.title, locale)}</Link>
           </h2>
           {book.author && <p className="text-sm font-semibold text-brown-500">{s.by}: {tr(book.author, locale)}</p>}

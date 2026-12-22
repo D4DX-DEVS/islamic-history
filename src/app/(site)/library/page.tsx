@@ -68,7 +68,7 @@ export default async function LibraryPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="mb-4 font-head text-4xl">{s.title}</h1>
+      <h1 className="mb-4 font-head text-[color:var(--heading)] text-4xl">{s.title}</h1>
       {!user && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber/60 bg-amber-pale/40 p-4">
           <p className="max-w-3xl text-sm leading-7">{u.lib.guestNote}</p>

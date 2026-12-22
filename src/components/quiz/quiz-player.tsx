@@ -73,7 +73,7 @@ export function QuizPlayer({ quiz, locale, signedIn = false }: { quiz: Quiz; loc
         <div className="h-full bg-amber transition-[width]" style={{ width: `${((index + (checked ? 1 : 0)) / total) * 100}%` }} />
       </div>
 
-      <h2 ref={headingRef} tabIndex={-1} className="font-head text-2xl font-bold leading-snug text-brown outline-none">{tr(q.prompt, locale)}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="font-head text-[color:var(--heading)] text-2xl font-bold leading-snug outline-none">{tr(q.prompt, locale)}</h2>
 
       {q.type === "MCQ" && <McqView {...common} q={q} />}
       {q.type === "TRUE_FALSE" && <TrueFalseView {...common} q={q} />}

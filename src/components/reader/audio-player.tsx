@@ -104,7 +104,7 @@ export function AudioPlayer({ src: srcProp, title: titleProp, locale, playlist }
 
   return (
     <section aria-label={s.audio} className="flex flex-col gap-3 rounded-2xl border border-[color:var(--line)] bg-[color:var(--card)] p-4">
-      <h2 className="flex items-center gap-2 font-head text-base font-bold"><Headphones size={18} aria-hidden /> {s.audio}</h2>
+      <h2 className="flex items-center gap-2 font-head text-[color:var(--heading)] text-base font-bold"><Headphones size={18} aria-hidden /> {s.audio}</h2>
       {list && <p className="text-sm font-semibold" aria-live="polite">{o.playlist} · {o.nowPlaying(idx + 1, list.length, title)}</p>}
       <audio ref={ref} controls preload="none" src={src} className="w-full" onEnded={() => { if (hasNext) go(1); }}>{s.audioUnsupported}</audio>
       <div className="flex flex-wrap items-center gap-3">

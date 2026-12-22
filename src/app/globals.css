@@ -1,9 +1,9 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 /* The one banner gradient: home hero, page banners, reader strip, sign-in / sign-up panels. */
 @layer utilities { .bg-banner { background-image:linear-gradient(to bottom right, #4A2415, #6E3A18, #B06A26); } }
-:root { --bg:#FDF3DF; --card:#FFF9EC; --line:#EBD3A6; --ink:#2A1A10; --accent:#E59A33; --brand:#3A2214; --muted:#6A4A32; }
+:root { --bg:#FDF3DF; --card:#FFF9EC; --line:#EBD3A6; --ink:#2A1A10; --accent:#E59A33; --brand:#3A2214; --heading:#5A1E14; --muted:#6A4A32; }
 [data-theme="sepia"] { --bg:#F4ECD8; --card:#FBF5E6; --ink:#3B2F1E; }
-[data-theme="dark"] { --bg:#1B120C; --card:#26180F; --line:#4A3322; --ink:#F3E6CC; --brand:#FFD58A; --muted:#C9AE85; }
+[data-theme="dark"] { --bg:#1B120C; --card:#26180F; --line:#4A3322; --ink:#F3E6CC; --brand:#FFD58A; --heading:#FFD58A; --muted:#C9AE85; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body),var(--font-ar),'Noto Serif Malayalam',serif; }
 .arabic { font-family:var(--font-ar),Amiri,serif; direction:rtl; text-align:right; font-size:1.35em; line-height:2.1; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }

@@ -24,7 +24,7 @@ export function WelcomeStepper({ locale }: { locale: Locale }) {
         ))}
       </div>
       <div className="flex min-h-[170px] flex-col items-center justify-center gap-3 text-center" aria-live="polite">
-        <h1 className="font-head text-3xl leading-snug">{step.title}</h1>
+        <h1 className="font-head text-[color:var(--heading)] text-3xl leading-snug">{step.title}</h1>
         <p className="leading-8 text-brown-600">{step.desc}</p>
       </div>
       {last ? (

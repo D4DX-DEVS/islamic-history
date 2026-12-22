@@ -34,7 +34,7 @@ export default async function GlossaryPage() {
           </nav>
           {groups.map((g) => (
             <section key={g.letter} id={`letter-${g.letter}`} className="mt-8 scroll-mt-24">
-              <h2 className="font-head text-2xl text-brown-500">{g.letter}</h2>
+              <h2 className="font-head text-[color:var(--heading)] text-2xl">{g.letter}</h2>
               <dl className="mt-2 space-y-3">
                 {g.items.map((t) => (
                   <div key={t.slug} id={t.slug} className="scroll-mt-24 rounded-card border border-cream-300 bg-cream-50 p-4">

@@ -75,7 +75,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
       <div className="flex flex-col gap-8 px-4 py-8 sm:px-8 lg:flex-row lg:gap-12">
         {headings.length > 0 && (
           <nav aria-label={s.tocNav} className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:w-64 lg:shrink-0 lg:self-start lg:overflow-auto">
-            <h2 className="mb-2 font-head text-base font-bold">{s.toc}</h2>
+            <h2 className="mb-2 font-head text-[color:var(--heading)] text-base font-bold">{s.toc}</h2>
             <ol className="flex flex-col text-[15px]">
               {headings.map((h) => (
                 <li key={h.id} className={h.level === 3 ? "ps-4" : ""}>
@@ -92,7 +92,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
             <span>{article.readingMinutes} {s.minutes}</span>
             {article.demo && <DemoBadge />}
           </div>
-          <h1 className="my-2 font-head text-[1.9em] font-bold leading-[1.45] text-[color:var(--brand)]">{title}</h1>
+          <h1 className="my-2 font-head text-[color:var(--heading)] text-[1.9em] font-bold leading-[1.45]">{title}</h1>
           <p className="text-[1.05em] text-[color:var(--muted)]">{tr(article.summary, lang)}</p>
           {article.demo && <p className="mt-3 rounded-xl border border-amber bg-amber/15 px-3 py-2 text-[0.8em]">{s.demoNote}</p>}
 
@@ -103,7 +103,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
 
           {article.keyPoints.length > 0 && (
             <aside aria-labelledby="key-summary" className="mb-8 rounded-2xl border border-[color:var(--line)] border-s-4 border-s-[color:var(--accent)] bg-[color:var(--card)] p-5">
-              <h2 id="key-summary" className="font-head text-[1.15em] font-bold">{s.keySummary}</h2>
+              <h2 id="key-summary" className="font-head text-[color:var(--heading)] text-[1.15em] font-bold">{s.keySummary}</h2>
               <ul className="mt-2 list-disc ps-5">
                 {article.keyPoints.slice(0, 5).map((k, i) => <li key={i} className="py-0.5">{tr(k, lang)}</li>)}
               </ul>

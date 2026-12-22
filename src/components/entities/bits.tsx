@@ -15,7 +15,7 @@ const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:o
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 font-head text-2xl text-brown">{title}</h2>
+      <h2 className="mb-3 font-head text-[color:var(--heading)] text-2xl">{title}</h2>
       {children}
     </section>
   );

@@ -22,9 +22,9 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
         switch (b.type) {
           case "heading":
             return b.level === 2 ? (
-              <h2 key={b.id} data-block-id={b.id} id={headingId(b.id)} className="mt-6 scroll-mt-24 font-head text-[1.45em] font-bold leading-snug text-[color:var(--brand)]">{tr(b.text, lang)}</h2>
+              <h2 key={b.id} data-block-id={b.id} id={headingId(b.id)} className="mt-6 scroll-mt-24 font-head text-[color:var(--heading)] text-[1.45em] font-bold leading-snug">{tr(b.text, lang)}</h2>
             ) : (
-              <h3 key={b.id} data-block-id={b.id} id={headingId(b.id)} className="mt-3 scroll-mt-24 font-head text-[1.2em] font-bold leading-snug text-[color:var(--brand)]">{tr(b.text, lang)}</h3>
+              <h3 key={b.id} data-block-id={b.id} id={headingId(b.id)} className="mt-3 scroll-mt-24 font-head text-[color:var(--heading)] text-[1.2em] font-bold leading-snug">{tr(b.text, lang)}</h3>
             );
           case "paragraph":
             return (

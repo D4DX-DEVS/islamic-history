@@ -21,7 +21,7 @@ export function OfflineList() {
   if (urls === null) return null;
   return (
     <section aria-label={S.ml.offlineList} className="mt-6">
-      <h2 className="font-head text-xl">{S.ml.offlineList}</h2>
+      <h2 className="font-head text-[color:var(--heading)] text-xl">{S.ml.offlineList}</h2>
       {urls.length === 0 ? <p className="mt-2 text-sm">{S.ml.offlineListEmpty}</p> : (
         <ul className="mt-2 grid list-none gap-2 p-0">
           {urls.map((u) => (

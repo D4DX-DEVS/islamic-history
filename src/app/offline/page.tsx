@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "ഓഫ്‌ലൈൻ", robots: { in
 export default function OfflinePage() {
   return (
     <main id="main" className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="font-head text-3xl">{S.ml.offlinePageTitle}</h1>
+      <h1 className="font-head text-[color:var(--heading)] text-3xl">{S.ml.offlinePageTitle}</h1>
       <p className="mt-4 leading-8">{S.ml.offlinePageBody}</p>
       <OfflineList />
       <p className="mt-8"><Link href="/" className="inline-flex min-h-12 items-center rounded-xl border-2 border-brown bg-brown px-5 font-bold text-amber-soft hover:bg-brown-900">{S.ml.retry}</Link></p>

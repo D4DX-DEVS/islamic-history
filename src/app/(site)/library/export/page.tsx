@@ -30,11 +30,11 @@ export default async function ExportPage() {
         {items.length > 0 && <PrintButton label={s.exportPrint} />}
       </div>
       <p className="no-print mb-4 text-sm text-brown-600">{s.exportNote}</p>
-      <h1 className="font-head text-3xl">{s.exportHeading}</h1>
+      <h1 className="font-head text-[color:var(--heading)] text-3xl">{s.exportHeading}</h1>
       <p className="mb-6 text-sm text-brown-600">{s.exportDate}: {date.format(new Date())}</p>
       {items.length === 0 ? <p>{s.exportEmpty}</p> : [...groups.entries()].map(([slug, g]) => (
         <section key={slug} className="export-group mb-6">
-          <h2 className="mb-2 font-head text-xl font-bold">{g.title}</h2>
+          <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl font-bold">{g.title}</h2>
           <ul className="grid gap-3">
             {g.rows.map((h) => (
               <li key={h.id} className="export-item rounded-xl border border-cream-300 p-3">

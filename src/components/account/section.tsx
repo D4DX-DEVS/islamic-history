@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 
 export const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <Card className="p-5">
-    <h2 className="mb-4 font-head text-xl">{title}</h2>
+    <h2 className="mb-4 font-head text-[color:var(--heading)] text-xl">{title}</h2>
     <div className="flex flex-col gap-4">{children}</div>
   </Card>
 );
