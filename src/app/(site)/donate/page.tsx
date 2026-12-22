@@ -8,7 +8,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { Card } from "@/components/ui/card";
 import { DonateForm } from "@/components/info/donate-form";
 
-export const metadata: Metadata = { title: "Sadaqah Jariyah" };
+export const metadata: Metadata = { title: "സ്വദഖതുൽ ജാരിയ" };
 
 export default async function DonatePage() {
   if (!(await getFlags()).featureDonations) notFound();

@@ -8,7 +8,7 @@ export function Logo({ name, className }: { name: string; className?: string }) 
         <Moon size={26} strokeWidth={1.8} aria-hidden />
       </span>
       <span className="flex flex-col leading-tight">
-        <span className="font-head text-[21px] font-bold text-brown">{name}</span>
+        <span className="font-head text-[21px] font-bold text-brown max-[359px]:text-[16px]">{name}</span>
         <span className="font-ui text-[11px] font-semibold uppercase tracking-[.16em] text-brown-500">Islamic History</span>
       </span>
     </Link>

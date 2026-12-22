@@ -2,7 +2,7 @@ import { getMessages } from "@/i18n/server";
 import { getAppSettings } from "@/lib/content/settings";
 
 // Layout for the sign-in page: no site header or footer, so the sign-in screen is one focused view (the page itself
-// has "Back to home" and the language switch). The maintenance banner still shows. Route groups do not change paths.
+// has "Back to home"). The maintenance banner still shows. Route groups do not change paths.
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const [{ t, locale }, settings] = await Promise.all([getMessages(), getAppSettings()]);
   const banner = (settings.maintenanceBanner[locale] || settings.maintenanceBanner.ml || settings.maintenanceBanner.en).trim();

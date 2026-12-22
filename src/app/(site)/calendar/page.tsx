@@ -11,7 +11,7 @@ import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "Hijri calendar · ഹിജ്റ കലണ്ടർ", description: "Hijri month calendar with historical events." };
+export const metadata: Metadata = { title: "ഹിജ്റ കലണ്ടർ", description: "ചരിത്ര സംഭവങ്ങളോടു കൂടിയ ഹിജ്റ മാസ കലണ്ടർ." };
 
 type SP = { m?: string; adj?: string; day?: string };
 const int = (v: string | undefined, d = 0) => { const n = parseInt(v ?? "", 10); return Number.isFinite(n) ? n : d; };

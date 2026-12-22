@@ -4,7 +4,7 @@ import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-account";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata: Metadata = { title: "Privacy policy (draft)" };
+export const metadata: Metadata = { title: "സ്വകാര്യതാ നയം (കരട്)" };
 
 export default async function PrivacyPage() {
   const { locale } = await getMessages();

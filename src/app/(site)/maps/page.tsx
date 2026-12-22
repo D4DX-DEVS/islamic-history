@@ -9,7 +9,7 @@ import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "Maps · ഭൂപടങ്ങൾ", description: "Historical places and events on a map." };
+export const metadata: Metadata = { title: "ഭൂപടങ്ങൾ", description: "ചരിത്ര സ്ഥലങ്ങളും സംഭവങ്ങളും ഭൂപടത്തിൽ." };
 
 export default async function MapsPage() {
   if (!(await getFlags()).featureMaps) notFound();

@@ -3,6 +3,7 @@ import { CardHover } from "@/components/ui/card";
 import { tr, type Era } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
 import type { BrowseStrings } from "@/i18n/strings-browse";
+import { EraArt } from "@/components/home/art";
 import { eraDates } from "./format";
 
 // Era card with a computed article count (Era.articleCount in fixtures is not maintained, so callers pass the real count).
@@ -22,7 +23,7 @@ export function EraCard({ era, count, locale, s }: { era: Era; count: number; lo
   );
 }
 
-// Horizontal era card (home "Featured Eras"): order number tile, then the era names and dates. Fixed height so every
+// Horizontal era card (home "Featured Eras"): order number tile, then the era names and dates. A picture fades in on the right. Fixed height so every
 // row lines up; long names truncate, with the full name kept in the link's title.
 export function EraRow({ era, locale, s }: { era: Era; locale: Locale; s: BrowseStrings }) {
   const d = eraDates(era, s.hijriUnit, s.gregUnit);
@@ -30,12 +31,13 @@ export function EraRow({ era, locale, s }: { era: Era; locale: Locale; s: Browse
   const other = locale === "ml" ? era.name.en : era.name.ml;
   return (
     <Link href={`/eras/${era.slug}`} title={name} className="group block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-      <CardHover className="relative flex h-28 items-center gap-4 overflow-hidden px-4 sm:px-5">
+      <CardHover className="relative flex h-28 items-center gap-4 overflow-hidden px-4 shadow-[0_4px_14px_rgba(58,34,20,.06)] sm:px-5">
+        <EraArt slug={era.slug} className="absolute inset-y-0 end-0 h-full w-[46%] opacity-30 lg:opacity-100" />
         <span aria-hidden className="absolute inset-y-0 start-0 w-1 origin-center scale-y-50 bg-amber/70 transition-transform duration-300 group-hover:scale-y-100" />
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brown-500 to-brown-800 font-head text-xl font-bold text-white shadow-[0_6px_14px_rgba(58,34,20,.3)] transition-transform duration-300 group-hover:scale-105">
+        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brown-500 to-brown-800 font-head text-xl font-bold text-white shadow-[0_6px_14px_rgba(58,34,20,.3)] transition-transform duration-300 group-hover:scale-105">
           {String(era.order).padStart(2, "0")}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="relative flex min-w-0 flex-1 flex-col lg:pe-[36%]">
           <span className="truncate font-head text-lg font-bold leading-snug">{name}</span>
           <span className="truncate text-[13px] text-brown-600">{other}</span>
           <span className="mt-1 truncate text-xs font-semibold text-brown-500">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
@@ -54,5 +56,5 @@ export function eraCounts(eras: Era[]): Record<string, number> {
 // `equal`: every row as tall as the tallest card (from two columns up; one column keeps natural heights), so all cards
 // in the grid share one size. Cards must fill their cell (EntityCard does).
 export const CardGrid = ({ children, cols = 3, equal = false }: { children: React.ReactNode; cols?: 2 | 3; equal?: boolean }) => (
-  <ul className={`grid list-none gap-4 p-0 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""} ${equal ? "sm:auto-rows-fr" : ""}`}>{children}</ul>
+  <ul className={`grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""} ${equal ? "sm:auto-rows-fr" : ""}`}>{children}</ul>
 );

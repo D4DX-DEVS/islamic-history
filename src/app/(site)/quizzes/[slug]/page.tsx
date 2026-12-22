@@ -15,7 +15,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [quiz, { locale }] = await Promise.all([getQuiz(slug), getMessages()]);
-  return quiz ? { title: tr(quiz.title, locale) } : { title: "Not found" };
+  return quiz ? { title: tr(quiz.title, locale) } : { title: "കണ്ടെത്തിയില്ല" };
 }
 
 export default async function QuizPage({ params }: Props) {

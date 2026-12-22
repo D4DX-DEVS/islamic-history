@@ -15,7 +15,7 @@ import { AudioPlayer } from "@/components/reader/audio-player";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const [path, { locale }] = await Promise.all([getPath(slug), getMessages()]);
-  if (!path) return { title: "Learning paths" };
+  if (!path) return { title: "പഠന പാതകൾ" };
   return { title: tr(path.title, locale), description: tr(path.description, locale) };
 }
 

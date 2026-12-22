@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, Star } from "lucide-react";
+import { BookOpen, Sparkles, Star } from "lucide-react";
 import { HomeHero } from "@/components/home/home-hero";
 import { SearchBox } from "@/components/site/search-box";
 import { Card } from "@/components/ui/card";
@@ -18,6 +18,14 @@ import { CardGrid, EraRow } from "@/components/browse/era-card";
 import { ContinueReadingCard, FeaturedArticle, OnThisDayCard } from "@/components/home/today-panels";
 import { AudioNote, HomeSection, PathsSection, PeopleSection, QuickAccess, SeeAll, TimelinePreview } from "@/components/home/home-lists";
 
+/** Decorative eight-point star used on the welcome strip. */
+const StarPattern = ({ className }: { className?: string }) => (
+  <svg aria-hidden viewBox="0 0 240 240" fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity=".4" className={className}>
+    <circle cx="120" cy="120" r="112" /><circle cx="120" cy="120" r="42" />
+    {[0, 22.5, 45, 67.5].map((a) => <rect key={a} x="62" y="62" width="116" height="116" transform={`rotate(${a} 120 120)`} />)}
+  </svg>
+);
+
 export default async function Home() {
   const { locale, t } = await getMessages();
   const s = getS(locale);
@@ -33,17 +41,21 @@ export default async function Home() {
   return (
     <>
       <HomeHero eyebrow={s.heroEyebrow} title={s.heroTitle} subtitle={s.heroSub}>
-        <div className="mt-4 max-w-2xl"><SearchBox label={t.common.search} placeholder={s.searchPlaceholder} locale={locale} /></div>
+        <div className="mt-1.5 max-w-[540px]"><SearchBox label={t.common.search} placeholder={s.searchPlaceholder} locale={locale} /></div>
         <QuickAccess s={s} />
       </HomeHero>
 
       {banners.length > 0 && (
-        <section aria-label="Announcements" className="mt-6 space-y-3">
+        <section aria-label={s.welcome} className="mt-5 space-y-3">
           {banners.map((b) => {
             const body = (
-              <Card className="border-amber bg-amber-pale p-4">
-                <b className="font-head text-lg">{tr(b.title, locale)}</b>
-                {b.subtitle && <p className="text-sm">{tr(b.subtitle, locale)}</p>}
+              <Card className="relative flex items-center gap-4 overflow-hidden border-amber-soft bg-gradient-to-r from-amber-pale via-[#FCE6B0] to-[#FFF0CC] px-5 py-4 sm:px-7">
+                <BookOpen aria-hidden size={34} strokeWidth={1.6} className="shrink-0 text-[#C4741A]" />
+                <div className="relative min-w-0">
+                  <b className="font-head text-lg leading-snug sm:text-xl">{tr(b.title, locale)}</b>
+                  {b.subtitle && <p className="text-sm">{tr(b.subtitle, locale)}</p>}
+                </div>
+                <StarPattern className="absolute -end-6 top-1/2 hidden size-40 -translate-y-1/2 text-amber sm:block" />
               </Card>
             );
             return b.href ? <Link key={b.id} href={b.href} className="block">{body}</Link> : <div key={b.id}>{body}</div>;
@@ -51,12 +63,12 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Today: four compact flip cards (ZAAD-size, about 440px wide) in a centred 2 x 2 grid; one column on phones. */}
-      <div className="mx-auto mt-10 grid max-w-[56rem] gap-5 sm:grid-cols-2">
+      {/* Today: four picture cards in a 2 x 2 grid (one column on phones); each still turns over for details and actions. */}
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
         <ContinueReadingCard s={s} locale={locale} signedIn={!!user} item={cont ? { slug: cont.slug, title: tr(cont.title, locale), percent: cont.percent } : null} />
         <OnThisDayCard s={s} locale={locale} hijri={hijri} events={today} />
-        <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} />
-        <FeaturedArticle a={daily} s={s} locale={locale} heading={s.dailyStory} icon={Sparkles} />
+        <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} art="lantern" />
+        <FeaturedArticle a={daily} s={s} locale={locale} heading={s.dailyStory} icon={Sparkles} art="books" />
       </div>
 
       <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>

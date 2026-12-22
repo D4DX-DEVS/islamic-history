@@ -12,7 +12,7 @@ import { FilterChips } from "@/components/browse/filter-chips";
 import { BS } from "@/i18n/strings-books";
 import { listBooks } from "@/lib/books/repo";
 
-export const metadata: Metadata = { title: "Explore", description: "Eras, dynasties, people, events, timeline, glossary and maps." };
+export const metadata: Metadata = { title: "വിഷയങ്ങൾ", description: "കാലഘട്ടങ്ങൾ, രാജവംശങ്ങൾ, വ്യക്തിത്വങ്ങൾ, സംഭവങ്ങൾ, കാലരേഖ, നിഘണ്ടു, ഭൂപടങ്ങൾ." };
 
 // People and events are previewed here (the full lists have their own pages): rendering every card made Explore slow.
 const PREVIEW = 12;

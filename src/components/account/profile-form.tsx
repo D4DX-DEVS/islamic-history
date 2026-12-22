@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { updateProfile } from "@/server/actions/account";
 import type { AcctStrings } from "@/i18n/strings-account";
 import { profileSchema } from "./schemas";
@@ -13,12 +13,13 @@ import { errText, keyText } from "./auth-utils";
 import { FormError, FormNote } from "./form-error";
 import { Section } from "./section";
 
-type V = { name: string; language: "ml" | "en" };
+type V = { name: string };
+const nameSchema = profileSchema.pick({ name: true });
 
 export function ProfileForm({ a, initial, email, phone }: { a: AcctStrings; initial: V; email: string | null; phone: string | null }) {
   const s = a.settings;
   const router = useRouter();
-  const { register, handleSubmit, formState: { errors } } = useForm<V>({ resolver: zodResolver(profileSchema), defaultValues: initial });
+  const { register, handleSubmit, formState: { errors } } = useForm<V>({ resolver: zodResolver(nameSchema), defaultValues: initial });
   const [err, setErr] = React.useState<string>();
   const [ok, setOk] = React.useState(false);
   const [busy, start] = React.useTransition();
@@ -29,7 +30,7 @@ export function ProfileForm({ a, initial, email, phone }: { a: AcctStrings; init
         setErr(undefined);
         setOk(false);
         start(async () => {
-          const r = await updateProfile(v);
+          const r = await updateProfile({ ...v, language: "ml" });
           if (r.ok) {
             setOk(true);
             router.refresh();
@@ -45,12 +46,6 @@ export function ProfileForm({ a, initial, email, phone }: { a: AcctStrings; init
         )}
         <Field label={s.name} htmlFor="pf-name" error={keyText(a, errors.name?.message)}>
           <Input id="pf-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
-        </Field>
-        <Field label={s.language} htmlFor="pf-lang">
-          <Select id="pf-lang" {...register("language")}>
-            <option value="ml">മലയാളം</option>
-            <option value="en">English</option>
-          </Select>
         </Field>
         <FormError>{err}</FormError>
         {ok && <FormNote>{s.saved}</FormNote>}

@@ -3,6 +3,7 @@ import type { Locale } from "./messages";
 
 export const S = {
   ml: {
+    welcome: "അറിയിപ്പുകൾ",
     heroEyebrow: "പ്രീ-ഇസ്‌ലാമിക് അറേബ്യ മുതൽ ആധുനിക കാലം വരെ",
     heroTitle: "ഇസ്‌ലാമിക ചരിത്രം, മലയാളത്തിൽ",
     heroSub: "കാലഘട്ടങ്ങൾ, വ്യക്തിത്വങ്ങൾ, സംഭവങ്ങൾ, സ്ഥലങ്ങൾ. ഓരോ ലേഖനവും ഉറവിടങ്ങൾ സഹിതം, പണ്ഡിതർ പരിശോധിച്ചത്.",
@@ -54,6 +55,7 @@ export const S = {
     loading: "ലോഡ് ചെയ്യുന്നു…",
   },
   en: {
+    welcome: "Announcements",
     heroEyebrow: "From pre-Islamic Arabia to the modern age",
     heroTitle: "Islamic history, fully in Malayalam",
     heroSub: "Eras, people, events and places. Every article with sources, scholar-reviewed.",

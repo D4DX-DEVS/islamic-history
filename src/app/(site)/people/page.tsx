@@ -8,7 +8,7 @@ import { tr, type PersonCategory } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "People · വ്യക്തികൾ", description: "Caliphs, companions, scholars and rulers in Islamic history." };
+export const metadata: Metadata = { title: "വ്യക്തിത്വങ്ങൾ", description: "ഇസ്‌ലാമിക ചരിത്രത്തിലെ ഖലീഫമാർ, സ്വഹാബികൾ, പണ്ഡിതർ, ഭരണാധികാരികൾ." };
 
 const CATS: PersonCategory[] = ["PROPHET", "SAHABA", "AHL_BAYT", "CALIPH", "SCHOLAR", "RULER", "SCIENTIST", "KERALA_FIGURE", "OTHER"];
 

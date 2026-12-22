@@ -6,29 +6,31 @@ import { tr, type Article, type HistEvent } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
 import type { BrowseStrings } from "@/i18n/strings-browse";
 import { getLS } from "@/i18n/strings-library";
+import { FeatureArt, type FeatureArtName } from "./art";
 import { FlipCard } from "./flip-card";
 
 // Home "today" panels are two-sided: the front shows the panel name and its one main heading; the back (shown on
 // hover, focus or tap) carries the details and the same actions as before.
 
-// Front face: large icon tile, small panel label, then the main heading.
-function Front({ icon: Icon, label, title, meta }: { icon: LucideIcon; label: string; title: React.ReactNode; meta?: React.ReactNode }) {
+// Front face: outline icon, small panel label and the main heading on the left; a picture on the right.
+function Front({ icon: Icon, label, title, meta, art }: { icon: LucideIcon; label: string; title: React.ReactNode; meta?: React.ReactNode; art: FeatureArtName }) {
   return (
-    <>
-      <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-amber/15 text-brown-500 transition-transform duration-500 group-hover:scale-105">
-        <Icon size={26} strokeWidth={1.7} />
-      </span>
-      <p className="font-ui text-xs font-semibold uppercase tracking-wider text-brown-500">{label}</p>
-      <h2 className="flex max-w-md flex-wrap items-center justify-center gap-2 font-head text-xl font-bold leading-snug">{title}</h2>
-      {meta && <p className="text-sm text-brown-600">{meta}</p>}
-    </>
+    <div className="flex h-full items-center gap-2 py-4 pe-3 ps-5 sm:ps-7">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <Icon aria-hidden size={32} strokeWidth={1.5} className="text-[#C4741A]" />
+        <p className="text-[13px] font-semibold text-brown-500">{label}</p>
+        <h2 className="flex flex-wrap items-center gap-2 font-head text-lg font-bold leading-snug sm:text-[19px]">{title}</h2>
+        {meta && <p className="text-sm text-brown-600">{meta}</p>}
+      </div>
+      <FeatureArt name={art} className="w-[36%] max-w-[190px] shrink-0 self-center" />
+    </div>
   );
 }
 
 // Back face heading row: small icon tile + panel label, light on the brown face.
 const BackTitle = ({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) => (
-  <p className="mb-1 flex items-center gap-3 font-head text-lg text-cream-100">
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-cream-50/15 text-amber-soft"><Icon size={18} strokeWidth={1.9} /></span>
+  <p className="flex items-center gap-2 font-head text-sm text-cream-100">
+    <Icon aria-hidden size={18} strokeWidth={1.9} className="shrink-0 text-amber-soft" />
     {children}
   </p>
 );
@@ -41,7 +43,7 @@ export function ContinueReadingCard({ s, locale, signedIn = false, item = null }
   const t = getLS(locale);
   return (
     <FlipCard
-      front={<Front icon={BookOpen} label={s.continueReading} title={item ? item.title : signedIn ? t.continueNone : t.continueGuest} meta={item ? t.continueProgress(item.percent) : undefined} />}
+      front={<Front art="quran" icon={BookOpen} label={s.continueReading} title={item ? item.title : signedIn ? t.continueNone : t.continueGuest} meta={item ? t.continueProgress(item.percent) : undefined} />}
       back={
         <>
           <BackTitle icon={BookOpen}>{s.continueReading}</BackTitle>
@@ -69,7 +71,7 @@ export function OnThisDayCard({ s, locale, hijri, events }: { s: BrowseStrings; 
   const date = `${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`;
   return (
     <FlipCard
-      front={<Front icon={CalendarDays} label={s.onThisDay} title={date} meta={s.hijriToday} />}
+      front={<Front art="calendar" icon={CalendarDays} label={s.onThisDay} title={date} meta={s.hijriToday} />}
       back={
         <>
           <BackTitle icon={CalendarDays}>{s.onThisDay}</BackTitle>
@@ -95,10 +97,10 @@ export function OnThisDayCard({ s, locale, hijri, events }: { s: BrowseStrings; 
   );
 }
 
-export function FeaturedArticle({ a, s, locale, heading, icon }: { a: Article | null; s: BrowseStrings; locale: Locale; heading: string; icon: LucideIcon }) {
+export function FeaturedArticle({ a, s, locale, heading, icon, art }: { a: Article | null; s: BrowseStrings; locale: Locale; heading: string; icon: LucideIcon; art: FeatureArtName }) {
   return (
     <FlipCard
-      front={<Front icon={icon} label={heading} title={a ? <>{tr(a.title, locale)} {a.demo && <DemoBadge />}</> : s.dailyStoryEmpty} meta={a ? `${a.readingMinutes} ${s.minRead}` : undefined} />}
+      front={<Front art={art} icon={icon} label={heading} title={a ? <>{tr(a.title, locale)} {a.demo && <DemoBadge />}</> : s.dailyStoryEmpty} meta={a ? `${a.readingMinutes} ${s.minRead}` : undefined} />}
       back={
         <>
           <BackTitle icon={icon}>{heading}</BackTitle>
@@ -108,7 +110,7 @@ export function FeaturedArticle({ a, s, locale, heading, icon }: { a: Article | 
                 {tr(a.title, locale)} {a.demo && <DemoBadge />}
               </Link>
               <p className={muted}>{a.readingMinutes} {s.minRead}</p>
-              <p className="line-clamp-4 text-sm leading-relaxed">{tr(a.summary, locale)}</p>
+              <p className="line-clamp-2 text-sm leading-relaxed">{tr(a.summary, locale)}</p>
               <div className="mt-auto pt-2"><Link href={`/articles/${a.slug}`} className={cta}>{s.readMore}</Link></div>
             </>
           ) : (

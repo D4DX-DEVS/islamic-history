@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { PrintButton } from "@/components/library/print-button";
 
-export const metadata: Metadata = { title: "Export highlights & notes", robots: { index: false } };
+export const metadata: Metadata = { title: "ഹൈലൈറ്റുകളും കുറിപ്പുകളും", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function ExportPage() {

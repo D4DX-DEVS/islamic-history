@@ -10,7 +10,7 @@ import { getAppSettings } from "@/lib/content/settings";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "On this day · ചരിത്രത്തിൽ ഈ ദിവസം", description: "Events that happened on today's Hijri date." };
+export const metadata: Metadata = { title: "ചരിത്രത്തിൽ ഈ ദിവസം", description: "ഇന്നത്തെ ഹിജ്റ തീയതിയിൽ നടന്ന സംഭവങ്ങൾ." };
 export const dynamic = "force-dynamic";
 
 export default async function OnThisDayPage() {

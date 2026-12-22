@@ -9,7 +9,7 @@ import { ArticleCard } from "@/components/browse/article-card";
 import { CardGrid } from "@/components/browse/era-card";
 import { FilterChips } from "@/components/browse/filter-chips";
 
-export const metadata: Metadata = { title: "Articles" };
+export const metadata: Metadata = { title: "ലേഖനങ്ങൾ" };
 
 export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ era?: string }> }) {
   const { locale } = await getMessages();

@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/server/session";
 import { SignUpForm } from "@/components/account/sign-up-form";
 import { safeNext } from "@/components/account/auth-utils";
 
-export const metadata: Metadata = { title: "Sign up" };
+export const metadata: Metadata = { title: "സൈൻ അപ്പ്" };
 
 // Create-account page: one centred card on its own (no site header or footer, no sign-in form behind it). The card has
 // the brand band on top, the form below, and links back to sign in, home and guest use.
@@ -61,7 +61,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
 
-        <nav aria-label="Back" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm font-semibold text-brown-600">
+        <nav aria-label="മടങ്ങുക" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm font-semibold text-brown-600">
           <Link href="/" className={`inline-flex min-h-11 items-center gap-2 ${link}`}>
             <ArrowLeft size={16} aria-hidden className="rtl:rotate-180" />
             {locale === "ml" ? "ഹോമിലേക്ക് മടങ്ങുക" : "Back to home"}

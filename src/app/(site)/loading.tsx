@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // Tall enough to fill the window, so the footer stays below the fold and the first thing seen is the top of the page.
 export default function SiteLoading() {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading" className="grid min-h-[110vh] content-start gap-4 pb-16">
+    <div role="status" aria-busy="true" aria-label="ലോഡ് ചെയ്യുന്നു" className="grid min-h-[110vh] content-start gap-4 pb-16">
       <Skeleton className="h-10 w-2/3" />
       <Skeleton className="h-44" />
       <div className="grid gap-4 sm:grid-cols-2">

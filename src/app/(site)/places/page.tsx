@@ -7,7 +7,7 @@ import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "Places · സ്ഥലങ്ങൾ", description: "Cities and regions in Islamic history." };
+export const metadata: Metadata = { title: "സ്ഥലങ്ങൾ", description: "ഇസ്‌ലാമിക ചരിത്രത്തിലെ നഗരങ്ങളും പ്രദേശങ്ങളും." };
 
 export default async function PlacesPage() {
   const { locale } = await getMessages();

@@ -19,7 +19,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [a, { locale }] = await Promise.all([getArticle(slug), getMessages()]);
-  if (!a) return { title: "Not found" };
+  if (!a) return { title: "കണ്ടെത്തിയില്ല" };
   const base = baseUrl();
   return buildMetadata({
     title: tr(a.title, locale), description: tr(a.summary, locale), path: `/articles/${slug}`, base, locale, type: "article",

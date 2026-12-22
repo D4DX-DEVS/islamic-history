@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/states";
 import { DemoBadge } from "@/components/content/demo-badge";
 
-export const metadata: Metadata = { title: "Learning paths" };
+export const metadata: Metadata = { title: "പഠന പാതകൾ" };
 
 export default async function PathsPage() {
   const { locale } = await getMessages();

@@ -8,7 +8,7 @@ import { getArticlesBySlugs, listGlossary } from "@/lib/content/repo";
 import { tr } from "@/lib/content/types";
 import { groupByLetter } from "@/components/browse/format";
 
-export const metadata: Metadata = { title: "Glossary" };
+export const metadata: Metadata = { title: "ചരിത്ര നിഘണ്ടു" };
 
 export default async function GlossaryPage() {
   const { locale } = await getMessages();

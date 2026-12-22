@@ -8,7 +8,7 @@ import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "Events · സംഭവങ്ങൾ", description: "Key events in Islamic history with Hijri and Gregorian dates." };
+export const metadata: Metadata = { title: "സംഭവങ്ങൾ", description: "ഹിജ്റ, ഗ്രിഗോറിയൻ തീയതികളോടെ ഇസ്‌ലാമിക ചരിത്രത്തിലെ പ്രധാന സംഭവങ്ങൾ." };
 
 export default async function EventsPage() {
   const { locale } = await getMessages();

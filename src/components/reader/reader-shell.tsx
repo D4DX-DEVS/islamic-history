@@ -6,7 +6,6 @@ import { S } from "@/i18n/strings-reader";
 import type { Locale } from "@/i18n/messages";
 import { tr, type Block, type L10n } from "@/lib/content/types";
 import { DEFAULT_SETTINGS, FONT_SIZES, LINE_HEIGHTS, fontFamilyFor, loadSettings, saveSettings, type ReaderSettings } from "@/lib/reader-settings";
-import { cn } from "@/lib/utils";
 import { ArticleActions } from "./article-actions";
 import { ArticleBody, headingId, type EntityMap } from "./article-body";
 import { AudioPlayer } from "./audio-player";
@@ -21,11 +20,11 @@ export type ReaderArticle = {
   slug?: string; title: L10n; summary: L10n; keyPoints: L10n[]; body: Block[]; readingMinutes: number; audioUrl?: string; demo?: boolean; kicker: L10n;
 };
 
-/** Client wrapper: theme (data-theme), typography, progress bar, language toggle. Server-rendered end matter comes in as children. */
+/** Client wrapper: theme (data-theme), typography, progress bar. Server-rendered end matter comes in as children. */
 export function ReaderShell({ locale, article, glossary, entities, children }: { locale: Locale; article: ReaderArticle; glossary: GlossaryMap; entities: EntityMap; children?: React.ReactNode }) {
   const s = S[locale].reader;
   const [settings, setSettings] = useState<ReaderSettings>(DEFAULT_SETTINGS);
-  const [lang, setLang] = useState<Locale>(locale);
+  const lang = locale; // Malayalam only: the article body follows the site language
   const [showControls, setShowControls] = useState(false);
   const [progress, setProgress] = useState(0);
   const articleRef = useRef<HTMLElement>(null);
@@ -57,7 +56,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
   };
 
   return (
-    <HighlightsProvider slug={article.slug} locale={locale} lang={lang} onRequestLang={setLang}>
+    <HighlightsProvider slug={article.slug} locale={locale} lang={lang}>
     <div data-theme={settings.theme} className="rounded-[28px] border border-[color:var(--line)] bg-[color:var(--bg)] text-[color:var(--ink)]">
       <div role="progressbar" aria-label={s.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="fixed inset-x-0 top-0 z-40 h-1 bg-transparent">
         <div className="h-full bg-amber transition-[width] duration-100" style={{ width: `${progress}%` }} />
@@ -66,12 +65,6 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
       <div className="h-14 rounded-t-[28px] bg-gradient-to-br from-[#4A2E3A] via-[#8F5410] to-[#E8A040] sm:h-40" aria-hidden />
 
       <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
-        <div role="group" aria-label={s.bodyLang} className="flex shrink-0 overflow-hidden rounded-full border border-[color:var(--line)] text-[13px] sm:text-sm">
-          {(["ml", "en"] as const).map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
-              className={cn("min-h-9 px-3 font-bold sm:min-h-11 sm:px-4", lang === l ? "bg-amber text-ink" : "hover:bg-amber/20")}>{l === "ml" ? "മലയാളം" : "EN"}</button>
-          ))}
-        </div>
         <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}
           className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] px-3 text-[13px] font-bold hover:bg-amber/20 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
           <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span className="truncate">{s.controls}</span>

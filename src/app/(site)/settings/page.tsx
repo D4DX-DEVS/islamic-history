@@ -5,17 +5,15 @@ import { S } from "@/i18n/strings-account";
 import { getCurrentUser } from "@/server/session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { LanguageSwitcher } from "@/components/account/language-switcher";
 import { ProfileForm } from "@/components/account/profile-form";
 import { ReaderSettingsForm } from "@/components/account/reader-settings-form";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccount } from "@/components/account/delete-account";
-import { Section } from "@/components/account/section";
 import { parseSettings } from "@/components/account/settings-defaults";
 import { StorageManager } from "@/components/offline/storage-manager";
 import { PushSettings } from "@/components/notifications/push-settings";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "ക്രമീകരണങ്ങൾ" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
@@ -37,10 +35,6 @@ export default async function SettingsPage() {
             <Button asChild size="sm" variant="outline"><Link href="/sign-up?next=/settings">{a.signUpShort}</Link></Button>
           </div>
         </Card>
-        <Section title={s.settings.language}>
-          <LanguageSwitcher current={locale} label={s.settings.language} />
-          <p className="text-xs text-brown-600">{a.settings.guestLocal}</p>
-        </Section>
         <PushSettings locale={locale} vapidPublicKey={vapidPublicKey} signedIn={false} />
         <StorageManager locale={locale} />
       </div>
@@ -50,7 +44,7 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-5 pb-16">
       <h1 className="font-head text-4xl">{s.settings.title}</h1>
-      <ProfileForm a={a} initial={{ name: user.name ?? "", language: user.language }} email={user.email} phone={user.phone} />
+      <ProfileForm a={a} initial={{ name: user.name ?? "" }} email={user.email} phone={user.phone} />
       <ReaderSettingsForm a={a} initial={parseSettings(user.settings)} />
       <PushSettings locale={locale} vapidPublicKey={vapidPublicKey} signedIn />
       <StorageManager locale={locale} />

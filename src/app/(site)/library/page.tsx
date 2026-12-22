@@ -16,7 +16,7 @@ import { EmptyState } from "@/components/ui/states";
 import { LibraryTabs } from "@/components/library/library-tabs";
 import { BookmarkList } from "@/components/library/bookmark-list";
 
-export const metadata: Metadata = { title: "My Library" };
+export const metadata: Metadata = { title: "എന്റെ ലൈബ്രറി" };
 export const dynamic = "force-dynamic";
 
 export default async function LibraryPage() {

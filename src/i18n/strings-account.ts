@@ -410,6 +410,15 @@ const acctEn = {
   cancel: "Cancel",
   signInShort: "Sign in",
   signUpShort: "Sign up",
+  signInChoice: {
+    button: "Login / Register",
+    open: "Choose how to sign in",
+    title: "Sign in as",
+    admin: "Admin",
+    adminHint: "CMS team login",
+    user: "User",
+    userHint: "Reader account",
+  },
   keys: {
     password_short: "Password must be at least 10 characters",
     password_long: "Password must be at most 128 characters",
@@ -545,6 +554,15 @@ const acctMl: typeof acctEn = {
   cancel: "റദ്ദാക്കുക",
   signInShort: "സൈൻ ഇൻ",
   signUpShort: "സൈൻ അപ്പ്",
+  signInChoice: {
+    button: "ലോഗിൻ / രജിസ്റ്റർ",
+    open: "എങ്ങനെ സൈൻ ഇൻ ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക",
+    title: "ഇങ്ങനെ സൈൻ ഇൻ ചെയ്യുക",
+    admin: "അഡ്മിൻ",
+    adminHint: "CMS ടീം ലോഗിൻ",
+    user: "ഉപയോക്താവ്",
+    userHint: "വായനക്കാരുടെ അക്കൗണ്ട്",
+  },
   keys: {
     password_short: "പാസ്‌വേഡിന് കുറഞ്ഞത് 10 അക്ഷരം വേണം",
     password_long: "പാസ്‌വേഡ് 128 അക്ഷരത്തിൽ കൂടരുത്",

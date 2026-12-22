@@ -15,7 +15,7 @@ import { ResultGroups } from "@/components/search/result-groups";
 import { RecentSearches } from "@/components/search/recent-searches";
 import { parseSearchParams } from "@/components/search/group";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = { title: "തിരയുക" };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale } = await getMessages();

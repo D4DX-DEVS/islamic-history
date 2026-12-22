@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ContactForm } from "@/components/info/contact-form";
 
-export const metadata: Metadata = { title: "About, sources and review process" };
+export const metadata: Metadata = { title: "ഞങ്ങളുടെ ഉറവിടങ്ങളും പരിശോധനാ രീതിയും" };
 
 export default async function AboutPage() {
   const { locale } = await getMessages();

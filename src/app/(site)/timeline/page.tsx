@@ -8,7 +8,7 @@ import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
-export const metadata: Metadata = { title: "Timeline · സമയരേഖ", description: "Events in Hijri year order with Hijri and Gregorian dates." };
+export const metadata: Metadata = { title: "കാലരേഖ", description: "ഹിജ്റ, ഗ്രിഗോറിയൻ വർഷങ്ങളിൽ സംഭവങ്ങളുടെ ക്രമം." };
 
 type SP = { era?: string; type?: string; region?: string };
 

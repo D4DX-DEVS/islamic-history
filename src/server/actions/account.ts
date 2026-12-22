@@ -1,6 +1,5 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { signOut } from "@/auth";
 import { db } from "@/lib/db";
@@ -19,7 +18,6 @@ export async function updateProfile(input: unknown): Promise<Res> {
   const p = profileSchema.safeParse(input);
   if (!p.success) return { ok: false, code: "INVALID" };
   await db.user.update({ where: { id: u.id }, data: { name: p.data.name, language: p.data.language } });
-  (await cookies()).set("lang", p.data.language, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
   return { ok: true };
 }

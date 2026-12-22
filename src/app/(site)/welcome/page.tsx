@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getMessages } from "@/i18n/server";
 import { WelcomeStepper } from "@/components/account/welcome-stepper";
 
-export const metadata: Metadata = { title: "Welcome" };
+export const metadata: Metadata = { title: "സ്വാഗതം" };
 
 export default async function WelcomePage() {
   const { locale } = await getMessages();
