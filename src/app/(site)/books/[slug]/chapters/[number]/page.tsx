@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { BookText } from "@/components/books/book-text";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
-import { getBookChapter } from "@/lib/books/repo";
+import { getBook, getBookChapter } from "@/lib/books/repo";
 import { getChapterLinks } from "@/lib/books/links";
 import { RelatedContent } from "@/components/books/related-links";
 import { ChapterToc, ReadingProgress, RememberPlace } from "@/components/books/chapter-reader";
+import { ReaderBar } from "@/components/books/reader-bar";
+import { S as RS } from "@/i18n/strings-reader";
+import { bookLabel, readerPlaces } from "@/lib/books/places";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
 import { baseUrl } from "@/lib/seo-server";
@@ -31,8 +34,8 @@ export default async function BookChapterPage({ params }: P) {
   if (!Number.isFinite(n)) notFound();
   const { locale } = await getMessages();
   const s = BS[locale];
-  const [c, related] = await Promise.all([getBookChapter(slug, n), getChapterLinks(slug, n)]);
-  if (!c) notFound();
+  const [book, c, related] = await Promise.all([getBook(slug), getBookChapter(slug, n), getChapterLinks(slug, n)]);
+  if (!book || !c) notFound();
   const notes = Object.fromEntries(c.footnotes.map((f) => [f.number, f.text]));
   const prevHref = c.prev ? `/books/${slug}/chapters/${c.prev.number}` : c.book.hasIntro ? `/books/${slug}/introduction` : null;
   return (
@@ -43,11 +46,18 @@ export default async function BookChapterPage({ params }: P) {
       <header className="mt-4 rounded-[28px] bg-banner px-6 py-8 text-cream sm:px-11">
         <p className="text-sm font-semibold text-amber-soft">{s.chapter(c.number)}</p>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(c.name, locale)}</h1>
-        <p className="mt-2 text-sm text-cream-300">{tr(c.book.title, locale)} · {s.minRead(c.minutes)}</p>
+        <p className="mt-2 text-sm text-cream-300">{bookLabel(slug, tr(c.book.title, locale), locale)} · {s.minRead(c.minutes)}</p>
       </header>
+      <ReaderBar
+        title={bookLabel(slug, tr(book.title, locale), locale)}
+        places={readerPlaces(book, locale)}
+        current={c.number}
+        targetId="book-reading"
+        labels={{ chapters: s.chapterList, close: s.close, smaller: RS[locale].reader.smaller, larger: RS[locale].reader.larger, size: RS[locale].reader.fontSize }}
+      />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div id="book-reading" lang="ml" className="min-w-0 font-ml text-[18px] leading-[2]">
+        <div id="book-reading" lang="ml" className="mx-auto w-full min-w-0 max-w-[760px] font-ml text-[18px] leading-[2]">
           {c.description && <BookText text={c.description} notes={notes} footnoteLabel={s.footnote} />}
           {c.subheadings.map((h) => (
             <section key={h.id} aria-labelledby={`sh-${h.id}`} className="mt-10">
@@ -63,11 +73,13 @@ export default async function BookChapterPage({ params }: P) {
                 <span className="font-head font-bold text-brown">{c.prev ? tr(c.prev.name, locale) : s.intro}</span>
               </Link>
             ) : <span />}
-            {c.next && (
+            {c.next ? (
               <Link href={`/books/${slug}/chapters/${c.next.number}`} className="flex min-h-11 flex-col items-end rounded-card border border-cream-300 bg-cream-50 px-5 py-3 text-end hover:shadow-md">
                 <span className="text-xs font-bold text-brown-500">{s.next} →</span>
                 <span className="font-head font-bold text-brown">{tr(c.next.name, locale)}</span>
               </Link>
+            ) : (
+              <Link href={`/books/${slug}`} className="flex min-h-11 flex-col items-end justify-center rounded-card border border-cream-300 bg-cream-50 px-5 py-3 text-end font-head font-bold text-brown hover:shadow-md">{s.contents}</Link>
             )}
           </nav>
         </div>

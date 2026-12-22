@@ -16,6 +16,10 @@ import {
 import { ArticleCard } from "@/components/browse/article-card";
 import { CardGrid, EraRow } from "@/components/browse/era-card";
 import { ContinueReadingCard, FeaturedArticle, OnThisDayCard } from "@/components/home/today-panels";
+import { VolumeShelf } from "@/components/books/volumes";
+import { BS } from "@/i18n/strings-books";
+import { listBooks } from "@/lib/books/repo";
+import { splitVolumes } from "@/lib/books/volumes";
 import { AudioNote, HomeSection, PathsSection, PeopleSection, QuickAccess, SeeAll, TimelinePreview } from "@/components/home/home-lists";
 
 /** Decorative eight-point star used on the welcome strip. */
@@ -30,10 +34,11 @@ export default async function Home() {
   const { locale, t } = await getMessages();
   const s = getS(locale);
   const hijri = toHijri(new Date(), (await getAppSettings()).hijriAdjustDays);
-  const [banners, eras, featured, daily, today, people, timeline, paths, recent, audioCount] = await Promise.all([
+  const [banners, eras, featured, daily, today, people, timeline, paths, recent, audioCount, books] = await Promise.all([
     listBanners(), listEras(), getFeaturedArticle(), getDailyStory(), getOnThisDay(hijri.month, hijri.day),
-    listPeople(), getTimeline(), listPaths(), getRecentArticles(6), countArticlesWithAudio(),
+    listPeople(), getTimeline(), listPaths(), getRecentArticles(6), countArticlesWithAudio(), listBooks(),
   ]);
+  const { volumes } = splitVolumes(books);
   const user = await getCurrentUser();
   const cont = user ? await getMyContinueReading() : null;
   const featuredEras = (eras.some((e) => e.featured) ? eras.filter((e) => e.featured) : eras).slice(0, 6);
@@ -70,6 +75,12 @@ export default async function Home() {
         <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} art="lantern" />
         <FeaturedArticle a={daily} s={s} locale={locale} heading={s.dailyStory} icon={Sparkles} art="books" />
       </div>
+
+      {volumes.some((v) => v.book) && (
+        <HomeSection id="home-volumes" title={BS[locale].volumes} action={<SeeAll href="/books">{BS[locale].allBooks}</SeeAll>}>
+          <VolumeShelf volumes={volumes} locale={locale} />
+        </HomeSection>
+      )}
 
       <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>
         <CardGrid cols={2}>
