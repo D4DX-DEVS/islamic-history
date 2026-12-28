@@ -4,6 +4,7 @@ import {
   BookA, BookOpen, CalendarDays, Headphones, History, Landmark, Map as MapIcon, MoonStar, Scale, ScrollText, Swords, Telescope, Users, type LucideIcon,
 } from "lucide-react";
 import { Card, CardHover } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/states";
 import { DemoBadge } from "@/components/content/demo-badge";
 import { EntityCard } from "@/components/content/entity-card";
 import { tr, type LearningPath, type Person, type PersonCategory, type TimelineItem } from "@/lib/content/types";
@@ -77,20 +78,22 @@ export function PeopleSection({ people, s, locale }: { people: Person[]; s: Brow
 export function TimelinePreview({ items, s, locale }: { items: TimelineItem[]; s: BrowseStrings; locale: Locale }) {
   return (
     <HomeSection id="home-timeline" title={s.timelinePreview} action={<SeeAll href="/timeline">{s.openTimeline}</SeeAll>}>
-      <Card className="px-5 py-4 shadow-[0_4px_14px_rgba(58,34,20,.06)] sm:px-10">
-        {/* Vertical line with an amber dot per entry. */}
-        <ol className="relative m-0 list-none p-0 before:absolute before:bottom-5 before:start-[6px] before:top-5 before:w-0.5 before:bg-amber/60">
-          {items.map((i) => (
-            <li key={i.slug} className="relative ps-8">
-              <span aria-hidden className="absolute start-0 top-[15px] size-3.5 rounded-full border-[3px] border-amber bg-cream-50" />
-              <Link href={i.href} className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-lg py-1 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-                <b className="min-w-20 text-[#A3480F]">{[i.yearHijri != null && `${i.yearHijri} ${s.hijriUnit}`, i.yearGreg != null && `${i.yearGreg} ${s.gregUnit}`].filter(Boolean).join(" / ")}</b>
-                <span>{tr(i.name, locale)}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </Card>
+      {items.length === 0 ? <EmptyState title={s.noEvents} /> : (
+        <Card className="px-5 py-4 shadow-[0_4px_14px_rgba(58,34,20,.06)] sm:px-10">
+          {/* Vertical line with an amber dot per entry. */}
+          <ol className="relative m-0 list-none p-0 before:absolute before:bottom-5 before:start-[6px] before:top-5 before:w-0.5 before:bg-amber/60">
+            {items.map((i) => (
+              <li key={i.slug} className="relative ps-8">
+                <span aria-hidden className="absolute start-0 top-[15px] size-3.5 rounded-full border-[3px] border-amber bg-cream-50" />
+                <Link href={i.href} className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-lg py-1 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
+                  <b className="min-w-20 text-[#A3480F]">{[i.yearHijri != null && `${i.yearHijri} ${s.hijriUnit}`, i.yearGreg != null && `${i.yearGreg} ${s.gregUnit}`].filter(Boolean).join(" / ")}</b>
+                  <span>{tr(i.name, locale)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
     </HomeSection>
   );
 }

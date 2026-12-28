@@ -51,7 +51,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       </div>
       <p className="mt-4 text-sm text-brown-600" aria-live="polite">{items.length} / {all.length}</p>
       <div className="mt-4">
-        {items.length === 0 ? <EmptyState title={s.timeline.empty} hint={s.timeline.emptyHint} />
+        {items.length === 0 ? <EmptyState title={filtered ? s.timeline.empty : s.none.events} hint={filtered ? s.timeline.emptyHint : undefined} />
           : <TimelineTrack items={items} locale={locale} eraNames={eraNames} />}
       </div>
     </>

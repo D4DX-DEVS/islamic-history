@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, SectionHeading } from "@/components/site/page-hero";
+import { EmptyState } from "@/components/ui/states";
 import { getMessages } from "@/i18n/server";
 import { getFlags } from "@/lib/flags";
 import { getS } from "@/i18n/strings-browse";
@@ -39,9 +40,11 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
 
       <section id="eras" className="scroll-mt-24">
         <SectionHeading title={s.eras} caps />
-        <CardGrid>
-          {eras.map((e) => <li key={e.slug}><EraCard era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>)}
-        </CardGrid>
+        {eras.length === 0 ? <EmptyState title={s.noEras} /> : (
+          <CardGrid>
+            {eras.map((e) => <li key={e.slug}><EraCard era={e} count={counts[e.slug] ?? 0} locale={locale} s={s} /></li>)}
+          </CardGrid>
+        )}
       </section>
 
       <section id="dynasties" className="scroll-mt-24">

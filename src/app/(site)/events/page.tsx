@@ -17,7 +17,7 @@ export default async function EventsPage() {
   return (
     <>
       <PageHero title={s.events.title} subtitle={s.events.sub} />
-      {events.length === 0 ? <div className="mt-6"><EmptyState title={s.timeline.empty} /></div> : (
+      {events.length === 0 ? <div className="mt-6"><EmptyState title={s.none.events} /></div> : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => (
             <li key={e.slug}>

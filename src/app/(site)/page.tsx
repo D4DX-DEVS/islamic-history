@@ -3,6 +3,7 @@ import { BookOpen, Sparkles, Star } from "lucide-react";
 import { HomeHero } from "@/components/home/home-hero";
 import { SearchBox } from "@/components/site/search-box";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/states";
 import { getMessages } from "@/i18n/server";
 import { getS } from "@/i18n/strings-browse";
 import { toHijri } from "@/lib/hijri";
@@ -83,11 +84,13 @@ export default async function Home() {
       )}
 
       <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>
-        <CardGrid cols={2}>
-          {featuredEras.map((e) => (
-            <li key={e.slug}><EraRow era={e} locale={locale} s={s} /></li>
-          ))}
-        </CardGrid>
+        {featuredEras.length === 0 ? <EmptyState title={s.noEras} /> : (
+          <CardGrid cols={2}>
+            {featuredEras.map((e) => (
+              <li key={e.slug}><EraRow era={e} locale={locale} s={s} /></li>
+            ))}
+          </CardGrid>
+        )}
       </HomeSection>
 
       <PeopleSection people={people.slice(0, 6)} s={s} locale={locale} />
@@ -95,11 +98,13 @@ export default async function Home() {
       <PathsSection paths={paths} s={s} locale={locale} />
 
       <HomeSection id="home-recent" title={s.recent} action={<SeeAll href="/articles">{s.allArticles}</SeeAll>}>
-        <CardGrid>
-          {recent.map((a) => (
-            <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} titleOnly /></li>
-          ))}
-        </CardGrid>
+        {recent.length === 0 ? <EmptyState title={s.noArticlesYet} /> : (
+          <CardGrid>
+            {recent.map((a) => (
+              <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} titleOnly /></li>
+            ))}
+          </CardGrid>
+        )}
       </HomeSection>
 
       <AudioNote count={audioCount} s={s} />
