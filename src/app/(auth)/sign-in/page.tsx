@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getMessages } from "@/i18n/server";
+import { messages } from "@/i18n/messages";
 import { S } from "@/i18n/strings-account";
 import { integrations } from "@/lib/env";
 import { getCurrentUser } from "@/server/session";
@@ -11,13 +11,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 
-export const metadata: Metadata = { title: "സൈൻ ഇൻ" };
+export const metadata: Metadata = { title: { absolute: "Sign in · Islamic History" } };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const next = safeNext((await searchParams).next);
   if (await getCurrentUser()) redirect(next);
-  const { t, locale } = await getMessages();
-  const s = S[locale];
+  // The sign-in and sign-up pages are in English; the rest of the public site stays Malayalam.
+  const t = messages.en;
+  const s = S.en;
   const [intro, timeline, , learn] = s.welcome.steps;
   // Server-only read of env flags; only booleans cross to the client.
   const flags = { google: integrations.google, apple: integrations.apple, sms: integrations.sms };
@@ -32,7 +33,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <div className="mb-2 w-full max-w-[380px] lg:absolute lg:start-8 lg:top-3 lg:mb-0 lg:w-auto">
           <Link href="/" className="inline-flex min-h-11 items-center lg:min-h-9 gap-2 rounded-lg text-sm font-semibold text-brown-600 hover:text-brown focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
             <ArrowLeft size={17} aria-hidden className="rtl:rotate-180" />
-            {locale === "ml" ? "ഹോമിലേക്ക് മടങ്ങുക" : "Back to home"}
+            Back to home
           </Link>
         </div>
         <div className="mx-auto w-full max-w-[380px] lg:pt-8">

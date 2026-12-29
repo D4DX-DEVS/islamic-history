@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Moon } from "lucide-react";
-import { getMessages } from "@/i18n/server";
+import { messages } from "@/i18n/messages";
 import { S } from "@/i18n/strings-account";
 import { getCurrentUser } from "@/server/session";
 import { SignUpForm } from "@/components/account/sign-up-form";
 import { safeNext } from "@/components/account/auth-utils";
 
-export const metadata: Metadata = { title: "സൈൻ അപ്പ്" };
+export const metadata: Metadata = { title: { absolute: "Sign up · Islamic History" } };
 
 // Create-account page: one centred card on its own (no site header or footer, no sign-in form behind it). The card has
 // the brand band on top, the form below, and links back to sign in, home and guest use.
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const next = safeNext((await searchParams).next);
   if (await getCurrentUser()) redirect(next);
-  const { t, locale } = await getMessages();
-  const a = S[locale].acct;
+  // The sign-in and sign-up pages are in English; the rest of the public site stays Malayalam.
+  const t = messages.en;
+  const a = S.en.acct;
   const inHref = next === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(next)}`;
   const link = "rounded-lg underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber";
   return (
@@ -61,12 +62,12 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
 
-        <nav aria-label="മടങ്ങുക" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm font-semibold text-brown-600">
+        <nav aria-label="Go back" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm font-semibold text-brown-600">
           <Link href="/" className={`inline-flex min-h-11 items-center gap-2 ${link}`}>
             <ArrowLeft size={16} aria-hidden className="rtl:rotate-180" />
-            {locale === "ml" ? "ഹോമിലേക്ക് മടങ്ങുക" : "Back to home"}
+            Back to home
           </Link>
-          <Link href="/" className={`inline-flex min-h-11 items-center ${link}`}>{S[locale].signIn.guest}</Link>
+          <Link href="/" className={`inline-flex min-h-11 items-center ${link}`}>{S.en.signIn.guest}</Link>
         </nav>
       </div>
     </div>
