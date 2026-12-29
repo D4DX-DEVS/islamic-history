@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Card } from "./card";
 
 // Loading / empty / error states.
@@ -11,8 +12,8 @@ export const LoadingState = ({ label }: { label: string }) => (
 );
 
 export const EmptyState = ({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) => (
-  <Card className="flex flex-col items-center gap-2 p-10 text-center">
-    <Inbox className="text-brown-500" size={32} />
+  <Card className={cn("flex flex-col items-center gap-2 p-10 text-center", !hint && !action && "max-sm:flex-row max-sm:justify-center max-sm:p-3 max-sm:[&>b]:text-[13.5px] max-sm:[&>svg]:size-5")}>
+    <Inbox className="shrink-0 text-brown-500" size={32} />
     <b className="font-head text-lg">{title}</b>
     {hint && <p className="max-w-md text-sm text-brown-600">{hint}</p>}
     {action}

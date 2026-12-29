@@ -61,7 +61,7 @@ export function SearchBox({ placeholder, label, locale }: { placeholder?: string
   const out = shown?.out;
   return (
     <div ref={wrap}>
-      <form action="/search/go" role="search" onSubmit={onSubmit} aria-busy={busy || undefined} className="flex rounded-full bg-cream-50 p-1 shadow-[0_8px_24px_rgba(38,21,11,.25)] focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-amber">
+      <form action="/search/go" role="search" onSubmit={onSubmit} aria-busy={busy || undefined} className="flex rounded-full bg-cream-50 p-1 max-sm:p-[3px] shadow-[0_8px_24px_rgba(38,21,11,.25)] focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-amber">
         <label htmlFor="q" className="sr-only">{label}</label>
         <input
           id="q"
@@ -69,15 +69,15 @@ export function SearchBox({ placeholder, label, locale }: { placeholder?: string
           value={q}
           onChange={(e) => { setQ(e.target.value); setShown(null); }}
           placeholder={placeholder}
-          className="min-h-12 min-w-0 flex-1 rounded-s-full bg-transparent px-5 text-base text-ink caret-brown placeholder:text-brown-600/80 focus-visible:outline-none sm:px-6"
+          className="min-h-12 max-sm:min-h-9 min-w-0 flex-1 rounded-s-full bg-transparent px-4 text-base text-ink caret-brown placeholder:text-brown-600/80 placeholder-shown:text-ellipsis max-sm:pe-2 max-sm:placeholder:text-[13.5px] focus-visible:outline-none sm:px-6"
         />
-        <button aria-label={label} title={label} className="grid h-12 w-14 shrink-0 place-items-center rounded-e-full rounded-s-2xl bg-brown text-amber-soft transition-colors hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-          {busy ? <Loader2 size={22} aria-hidden className="animate-spin" /> : <Search size={22} aria-hidden />}
+        <button aria-label={label} title={label} className="grid h-12 w-14 max-sm:h-9 max-sm:w-11 shrink-0 place-items-center rounded-e-full rounded-s-2xl bg-brown text-amber-soft transition-colors hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
+          {busy ? <Loader2 size={22} aria-hidden className="animate-spin" /> : <Search size={22} aria-hidden className="max-sm:size-[18px]" />}
         </button>
       </form>
 
       {shown && out && (
-        <div role="region" aria-live="polite" aria-label={s.resultsFor(shown.q)} className="mt-3 overflow-hidden rounded-2xl border border-cream-300 bg-cream-50 text-ink shadow-[0_18px_40px_rgba(38,21,11,.28)]">
+        <div role="region" aria-live="polite" aria-label={s.resultsFor(shown.q)} className="mt-3 max-sm:mt-2 overflow-hidden rounded-2xl border border-cream-300 bg-cream-50 text-ink shadow-[0_18px_40px_rgba(38,21,11,.28)]">
           {out.choices.length === 0 ? (
             <div className="px-5 py-4">
               <p className="font-bold">{s.emptyTitle}</p>
@@ -94,16 +94,17 @@ export function SearchBox({ placeholder, label, locale }: { placeholder?: string
             </div>
           ) : (
             <>
-              <p className="border-b border-cream-300 px-5 py-3 text-sm">
+              <p className="border-b border-cream-300 px-5 py-3 text-sm max-sm:px-4 max-sm:py-2 max-sm:text-[12.5px]">
                 <b>{s.count(out.total)}</b> <span className="text-brown-600">{s.resultsFor(shown.q)} · {t.chooseHint}</span>
               </p>
-              <ul className="max-h-80 overflow-y-auto py-1.5">
+              {/* Phones: one line of pills that scrolls sideways. From sm up: the full list. */}
+              <ul className="chip-row gap-2 px-3 max-sm:py-2 sm:block sm:max-h-80 sm:overflow-y-auto sm:px-0 sm:py-1.5">
                 {out.choices.map((r) => (
                   <li key={`${r.kind}:${r.slug}`}>
-                    <Link href={r.href} className="flex min-h-12 items-center gap-3 px-5 py-2 hover:bg-cream-200 focus-visible:bg-cream-200 focus-visible:outline-none">
+                    <Link href={r.href} className="flex min-h-11 items-center gap-2 rounded-full border border-cream-400 bg-cream-100 pe-1.5 ps-4 hover:bg-cream-200 max-sm:focus-visible:border-brown sm:min-h-12 sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-5 sm:py-2 sm:hover:bg-cream-200 focus-visible:bg-cream-200 focus-visible:outline-none">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{tr(r.title, locale)}</span>
-                        {r.meta && <span className="block truncate text-xs text-brown-600">{tr(r.meta, locale)}</span>}
+                        <span className="block truncate font-semibold max-sm:max-w-[56vw] max-sm:text-[13.5px]">{tr(r.title, locale)}</span>
+                        {r.meta && <span className="block truncate max-sm:sr-only text-xs text-brown-600">{tr(r.meta, locale)}</span>}
                       </span>
                       <span className="shrink-0 rounded-full bg-amber/20 px-2.5 py-0.5 text-xs font-semibold text-brown-500">{s.kindsOne[r.kind]}</span>
                     </Link>
@@ -111,7 +112,7 @@ export function SearchBox({ placeholder, label, locale }: { placeholder?: string
                 ))}
               </ul>
               {out.total > out.choices.length && (
-                <Link href={`/search?q=${encodeURIComponent(shown.q)}`} className="block border-t border-cream-300 px-5 py-3 text-sm font-semibold text-brown-500 underline underline-offset-4 hover:bg-cream-200">
+                <Link href={`/search?q=${encodeURIComponent(shown.q)}`} className="block border-t border-cream-300 px-5 py-3 text-sm font-semibold text-brown-500 underline underline-offset-4 hover:bg-cream-200 max-sm:px-4 max-sm:text-[12.5px]">
                   {t.seeAll} ({out.total})
                 </Link>
               )}

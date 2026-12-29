@@ -5,7 +5,7 @@ import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
 import { getAppSettings } from "@/lib/content/settings";
 import { getCurrentUser, type CurrentUser } from "@/server/session";
 import { Logo } from "./logo";
-import { MainNav, type NavItem } from "./main-nav";
+import { BottomNav, MainNav, type NavItem } from "./main-nav";
 import { AccountMenu } from "./account-menu";
 import { SignInChoice } from "./sign-in-choice";
 import { TopBar } from "./top-bar";
@@ -30,7 +30,7 @@ export async function SiteHeader() {
     { href: "/books", label: t.nav.chapters, icon: "chapters" },
     { href: "/explore", label: t.nav.topics, icon: "topics" },
     { href: "/search", label: t.nav.search, icon: "search" },
-    { href: "/library", label: t.nav.library, icon: "library" },
+    { href: "/library", label: t.nav.library, shortLabel: t.nav.libraryShort, icon: "library" },
   ];
   return (
     <header>
@@ -40,11 +40,11 @@ export async function SiteHeader() {
         gregorian={fmt({ day: "numeric", month: "long", year: "numeric" })}
         time={fmt({ hour: "numeric", minute: "2-digit" })}
       />
-      {/* Logo left, tabs centred, account right. Below xl the tabs move to their own row. */}
+      {/* Logo left, tabs centred, account right. Below xl the tabs move to their own row; on phones they are the bottom bar. */}
       <div className="border-b border-cream-300 bg-cream-50/70 shadow-[0_4px_18px_rgba(58,34,20,.05)]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-8 xl:flex-nowrap xl:py-2.5">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-1.5 sm:px-8 sm:py-3 xl:flex-nowrap xl:py-2.5">
           <Logo name={t.appName} className="shrink-0" />
-          <MainNav items={items} ariaLabel={t.nav.label} className="order-last w-full border-t border-cream-300/70 pt-2 xl:order-none xl:w-auto xl:border-0 xl:pt-0" />
+          <MainNav items={items} ariaLabel={t.nav.label} className="order-last hidden w-full border-t border-cream-300/70 pt-2 sm:flex xl:order-none xl:w-auto xl:border-0 xl:pt-0" />
           {user ? (
             <AccountMenu
               name={user.name ?? user.email ?? user.phone ?? a.menu.anonymousName}
@@ -57,6 +57,7 @@ export async function SiteHeader() {
           )}
         </div>
       </div>
+      <BottomNav items={items} ariaLabel={t.nav.label} />
     </header>
   );
 }

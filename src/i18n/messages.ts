@@ -6,7 +6,7 @@ export const DEFAULT_LOCALE: Locale = "ml";
 export const messages = {
   ml: {
     appName: "ഇസ്‌ലാമിക ചരിത്രം",
-    nav: { label: "പ്രധാന മെനു", home: "ഹോം", chapters: "അധ്യായങ്ങൾ", topics: "വിഷയങ്ങൾ", search: "തിരയുക", library: "എന്റെ ലൈബ്രറി" },
+    nav: { label: "പ്രധാന മെനു", home: "ഹോം", chapters: "അധ്യായങ്ങൾ", topics: "വിഷയങ്ങൾ", search: "തിരയുക", library: "എന്റെ ലൈബ്രറി", libraryShort: "ലൈബ്രറി" },
     account: "അക്കൗണ്ടും ക്രമീകരണങ്ങളും",
     skipToContent: "ഉള്ളടക്കത്തിലേക്ക് പോകുക",
     footer: {
@@ -21,7 +21,7 @@ export const messages = {
   },
   en: {
     appName: "Islamic History",
-    nav: { label: "Main", home: "Home", chapters: "Chapters", topics: "Topics", search: "Search", library: "My Library" },
+    nav: { label: "Main", home: "Home", chapters: "Chapters", topics: "Topics", search: "Search", library: "My Library", libraryShort: "Library" },
     account: "Account and settings",
     skipToContent: "Skip to content",
     footer: {

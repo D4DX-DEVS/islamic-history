@@ -14,6 +14,7 @@ const securityHeaders = [
 export default {
   reactStrictMode: true,
   poweredByHeader: false, // do not advertise the framework
+  devIndicators: false, // development only: the round "N" badge sat on top of the phone bottom navigation; error overlays still show
   // CommonJS packages that must be loaded by Node natively instead of being bundled (web-push default-export interop).
   serverExternalPackages: ["web-push"],
   // No remote image hosts are used (media is served locally / via /media); an empty list means next/image only optimises local files.

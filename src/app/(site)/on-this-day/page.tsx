@@ -28,7 +28,7 @@ export default async function OnThisDayPage() {
       {events.length === 0 ? (
         <div className="mt-8"><EmptyState title={s.otd.empty} hint={s.otd.emptyHint} action={<Chip href="/calendar">{s.otd.cal}</Chip>} /></div>
       ) : (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {events.map((e) => (
             <li key={e.slug}><EntityCard href={`/events/${e.slug}`} tag={s.events.types[e.type]} title={tr(e.name, locale)} meta={yearLabel(locale, e.yearHijri, e.yearGreg) ?? undefined} demo={e.demo} /></li>
           ))}

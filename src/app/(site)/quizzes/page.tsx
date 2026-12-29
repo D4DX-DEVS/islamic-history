@@ -26,7 +26,7 @@ export default async function QuizzesPage() {
         {quizzes.length === 0 ? (
           <EmptyState title={t.states.emptyTitle} />
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {quizzes.map((z) => (
               <li key={z.slug}>
                 <EntityCard href={`/quizzes/${z.slug}`} tag={`${z.questions.length} ${s.questions}`} title={tr(z.title, locale)} meta={s.start + " →"} demo={z.demo} />

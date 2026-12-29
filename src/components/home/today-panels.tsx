@@ -5,6 +5,7 @@ import { HIJRI_MONTHS, type HijriDate } from "@/lib/hijri";
 import { tr, type Article, type HistEvent } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
 import type { BrowseStrings } from "@/i18n/strings-browse";
+import { messages } from "@/i18n/messages";
 import { getLS } from "@/i18n/strings-library";
 import { FeatureArt, type FeatureArtName } from "./art";
 import { FlipCard } from "./flip-card";
@@ -15,14 +16,14 @@ import { FlipCard } from "./flip-card";
 // Front face: outline icon, small panel label and the main heading on the left; a picture on the right.
 function Front({ icon: Icon, label, title, meta, art }: { icon: LucideIcon; label: string; title: React.ReactNode; meta?: React.ReactNode; art: FeatureArtName }) {
   return (
-    <div className="flex h-full items-center gap-2 py-4 pe-3 ps-5 sm:ps-7">
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <Icon aria-hidden size={32} strokeWidth={1.5} className="text-[#C4741A]" />
-        <p className="text-[13px] font-semibold text-brown-500">{label}</p>
-        <h2 className="flex flex-wrap items-center gap-2 font-head text-lg font-bold leading-snug sm:text-[19px]">{title}</h2>
-        {meta && <p className="text-sm text-brown-600">{meta}</p>}
+    <div className="flex h-full items-center gap-2 py-4 pe-3 ps-5 max-sm:flex-col-reverse max-sm:justify-end max-sm:gap-1 max-sm:p-2 sm:ps-7">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1 max-sm:w-full max-sm:flex-none max-sm:gap-0">
+        <Icon aria-hidden size={32} strokeWidth={1.5} className="text-[#C4741A] max-sm:hidden" />
+        <p className="text-[13px] font-semibold text-brown-500 max-sm:w-full max-sm:truncate max-sm:text-[11px]">{label}</p>
+        <h2 className="flex flex-wrap items-center gap-2 font-head text-lg font-bold leading-snug max-sm:line-clamp-2 max-sm:w-full max-sm:text-[12.5px] sm:text-[19px]">{title}</h2>
+        {meta && <p className="text-sm text-brown-600 max-sm:w-full max-sm:truncate max-sm:text-[11px]">{meta}</p>}
       </div>
-      <FeatureArt name={art} className="w-[36%] max-w-[190px] shrink-0 self-center" />
+      <FeatureArt name={art} className="w-[36%] max-w-[190px] shrink-0 self-center max-sm:h-[44px] max-sm:w-full" />
     </div>
   );
 }
@@ -43,6 +44,8 @@ export function ContinueReadingCard({ s, locale, signedIn = false, item = null }
   const t = getLS(locale);
   return (
     <FlipCard
+      label={s.continueReading}
+      closeLabel={messages[locale].common.close}
       front={<Front art="quran" icon={BookOpen} label={s.continueReading} title={item ? item.title : signedIn ? t.continueNone : t.continueGuest} meta={item ? t.continueProgress(item.percent) : undefined} />}
       back={
         <>
@@ -71,6 +74,8 @@ export function OnThisDayCard({ s, locale, hijri, events }: { s: BrowseStrings; 
   const date = `${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`;
   return (
     <FlipCard
+      label={s.onThisDay}
+      closeLabel={messages[locale].common.close}
       front={<Front art="calendar" icon={CalendarDays} label={s.onThisDay} title={date} meta={s.hijriToday} />}
       back={
         <>
@@ -100,6 +105,8 @@ export function OnThisDayCard({ s, locale, hijri, events }: { s: BrowseStrings; 
 export function FeaturedArticle({ a, s, locale, heading, icon, art }: { a: Article | null; s: BrowseStrings; locale: Locale; heading: string; icon: LucideIcon; art: FeatureArtName }) {
   return (
     <FlipCard
+      label={heading}
+      closeLabel={messages[locale].common.close}
       front={<Front art={art} icon={icon} label={heading} title={a ? <>{tr(a.title, locale)} {a.demo && <DemoBadge />}</> : s.dailyStoryEmpty} meta={a ? `${a.readingMinutes} ${s.minRead}` : undefined} />}
       back={
         <>

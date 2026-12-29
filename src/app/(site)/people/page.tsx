@@ -26,9 +26,9 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     <>
       <PageHero eyebrow={s.people.category} title={s.people.title} subtitle={s.people.sub} />
       <nav aria-label={s.people.category} className="mt-6">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="chip-row gap-2 max-sm:-mx-4 max-sm:px-4">
           <li><Chip href="/people" active={!category}>{s.all}</Chip></li>
-          {present.map((c) => <li key={c}><Chip href={`/people?category=${c}`} active={category === c}>{s.people.cat[c]}</Chip></li>)}
+          {present.map((c) => <li key={c} className={category === c ? "max-sm:order-first" : undefined}><Chip href={`/people?category=${c}`} active={category === c}>{s.people.cat[c]}</Chip></li>)}
         </ul>
       </nav>
       <p className="mt-4 text-sm text-brown-600" aria-live="polite">{people.length} {s.people.count}</p>
@@ -37,7 +37,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       ) : groups.map(({ c, list }) => (
         <section key={c} aria-labelledby={`g-${c}`} className="mt-8">
           <h2 id={`g-${c}`} className="mb-3 font-head text-[color:var(--heading)] text-2xl">{s.people.cat[c]}</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {list.map((p) => (
               <li key={p.slug}>
                 <EntityCard href={`/people/${p.slug}`} tag={s.people.cat[p.category]} title={tr(p.name, locale)} meta={tr(p.role, locale)}

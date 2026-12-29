@@ -23,9 +23,9 @@ export function TopBar({ hijri, gregorian, time, label }: { hijri: string; grego
         <Link
           href="/calendar"
           title={label}
-          className="flex min-h-12 items-center gap-3 rounded-lg py-1.5 text-[13px] leading-snug focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-amber sm:text-sm"
+          className="flex min-h-12 max-sm:min-h-11 max-sm:gap-2.5 max-sm:py-1 items-center gap-3 rounded-lg py-1.5 text-[12px] leading-snug focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-amber sm:text-sm"
         >
-          <CalendarDays size={24} strokeWidth={1.6} aria-hidden className="shrink-0 text-amber-soft" />
+          <CalendarDays size={24} strokeWidth={1.6} aria-hidden className="shrink-0 max-sm:size-5 text-amber-soft" />
           <span className="flex flex-col">
             <span className="font-semibold">{hijri}</span>
             <span className="flex flex-wrap items-center gap-x-1.5 text-cream-100">

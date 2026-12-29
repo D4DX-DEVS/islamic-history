@@ -53,21 +53,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   ) : null;
 
   return (
-    <div className="pb-16">
-      <h1 className="mb-5 font-head text-[color:var(--heading)] text-4xl">{s.title}</h1>
+    <div className="pb-4 sm:pb-16">
+      <h1 className="mb-3 font-head text-[color:var(--heading)] text-[clamp(20px,5.6vw,25px)] sm:mb-5 sm:text-4xl">{s.title}</h1>
       <SearchFilters s={s} locale={locale} eras={eras} q={q} kind={kind} selectedEras={selectedEras} length={length} results={resultsNode} />
 
-      <div className="mt-12 grid gap-5 md:grid-cols-2">
-        <Card className="p-5">
+      <div className="mt-5 grid gap-3 sm:mt-12 sm:gap-5 md:grid-cols-2">
+        <Card className="p-5 max-sm:min-w-0 max-sm:p-3.5">
           <RecentSearches current={q} title={t.recent} empty={t.recentEmpty} clearLabel={t.recentClear} />
         </Card>
         {popular.length > 0 && (
-          <Card className="p-5">
-            <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl">{t.popular}</h2>
-            <ul className="flex flex-wrap gap-2">
+          <Card className="p-5 max-sm:min-w-0 max-sm:p-3.5">
+            <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl max-sm:mb-1 max-sm:text-[15px]">{t.popular}</h2>
+            <ul className="chip-row gap-2 max-sm:-mx-3.5 max-sm:px-3.5">
               {popular.map((p) => (
                 <li key={p}>
-                  <Link href={`/search?q=${encodeURIComponent(p)}`} className="inline-flex min-h-11 items-center rounded-full border border-cream-400 bg-cream-50 px-4 text-[15px] hover:bg-cream-200">{p}</Link>
+                  <Link href={`/search?q=${encodeURIComponent(p)}`} className="inline-flex min-h-11 items-center rounded-full border border-cream-400 bg-cream-50 px-4 text-[15px] max-sm:min-h-9 max-sm:px-3.5 max-sm:text-[13px] hover:bg-cream-200">{p}</Link>
                 </li>
               ))}
             </ul>

@@ -34,7 +34,7 @@ export default async function BooksPage() {
         <div className="mt-8 space-y-6">
           {published.map((v) => <VolumePanel key={v.number} number={v.number} book={v.book} locale={locale} />)}
           {upcoming.length > 0 && (
-            <ul className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+            <ul className="grid list-none grid-cols-3 gap-2 p-0 sm:gap-4">
               {upcoming.map((v) => <li key={v.number}><UpcomingVolume number={v.number} locale={locale} /></li>)}
             </ul>
           )}

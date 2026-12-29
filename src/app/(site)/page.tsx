@@ -52,14 +52,14 @@ export default async function Home() {
       </HomeHero>
 
       {banners.length > 0 && (
-        <section aria-label={s.welcome} className="mt-5 space-y-3">
+        <section aria-label={s.welcome} className="mt-3 space-y-3 sm:mt-5">
           {banners.map((b) => {
             const body = (
-              <Card className="relative flex items-center gap-4 overflow-hidden border-amber-soft bg-gradient-to-r from-amber-pale via-[#FCE6B0] to-[#FFF0CC] px-5 py-4 sm:px-7">
-                <BookOpen aria-hidden size={34} strokeWidth={1.6} className="shrink-0 text-[#C4741A]" />
+              <Card className="relative flex items-center gap-4 max-sm:gap-3 max-sm:px-3.5 max-sm:py-2 overflow-hidden border-amber-soft bg-gradient-to-r from-amber-pale via-[#FCE6B0] to-[#FFF0CC] px-5 py-4 sm:px-7">
+                <BookOpen aria-hidden size={34} strokeWidth={1.6} className="max-sm:size-6 shrink-0 text-[#C4741A]" />
                 <div className="relative min-w-0">
-                  <b className="font-head text-lg leading-snug sm:text-xl">{tr(b.title, locale)}</b>
-                  {b.subtitle && <p className="text-sm">{tr(b.subtitle, locale)}</p>}
+                  <b className="font-head text-lg leading-snug max-sm:block max-sm:truncate max-sm:text-[clamp(13px,3.6vw,15px)] sm:text-xl">{tr(b.title, locale)}</b>
+                  {b.subtitle && <p className="text-sm max-sm:truncate max-sm:text-[12px]">{tr(b.subtitle, locale)}</p>}
                 </div>
                 <StarPattern className="absolute -end-6 top-1/2 hidden size-40 -translate-y-1/2 text-amber sm:block" />
               </Card>
@@ -69,8 +69,8 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Today: four picture cards in a 2 x 2 grid (one column on phones); each still turns over for details and actions. */}
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
+      {/* Today: four picture cards in a 2 x 2 grid (three in a row on phones, where a tap opens the details in a sheet); each still turns over for details and actions. */}
+      <div className="card-strip mt-2 sm:mt-5 sm:grid sm:gap-4 md:grid-cols-2">
         <ContinueReadingCard s={s} locale={locale} signedIn={!!user} item={cont ? { slug: cont.slug, title: tr(cont.title, locale), percent: cont.percent } : null} />
         <OnThisDayCard s={s} locale={locale} hijri={hijri} events={today} />
         <FeaturedArticle a={featured} s={s} locale={locale} heading={s.todayFeatured} icon={Star} art="lantern" />
@@ -85,7 +85,7 @@ export default async function Home() {
 
       <HomeSection id="home-eras" title={s.featuredEras} action={<SeeAll href="/explore#eras">{s.allEras}</SeeAll>}>
         {featuredEras.length === 0 ? <EmptyState title={s.noEras} /> : (
-          <CardGrid cols={2}>
+          <CardGrid cols={2} strip>
             {featuredEras.map((e) => (
               <li key={e.slug}><EraRow era={e} locale={locale} s={s} /></li>
             ))}
@@ -99,7 +99,7 @@ export default async function Home() {
 
       <HomeSection id="home-recent" title={s.recent} action={<SeeAll href="/articles">{s.allArticles}</SeeAll>}>
         {recent.length === 0 ? <EmptyState title={s.noArticlesYet} /> : (
-          <CardGrid>
+          <CardGrid strip>
             {recent.map((a) => (
               <li key={a.slug}><ArticleCard a={a} locale={locale} s={s} titleOnly /></li>
             ))}
