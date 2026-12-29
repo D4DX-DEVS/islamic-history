@@ -21,11 +21,23 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#3A2214", width: "device-width", initialScale: 1 };
 
+// Development only. A production build opened earlier on the same address (localhost:3000) leaves its service worker in the
+// browser, where it keeps answering for the dev server with old pages. Remove it and its caches before the page starts, then
+// reload once. Content the user downloaded for offline reading ("ih-saved-*") is kept.
+const REMOVE_OLD_WORKER = `(async function(){try{
+if(!("serviceWorker" in navigator))return;
+var regs=await navigator.serviceWorker.getRegistrations();if(!regs.length)return;
+var gone=await Promise.all(regs.map(function(r){return r.unregister()}));
+var names=await caches.keys();await Promise.all(names.filter(function(n){return n.indexOf("ih-")===0&&n.indexOf("ih-saved")!==0}).map(function(n){return caches.delete(n)}));
+if(navigator.serviceWorker.controller&&gone.some(Boolean))location.reload();
+}catch(e){}})()`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
     <html lang={locale} className={`${head.variable} ${body.variable} ${arabic.variable} ${ui.variable}`}>
       <body>
+        {process.env.NODE_ENV === "development" && <script dangerouslySetInnerHTML={{ __html: REMOVE_OLD_WORKER }} />}
         {children}
         <Toaster />
         <AuthNotice />
