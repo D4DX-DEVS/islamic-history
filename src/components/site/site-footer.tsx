@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Moon } from "lucide-react";
-import { getMessages } from "@/i18n/server";
+import { messages } from "@/i18n/messages";
 import { getFlags } from "@/lib/flags";
 import { FooterScene } from "@/components/home/art";
 import { PoweredBy } from "./powered-by";
@@ -25,20 +25,18 @@ const Column = ({ id, title, links, longFirst = false }: { id: string; title: st
 );
 
 export async function SiteFooter() {
-  const [{ t }, flags] = await Promise.all([getMessages(), getFlags()]);
+  const flags = await getFlags();
+  const t = messages.en; // the footer is always in English
   const f = t.footer;
   return (
-    <footer className="mt-5 sm:mt-10 text-[#F0DDB6]">
+    <footer lang="en" className="mt-5 sm:mt-10 text-[#F0DDB6]">
       <FooterScene className="block h-14 w-full sm:h-32 lg:aspect-[1440/220] lg:h-auto" />
       <div className="-mt-px bg-gradient-to-b from-[#43230f] to-[#2A1409] pb-[var(--bottom-nav)]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-y-1.5 px-5 pb-2 text-sm leading-[1.8] sm:grid-cols-3 sm:gap-6 sm:px-8 sm:pb-8 sm:pt-4 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
           <div className="flex flex-col items-start gap-2 max-sm:gap-1 sm:col-span-3 lg:col-span-1 lg:pe-8">
             <span className="flex items-center gap-3">
               <Moon strokeWidth={1.6} aria-hidden className="size-9 max-sm:size-7 fill-amber text-amber" />
-              <span className="flex flex-col leading-tight">
-                <span className="font-head text-[22px] max-sm:text-[17px] font-bold text-amber-soft">{t.appName}</span>
-                <span className="font-ui text-[11px] font-semibold uppercase tracking-[.16em]">Islamic History</span>
-              </span>
+              <span className="font-head text-[22px] max-sm:text-[17px] font-bold leading-tight text-amber-soft">{t.appName}</span>
             </span>
             <span className="max-w-[420px] max-sm:text-[12px] max-sm:leading-normal">{f.tagline}</span>
             {flags.featureDonations && <Link className="inline-flex min-h-9 max-sm:min-h-8 max-sm:text-[12.5px] items-center font-bold text-amber underline underline-offset-[3px] hover:text-amber-soft" href="/donate">{f.donate}</Link>}
@@ -57,7 +55,7 @@ export async function SiteFooter() {
         </div>
         <div className="border-t border-amber-soft/25">
           <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-2 px-5 py-2 sm:py-4 max-sm:gap-0.5 max-sm:text-balance text-center font-ui text-xs max-sm:text-[11px] text-[#E3CB9C] sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6 sm:px-8 sm:text-left sm:text-[13px]">
-            <span>© {new Date().getFullYear()} Islamic History · {t.appName}. {f.rights}</span>
+            <span>© {new Date().getFullYear()} {t.appName}. {f.rights}</span>
             <PoweredBy small className="hover:text-cream" nameClassName="font-bold text-amber-soft" />
           </div>
         </div>

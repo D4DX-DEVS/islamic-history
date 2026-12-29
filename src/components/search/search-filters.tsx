@@ -31,8 +31,8 @@ export function SearchFilters({
           id="q" name="q" type="search" defaultValue={q} placeholder={s.placeholder} maxLength={200}
           className="min-h-14 min-w-0 flex-1 basis-80 rounded-xl border-2 border-brown bg-cream-50 px-5 text-lg placeholder-shown:text-ellipsis max-sm:min-h-11 max-sm:border max-sm:px-4 max-sm:basis-0 max-sm:rounded-full max-sm:text-base max-sm:placeholder:text-[13.5px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
         />
-        <button className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brown px-8 font-semibold text-amber-soft hover:bg-brown-900 max-sm:size-11 max-sm:min-h-0 max-sm:shrink-0 max-sm:justify-center max-sm:rounded-full max-sm:px-0">
-          <Search size={20} aria-hidden /> <span className="max-sm:sr-only">{s.submit}</span>
+        <button className="grid size-14 shrink-0 place-items-center rounded-xl bg-brown text-amber-soft hover:bg-brown-900 max-sm:size-11 max-sm:rounded-full" aria-label={s.submit} title={s.submit}>
+          <Search size={22} aria-hidden />
         </button>
       </div>
       <p className="text-sm text-brown-600 max-sm:text-[12px]">{s.hint}</p>

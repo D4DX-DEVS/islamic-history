@@ -53,7 +53,8 @@ export async function SiteHeader() {
               labels={a.menu}
             />
           ) : (
-            <SignInChoice labels={{ signIn: a.signInChoice.button, ...a.signInChoice }} />
+            // In English, like the sign-in and sign-up pages it leads to.
+            <SignInChoice labels={{ signIn: S.en.acct.signInChoice.button, ...S.en.acct.signInChoice }} />
           )}
         </div>
       </div>
