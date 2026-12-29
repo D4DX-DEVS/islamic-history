@@ -12,6 +12,8 @@ import { buildMetadata, breadcrumbJsonLd, jsonLdString, personJsonLd } from "@/l
 import { baseUrl, isDemoEntity } from "@/lib/seo-server";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -32,7 +34,8 @@ export default async function PersonPage({ params }: P) {
   if (!p) notFound();
   const bookmarked = await isBookmarked("PERSON", slug);
 
-  const [events, articles, places, teachers, students, relPeople] = await Promise.all([
+  const [inBooks, events, articles, places, teachers, students, relPeople] = await Promise.all([
+    getBookCitations("person", slug),
     Promise.all(p.eventSlugs.map(getEvent)),
     Promise.all(p.articleSlugs.map(getArticle)),
     Promise.all(p.placeSlugs.map(getPlace)),
@@ -83,12 +86,13 @@ export default async function PersonPage({ params }: P) {
           {compact(events).length > 0 && <Section title={s.people.events}><LinkChips items={compact(events).map((x) => pl(x, "/events"))} /></Section>}
           {compact(articles).length > 0 && <Section title={s.people.articles}><LinkChips items={compact(articles).map((x) => ({ href: `/articles/${x.slug}`, label: tr(x.title, locale) }))} /></Section>}
           {compact(places).length > 0 && <Section title={s.people.places}><LinkChips items={compact(places).map((x) => pl(x, "/places"))} /></Section>}
+          <InBooks items={inBooks} locale={locale} />
         </div>
 
         <aside aria-label={s.people.role}>
           <Card className="mt-8 p-5">
             <dl className="flex flex-col gap-3">
-              <Fact label={s.people.role}>{tr(p.role, locale)}</Fact>
+              {tr(p.role, locale) && <Fact label={s.people.role}>{tr(p.role, locale)}</Fact>}
               {p.kunya && <Fact label={s.people.kunya}>{p.kunya}</Fact>}
               {born && <Fact label={s.people.born}>{born}</Fact>}
               {died && <Fact label={s.people.died}>{died}</Fact>}

@@ -1,7 +1,8 @@
 // Renders book text (src/lib/books/format.ts): paragraphs, verse blocks, numbered part dividers, boxed notes,
 // **bold** runs and [^n] footnote references. Server component; only the footnote numbers (FootnoteRef) run on the client.
 import { Fragment } from "react";
-import { parseBookText, splitInline } from "@/lib/books/format";
+import { parseBookText, splitInline, type BookBlock } from "@/lib/books/format";
+import { cn } from "@/lib/utils";
 import { FootnoteRef } from "./footnote-ref";
 
 /** Footnote number → text, for the chapter or introduction being shown. */
@@ -19,14 +20,19 @@ function Inline({ text, notes, label }: { text: string; notes: NoteMap; label: (
   );
 }
 
-export function BookText({ text, notes, footnoteLabel }: { text: string; notes: NoteMap; footnoteLabel: (n: number) => string }) {
+/** Short numbered or "label: years" lines that follow each other read as one list, so they sit closer together. */
+const isItem = (b?: BookBlock) => b?.type === "p" && b.text.length < 220 && (/^(\*\*)?\d+[.)]\s/.test(b.text) || /: (\*\*)?ഹി\. \d/.test(b.text));
+
+/** `lead`: the first paragraph is set larger (used for the introduction). */
+export function BookText({ text, notes, footnoteLabel, lead }: { text: string; notes: NoteMap; footnoteLabel: (n: number) => string; lead?: boolean }) {
   const blocks = parseBookText(text);
+  const leadAt = lead ? blocks.findIndex((b) => b.type === "p") : -1;
   return (
     <div className="flex flex-col gap-5">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "p":
-            return <p key={i}><Inline text={b.text} notes={notes} label={footnoteLabel} /></p>;
+            return <p key={i} className={cn(isItem(b) && "border-s-4 border-cream-300 ps-4 leading-[1.8]", isItem(b) && isItem(blocks[i - 1]) && "-mt-3", i === leadAt && "text-[1.12em] font-semibold text-brown")}><Inline text={b.text} notes={notes} label={footnoteLabel} /></p>;
           case "verse":
             return (
               <blockquote key={i} className="mx-auto max-w-[560px] border-y border-cream-300 py-3 text-center text-[0.95em] text-brown-600">
@@ -37,7 +43,7 @@ export function BookText({ text, notes, footnoteLabel }: { text: string; notes: 
             return (
               <div key={i} role="separator" aria-label={b.label} className="my-2 flex items-center gap-4 text-brown-500">
                 <span className="h-px flex-1 bg-cream-400" aria-hidden />
-                <span className="font-head text-xl font-bold">{b.label}</span>
+                {b.label && <span className="font-head text-xl font-bold">{b.label}</span>}
                 <span className="h-px flex-1 bg-cream-400" aria-hidden />
               </div>
             );

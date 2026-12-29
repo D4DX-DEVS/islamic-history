@@ -50,7 +50,7 @@ export function ReaderBar({ title, places, current, targetId, labels }: { title:
                     aria-current={on ? "page" : undefined}
                     className={`flex min-h-11 flex-col justify-center rounded-xl px-4 py-2 leading-snug ${on ? "bg-brown text-amber-soft" : "text-brown hover:bg-cream-200"}`}
                   >
-                    {p.label && <span className={`text-xs font-bold ${on ? "" : "text-brown-500"}`}>{p.label}</span>}
+                    {p.label && <span className="sr-only">{p.label}</span>}
                     <span className="font-semibold">{p.name}</span>
                   </Link>
                 </li>
@@ -59,7 +59,7 @@ export function ReaderBar({ title, places, current, targetId, labels }: { title:
           </ol>
         </DialogContent>
       </Dialog>
-      <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-brown-600 sm:block">{here && [here.label, here.name].filter(Boolean).join(": ")}</span>
+      <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-brown-600 sm:block">{here?.name}</span>
       <div role="group" aria-label={labels.size} className="ms-auto flex shrink-0 items-center gap-1">
         <button type="button" aria-label={labels.smaller} title={labels.smaller} disabled={step === 0} onClick={() => resize(step - 1)} className={`${btn} px-3`}><Minus size={18} aria-hidden /></button>
         <span aria-live="polite" className="min-w-9 text-center text-sm font-bold text-brown">{FONT_SIZES[step]}</span>

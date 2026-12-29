@@ -8,7 +8,7 @@ type Rel = { name: L10n; href: string };
 const box = "rounded-2xl border border-[color:var(--line)] bg-[color:var(--card)] p-5";
 
 function refLine(r: Reference) {
-  return [r.title, r.author, r.volume && `Vol. ${r.volume}`, r.page && `p. ${r.page}`, r.no && `No. ${r.no}`].filter(Boolean).join(", ");
+  return [r.title, r.author, r.volume && `കാലക്രമം ${r.volume}`, r.page && `p. ${r.page}`, r.no && `No. ${r.no}`].filter(Boolean).join(", ");
 }
 
 /** Sources, review stamp, related entities, quiz card and prev/next. Only shows what the data actually contains. */

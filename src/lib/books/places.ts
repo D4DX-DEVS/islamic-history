@@ -13,7 +13,7 @@ export function readerPlaces(b: BookDetail, locale: Locale): ReaderPlace[] {
   ];
 }
 
-/** "Volume 1 · Title", or just the title for a book outside the series. */
+/** "കാലക്രമം 1 · Title", or just the title for a book outside the series. */
 export function bookLabel(slug: string, title: string, locale: Locale): string {
   const v = volumeOf(slug);
   return v ? `${BS[locale].volume(v)} · ${title}` : title;

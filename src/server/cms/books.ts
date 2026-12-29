@@ -6,15 +6,21 @@ import { footnoteRefs } from "@/lib/books/format";
 import { cmsFail, writeAudit, type CmsActor } from "./guard";
 import { parseInput } from "./crud/schema";
 import type { CrudResult } from "./crud/service";
-import { chapterFields, footnoteFields, introFields, linkFields, subheadingFields } from "./books-fields";
+import { checkYears, chapterFields, footnoteFields, introFields, linkFields, subheadingFields } from "./books-fields";
 import { LINK_FIELD, LINK_KINDS, LINK_MODEL, pickLinks, type LinkIds } from "@/lib/books/links-def";
 import { delegate } from "./crud/delegate";
 import type { Opt } from "./crud/types";
+import { pickYears, type Years } from "@/lib/books/period";
+import { articleFromSubheading, sameBody } from "@/lib/books/article-body";
+import { Prisma } from "@prisma/client";
 
 const forbidden = () => cmsFail("FORBIDDEN", "You do not have permission to do that.");
 const invalid = (fieldErrors: Record<string, string>) => ({ ...cmsFail("VALIDATION", "Please fix the highlighted fields."), fieldErrors });
 const notFound = (what: string) => cmsFail("NOT_FOUND", `${what} not found.`);
 const canEdit = (a: CmsActor) => can(a.role, "entity.edit");
+
+/** Year columns as form values (empty string = not set). */
+const yearValues = (r: Years) => Object.fromEntries(Object.entries(pickYears(r)).map(([k, v]) => [k, v == null ? "" : String(v)]));
 
 export type FootnoteRow = { id: string; number: number; text: string };
 export type ChapterSummary = { id: string; number: number; nameMl: string; nameEn: string | null; published: boolean; subheadings: number; footnotes: number };
@@ -87,7 +93,7 @@ export async function deleteIntro(actor: CmsActor, bookId: string): Promise<Crud
 }
 
 // ── Chapters ──────────────────────────────────────────────────────────────────
-export type SubheadingRow = { id: string; sortOrder: number; headingMl: string; headingEn: string | null; body: string };
+export type SubheadingRow = { id: string; sortOrder: number; headingMl: string; headingEn: string | null; body: string; years: Record<string, string>; article: { id: string; slug: string } | null };
 export type ChapterEdit = {
   book: { id: string; titleMl: string; slug: string };
   chapter: { id: string; number: number; values: Record<string, unknown> } | null;
@@ -104,11 +110,12 @@ export async function getChapterForEdit(bookId: string, chapterId: string | null
     include: { subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, footnotes: { orderBy: { number: "asc" } } },
   });
   if (!c) return notFound("Chapter");
-  const subheadings = c.subheadings.map((s) => ({ id: s.id, sortOrder: s.sortOrder, headingMl: s.headingMl, headingEn: s.headingEn, body: s.body }));
+  const linked = await db.article.findMany({ where: { id: { in: c.subheadings.flatMap((s) => s.articleId ?? []) } }, select: { id: true, slug: true } });
+  const subheadings = c.subheadings.map((s) => ({ id: s.id, sortOrder: s.sortOrder, headingMl: s.headingMl, headingEn: s.headingEn, body: s.body, years: yearValues(s), article: linked.find((a) => a.id === s.articleId) ?? null }));
   const footnotes = c.footnotes.map((f) => ({ id: f.id, number: f.number, text: f.text }));
   return {
     ok: true, book: { id: b.id, titleMl: b.titleMl, slug: b.slug }, nextNumber, subheadings, footnotes,
-    chapter: { id: c.id, number: c.number, values: { number: c.number, nameMl: c.nameMl, nameEn: c.nameEn ?? "", description: c.description, published: c.published } },
+    chapter: { id: c.id, number: c.number, values: { number: c.number, nameMl: c.nameMl, nameEn: c.nameEn ?? "", ...yearValues(c), summary: c.summary ?? "", description: c.description, published: c.published } },
     check: footnoteCheck([c.description, ...subheadings.map((s) => s.body)], footnotes),
   };
 }
@@ -118,10 +125,12 @@ export async function saveChapter(actor: CmsActor, bookId: string, chapterId: st
   if (!(await db.book.findUnique({ where: { id: bookId }, select: { id: true } }))) return notFound("Book");
   const p = parseInput(chapterFields, input);
   if (!p.ok) return invalid(p.fieldErrors);
-  const d = p.data as { number: number; nameMl: string; nameEn: string | null; description: string | null; published: boolean };
+  const d = p.data as { number: number; nameMl: string; nameEn: string | null; summary: string | null; description: string | null; published: boolean } & Years;
+  const years = checkYears(p.data);
+  if (Object.keys(years).length) return invalid(years);
   const clash = await db.bookChapter.findFirst({ where: { bookId, number: d.number, ...(chapterId ? { id: { not: chapterId } } : {}) }, select: { id: true } });
   if (clash) return invalid({ number: `Chapter ${d.number} already exists in this book` });
-  const data = { number: d.number, nameMl: d.nameMl, nameEn: d.nameEn, description: d.description ?? "", published: d.published };
+  const data = { number: d.number, nameMl: d.nameMl, nameEn: d.nameEn, summary: d.summary, description: d.description ?? "", published: d.published, ...pickYears(d) };
   let id = chapterId;
   if (id) {
     if (!(await db.bookChapter.findFirst({ where: { id, bookId }, select: { id: true } }))) return notFound("Chapter");
@@ -140,6 +149,16 @@ export async function deleteChapter(actor: CmsActor, bookId: string, chapterId: 
   return { ok: true, id: c.id };
 }
 
+/** Carries an edited sub-heading over to the article made from it, unless that article was changed on its own since. */
+async function syncArticle(articleId: string, chapterId: string, old: { headingMl: string; body: string }, now: { headingMl: string; body: string }) {
+  const [t, notes] = await Promise.all([
+    db.articleTranslation.findUnique({ where: { articleId_lang: { articleId, lang: "ml" } }, select: { id: true, title: true, body: true } }),
+    db.bookFootnote.findMany({ where: { chapterId }, select: { number: true, text: true } }),
+  ]);
+  if (!t || t.title !== old.headingMl || !sameBody(t.body, articleFromSubheading(old.body, notes))) return;
+  await db.articleTranslation.update({ where: { id: t.id }, data: { title: now.headingMl, body: articleFromSubheading(now.body, notes) as unknown as Prisma.InputJsonValue } });
+}
+
 // ── Sub-headings ──────────────────────────────────────────────────────────────
 async function chapterOf(bookId: string, chapterId: string) {
   return db.bookChapter.findFirst({ where: { id: chapterId, bookId }, select: { id: true } });
@@ -150,12 +169,16 @@ export async function saveSubheading(actor: CmsActor, bookId: string, chapterId:
   if (!(await chapterOf(bookId, chapterId))) return notFound("Chapter");
   const p = parseInput(subheadingFields, input);
   if (!p.ok) return invalid(p.fieldErrors);
-  const d = p.data as { headingMl: string; headingEn: string | null; body: string | null };
-  const data = { headingMl: d.headingMl, headingEn: d.headingEn, body: d.body ?? "" };
+  const d = p.data as { headingMl: string; headingEn: string | null; body: string | null } & Years;
+  const years = checkYears(p.data);
+  if (Object.keys(years).length) return invalid(years);
+  const data = { headingMl: d.headingMl, headingEn: d.headingEn, body: d.body ?? "", ...pickYears(d) };
   let sid = id;
   if (sid) {
-    if (!(await db.bookSubheading.findFirst({ where: { id: sid, chapterId }, select: { id: true } }))) return notFound("Sub-heading");
+    const old = await db.bookSubheading.findFirst({ where: { id: sid, chapterId }, select: { articleId: true, headingMl: true, body: true } });
+    if (!old) return notFound("Sub-heading");
     await db.bookSubheading.update({ where: { id: sid }, data });
+    if (old.articleId && (old.body !== data.body || old.headingMl !== data.headingMl)) await syncArticle(old.articleId, chapterId, old, data);
   } else {
     const last = await db.bookSubheading.findFirst({ where: { chapterId }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true } });
     sid = (await db.bookSubheading.create({ data: { ...data, chapterId, sortOrder: (last?.sortOrder ?? -1) + 1 }, select: { id: true } })).id;
@@ -222,7 +245,7 @@ export async function deleteFootnote(actor: CmsActor, bookId: string, owner: Foo
   return { ok: true, id };
 }
 
-// ── Cross-links (book or chapter → existing eras, articles, places, events, timeline entries, maps) ──────────
+// ── Cross-links (book or chapter → existing eras, articles, places, events, timeline entries, maps, people, dynasties) ──────────
 export type LinksOwner = { bookId: string; chapterId: string | null };
 export type LinksEdit = { values: LinkIds; options: Record<string, Opt[]> };
 
@@ -230,13 +253,15 @@ const both = (en?: string | null, ml?: string | null) => [en, ml].filter(Boolean
 
 /** Every record that can be linked, labelled for the admin picker (English · Malayalam, plus status / year hints). */
 export async function linkOptions(): Promise<Record<string, Opt[]>> {
-  const [eras, articles, places, events, timeline, maps] = await Promise.all([
+  const [eras, articles, places, events, timeline, maps, people, dynasties] = await Promise.all([
     db.era.findMany({ orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }], select: { id: true, nameEn: true, nameMl: true, published: true } }),
     db.article.findMany({ orderBy: { slug: "asc" }, select: { id: true, slug: true, status: true, translations: { select: { lang: true, title: true } } } }),
     db.place.findMany({ orderBy: { nameEn: "asc" }, select: { id: true, nameEn: true, nameMl: true, published: true } }),
     db.event.findMany({ orderBy: [{ yearHijri: "asc" }, { nameEn: "asc" }], select: { id: true, nameEn: true, nameMl: true, yearHijri: true, published: true } }),
     db.timelineItem.findMany({ orderBy: [{ yearHijri: "asc" }, { sortOrder: "asc" }], select: { id: true, titleEn: true, titleMl: true, yearHijri: true, era: { select: { nameEn: true } }, event: { select: { nameEn: true, nameMl: true } } } }),
     db.historicalMap.findMany({ orderBy: { nameEn: "asc" }, select: { id: true, nameEn: true, nameMl: true } }),
+    db.person.findMany({ orderBy: { nameEn: "asc" }, select: { id: true, nameEn: true, nameMl: true, published: true } }),
+    db.dynasty.findMany({ orderBy: { startHijri: "asc" }, select: { id: true, nameEn: true, nameMl: true } }),
   ]);
   const hidden = (p: boolean) => (p ? "" : " (hidden)");
   const year = (y: number | null) => (y != null ? ` · ${y} AH` : "");
@@ -250,6 +275,8 @@ export async function linkOptions(): Promise<Record<string, Opt[]>> {
     eventIds: events.map((e) => ({ value: e.id, label: both(e.nameEn, e.nameMl) + year(e.yearHijri) + hidden(e.published) })),
     timelineIds: timeline.map((t) => ({ value: t.id, label: both(t.titleEn ?? t.event?.nameEn, t.titleMl ?? t.event?.nameMl) + year(t.yearHijri) + ` · ${t.era.nameEn}` })),
     mapIds: maps.map((m) => ({ value: m.id, label: both(m.nameEn, m.nameMl) })),
+    personIds: people.map((p) => ({ value: p.id, label: both(p.nameEn, p.nameMl) + hidden(p.published) })),
+    dynastyIds: dynasties.map((d) => ({ value: d.id, label: both(d.nameEn, d.nameMl) })),
   };
 }
 
@@ -279,7 +306,7 @@ export async function getLinksForEdit(o: LinksOwner): Promise<CrudResult<LinksEd
   return { ok: true, values, options };
 }
 
-/** Replaces the six link lists. Duplicates are removed (parseInput) and every id must name an existing record. */
+/** Replaces the link lists. Duplicates are removed (parseInput) and every id must name an existing record. */
 export async function saveLinks(actor: CmsActor, o: LinksOwner, input: unknown): Promise<CrudResult<{ id: string }>> {
   if (!canEdit(actor)) return forbidden();
   if (!(await linksRow(o))) return notFound(o.chapterId ? "Chapter" : "Book");

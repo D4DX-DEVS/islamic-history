@@ -67,10 +67,10 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
       <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
         <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}
           className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-3 text-[13px] font-bold hover:bg-brown-900 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
-          <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span className="truncate">{s.controls}</span>
+          <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span lang="en" className="truncate">{S.en.reader.controls}</span>
         </button>
       </div>
-      {showControls && <div className="px-4 pt-4 sm:px-8"><ReaderControls id="reader-controls" settings={settings} onChange={update} locale={locale} /></div>}
+      {showControls && <div className="px-4 pt-4 sm:px-8"><ReaderControls id="reader-controls" settings={settings} onChange={update} /></div>}
 
       <div className="flex flex-col gap-8 px-4 py-8 sm:px-8 lg:flex-row lg:gap-12">
         {headings.length > 0 && (

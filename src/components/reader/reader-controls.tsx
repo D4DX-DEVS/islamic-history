@@ -1,7 +1,6 @@
 "use client";
 import { Minus, Plus } from "lucide-react";
 import { S } from "@/i18n/strings-reader";
-import type { Locale } from "@/i18n/messages";
 import { FONT_SIZES, type MlFont, type ReaderSettings, type ReaderTheme } from "@/lib/reader-settings";
 import { cn } from "@/lib/utils";
 
@@ -20,15 +19,15 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-/** Theme / size / spacing / Malayalam font (FR-71, FR-72). */
-export function ReaderControls({ settings, onChange, locale, id }: { settings: ReaderSettings; onChange: (p: Partial<ReaderSettings>) => void; locale: Locale; id: string }) {
-  const s = S[locale].reader;
+/** Theme / size / spacing / Malayalam font (FR-71, FR-72). Always in English, like the footer and sign-in. */
+export function ReaderControls({ settings, onChange, id }: { settings: ReaderSettings; onChange: (p: Partial<ReaderSettings>) => void; id: string }) {
+  const s = S.en.reader;
   const themes: [ReaderTheme, string][] = [["light", s.light], ["sepia", s.sepia], ["dark", s.dark]];
   const lines: [number, string][] = [[0, s.tight], [1, s.normal], [2, s.loose]];
   const fonts: [MlFont, string][] = [["serif", s.fontSerif], ["anek", s.fontAnek]];
   const last = FONT_SIZES.length - 1;
   return (
-    <div id={id} role="region" aria-label={s.controls} className="grid gap-5 rounded-2xl border border-[color:var(--line)] bg-[color:var(--card)] p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div id={id} lang="en" role="region" aria-label={s.controls} className="grid gap-5 rounded-2xl border border-[color:var(--line)] bg-[color:var(--card)] p-5 sm:grid-cols-2 lg:grid-cols-4">
       <Group label={s.theme}>
         {themes.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={settings.theme === k} className={seg(settings.theme === k)} onClick={() => onChange({ theme: k })}>{label}</button>

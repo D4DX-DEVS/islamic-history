@@ -9,6 +9,8 @@ import { getS } from "@/i18n/strings-browse";
 import { getDynasty, getEra, getPerson } from "@/lib/content/repo";
 import { tr, type Person } from "@/lib/content/types";
 import { yearRange } from "@/components/browse/format";
+import { getBookCitations } from "@/lib/books/links";
+import { InBooks } from "@/components/books/related-links";
 import { CardGrid } from "@/components/browse/era-card";
 
 type P = { params: Promise<{ slug: string }> };
@@ -25,6 +27,7 @@ export default async function DynastyPage({ params }: P) {
   if (!d) notFound();
   const { locale } = await getMessages();
   const s = getS(locale);
+  const inBooks = await getBookCitations("dynasty", d.slug);
   const era = d.eraSlug ? await getEra(d.eraSlug) : null;
   const rulers = (await Promise.all(d.rulerSlugs.map(getPerson))).filter((p): p is Person => !!p);
   const period = yearRange(d.startHijri, d.endHijri, s.hijriUnit);
@@ -45,6 +48,7 @@ export default async function DynastyPage({ params }: P) {
           {rulers.map((p) => <li key={p.slug}><EntityCard href={`/people/${p.slug}`} title={tr(p.name, locale)} meta={tr(p.role, locale)} demo={p.demo} /></li>)}
         </CardGrid>
       )}
+      <InBooks items={inBooks} locale={locale} />
     </>
   );
 }

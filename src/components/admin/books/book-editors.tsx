@@ -232,7 +232,7 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
       <FormBox>
         <FieldsForm
           key={`sh-${id ?? "new"}`} idPrefix="sh" fields={subheadingFields} options={{}}
-          initial={row ? { headingMl: row.headingMl, headingEn: row.headingEn ?? "", body: row.body } : emptyValues(subheadingFields)}
+          initial={row ? { headingMl: row.headingMl, headingEn: row.headingEn ?? "", body: row.body, ...row.years } : emptyValues(subheadingFields)}
           submitLabel={id ? "Save sub-heading" : "Add sub-heading"}
           onSubmit={(v) => saveSubheadingAction(bookId, chapterId, id, v)}
           onSaved={() => { setEditing(null); router.refresh(); }}
@@ -247,13 +247,13 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
         <h2 className="text-lg font-bold text-brown">Sub-headings <span className="text-sm font-normal text-brown-600">({rows.length})</span></h2>
         {canEdit && <Button type="button" size="sm" variant="ghost" onClick={() => setEditing("new")}><Plus size={16} />Add sub-heading</Button>}
       </div>
-      <p className="mb-2 text-sm text-brown-600">Shown in this order on the website, after the chapter description.</p>
+      <p className="mb-2 text-sm text-brown-600">Shown in this order on the website, after the opening text. Saving a sub-heading also updates its article, unless that article was edited separately.</p>
       {rows.length === 0 ? <p className="text-sm text-brown-600">No sub-headings yet.</p> : (
         <ol>
           {rows.map((r, i) => (
             <li key={r.id} className="border-b border-cream-300/70 py-2 last:border-0">
               <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0 text-sm"><b className="me-2 text-brown-500">{i + 1}.</b><b className="font-ml">{r.headingMl}</b><span className="ml-2 text-brown-600">{r.body.length.toLocaleString()} characters</span></span>
+                <span className="min-w-0 text-sm"><b className="me-2 text-brown-500">{i + 1}.</b><b className="font-ml">{r.headingMl}</b><span className="ml-2 text-brown-600">{r.body.length.toLocaleString()} characters</span>{r.article && <Link href={`/admin/articles/${r.article.id}`} className="ml-2 font-semibold text-brown-500 underline">Article</Link>}</span>
                 {canEdit && (
                   <span className="flex shrink-0">
                     <IconBtn label={`Move "${r.headingMl}" up`} onClick={() => move(r.id, "up")} disabled={busy || i === 0}><ArrowUp size={16} /></IconBtn>

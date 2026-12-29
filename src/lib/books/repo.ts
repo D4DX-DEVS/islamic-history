@@ -4,32 +4,36 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import type { L10n } from "@/lib/content/types";
 import { readingMinutes } from "./format";
+import { pickYears, type Years } from "./period";
 
 const l = (ml?: string | null, en?: string | null): L10n => ({ ml: ml ?? "", en: en || ml || "" });
 
-export type BookCard = { slug: string; title: L10n; author?: L10n; description?: L10n; chapterCount: number; hasIntro: boolean };
-export type ChapterLink = { number: number; name: L10n; subheadings: string[] };
+export type BookCard = { slug: string; title: L10n; author?: L10n; description?: L10n; chapterCount: number; hasIntro: boolean; periodName?: L10n; years: Years };
+export type ChapterLink = { number: number; name: L10n; subheadings: string[]; summary?: string; years: Years };
 export type BookDetail = BookCard & { intro: { title: L10n } | null; chapters: ChapterLink[] };
 export type Footnote = { number: number; text: string };
 export type BookIntroPage = { book: { slug: string; title: L10n; author?: L10n }; title: L10n; body: string; signature?: string; footnotes: Footnote[]; firstChapter?: ChapterLink; minutes: number };
 export type BookChapterPage = {
   book: { slug: string; title: L10n; author?: L10n; hasIntro: boolean };
-  number: number; name: L10n; description: string;
-  subheadings: { id: string; heading: L10n; body: string }[];
+  number: number; name: L10n; summary?: string; description: string; years: Years;
+  subheadings: { id: string; heading: L10n; body: string; years: Years }[];
   footnotes: Footnote[]; prev?: ChapterLink; next?: ChapterLink; minutes: number;
 };
 
 const PUB = { published: true } as const;
+const YEARS = { startHijri: true, endHijri: true, startGreg: true, endGreg: true } as const;
+type PeriodRow = Years & { periodNameMl: string | null; periodNameEn: string | null };
+const period = (b: PeriodRow) => ({ periodName: b.periodNameMl || b.periodNameEn ? l(b.periodNameMl, b.periodNameEn) : undefined, years: pickYears(b) });
 
 async function listBooksUncached(): Promise<BookCard[]> {
   const rows = await db.book.findMany({
     where: PUB, orderBy: [{ sortOrder: "asc" }, { titleMl: "asc" }],
-    select: { slug: true, titleMl: true, titleEn: true, authorMl: true, authorEn: true, descriptionMl: true, descriptionEn: true, intro: { select: { published: true } }, _count: { select: { chapters: { where: PUB } } } },
+    select: { slug: true, titleMl: true, titleEn: true, authorMl: true, authorEn: true, descriptionMl: true, descriptionEn: true, periodNameMl: true, periodNameEn: true, ...YEARS, intro: { select: { published: true } }, _count: { select: { chapters: { where: PUB } } } },
   });
   return rows.map((b) => ({
     slug: b.slug, title: l(b.titleMl, b.titleEn), author: b.authorMl || b.authorEn ? l(b.authorMl, b.authorEn) : undefined,
     description: b.descriptionMl || b.descriptionEn ? l(b.descriptionMl, b.descriptionEn) : undefined,
-    chapterCount: b._count.chapters, hasIntro: !!b.intro?.published,
+    chapterCount: b._count.chapters, hasIntro: !!b.intro?.published, ...period(b),
   }));
 }
 
@@ -38,16 +42,16 @@ async function getBookUncached(slug: string): Promise<BookDetail | null> {
     where: { slug, ...PUB },
     include: {
       intro: { select: { titleMl: true, titleEn: true, published: true } },
-      chapters: { where: PUB, orderBy: { number: "asc" }, select: { number: true, nameMl: true, nameEn: true, subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { headingMl: true } } } },
+      chapters: { where: PUB, orderBy: { number: "asc" }, select: { number: true, nameMl: true, nameEn: true, summary: true, ...YEARS, subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { headingMl: true } } } },
     },
   });
   if (!b) return null;
   return {
     slug: b.slug, title: l(b.titleMl, b.titleEn), author: b.authorMl || b.authorEn ? l(b.authorMl, b.authorEn) : undefined,
     description: b.descriptionMl || b.descriptionEn ? l(b.descriptionMl, b.descriptionEn) : undefined,
-    chapterCount: b.chapters.length, hasIntro: !!b.intro?.published,
+    chapterCount: b.chapters.length, hasIntro: !!b.intro?.published, ...period(b),
     intro: b.intro?.published ? { title: l(b.intro.titleMl, b.intro.titleEn) } : null,
-    chapters: b.chapters.map((c) => ({ number: c.number, name: l(c.nameMl, c.nameEn), subheadings: c.subheadings.map((s) => s.headingMl) })),
+    chapters: b.chapters.map((c) => ({ number: c.number, name: l(c.nameMl, c.nameEn), subheadings: c.subheadings.map((s) => s.headingMl), summary: c.summary ?? undefined, years: pickYears(c) })),
   };
 }
 
@@ -74,8 +78,8 @@ async function getBookChapterUncached(slug: string, number: number): Promise<Boo
   if (!c) return null;
   return {
     book: { slug: book.slug, title: book.title, author: book.author, hasIntro: book.hasIntro },
-    number: c.number, name: l(c.nameMl, c.nameEn), description: c.description,
-    subheadings: c.subheadings.map((s) => ({ id: s.id, heading: l(s.headingMl, s.headingEn), body: s.body })),
+    number: c.number, name: l(c.nameMl, c.nameEn), summary: c.summary ?? undefined, description: c.description, years: pickYears(c),
+    subheadings: c.subheadings.map((s) => ({ id: s.id, heading: l(s.headingMl, s.headingEn), body: s.body, years: pickYears(s) })),
     footnotes: c.footnotes.map((f) => ({ number: f.number, text: f.text })),
     prev: book.chapters[at - 1], next: book.chapters[at + 1],
     minutes: readingMinutes(c.description, ...c.subheadings.map((s) => s.body)),

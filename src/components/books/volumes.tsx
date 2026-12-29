@@ -4,6 +4,7 @@ import { ArrowRight, BookOpenText, Clock3 } from "lucide-react";
 import { BS } from "@/i18n/strings-books";
 import type { Locale } from "@/i18n/messages";
 import type { BookCard, BookDetail } from "@/lib/books/repo";
+import { yearsLabel } from "@/lib/books/period";
 import type { VolumeSlot } from "@/lib/books/volumes";
 import { tr } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ function PublishedVolume({ number, book, locale, wide }: { number: number; book:
     <Link href={`/books/${book.slug}`} className={cn("group relative flex h-full flex-wrap items-center gap-x-6 gap-y-4 overflow-hidden rounded-card bg-banner p-5 text-cream shadow-[0_12px_30px_rgba(58,34,20,.18)] max-sm:flex-nowrap max-sm:gap-2.5 max-sm:p-2.5 sm:p-7", !wide && "content-between", focus)}>
       <span aria-hidden className="grid size-14 max-sm:size-9 max-sm:rounded-[10px] max-sm:text-base shrink-0 place-items-center rounded-2xl bg-brown font-head text-2xl font-bold text-amber-soft ring-1 ring-amber-soft/40">{number}</span>
       <span className="min-w-0 flex-1 basis-56 max-sm:basis-0">
-        <span className="block text-sm font-bold text-amber-soft max-sm:text-[11px]">{s.volume(number)}</span>
+        <span className="block text-sm font-bold text-amber-soft max-sm:text-[11px]">{[s.volume(number), yearsLabel(book.years, locale)].filter(Boolean).join(" · ")}</span>
         <span className="mt-0.5 block font-head text-2xl font-bold leading-snug max-sm:mt-0 max-sm:truncate max-sm:text-[15px] sm:text-[28px]">{tr(book.title, locale)}</span>
         <span className="mt-1 block text-sm text-cream-100 max-sm:mt-0 max-sm:truncate max-sm:text-[11px]">
           {[book.author && `${s.by}: ${tr(book.author, locale)}`, book.hasIntro && s.intro, s.chapters(book.chapterCount)].filter(Boolean).join(" · ")}
@@ -63,7 +64,7 @@ export function VolumePanel({ number, book, locale }: { number: number; book: Bo
   const base = `/books/${book.slug}`;
   const items = [
     ...(book.intro ? [{ href: `${base}/introduction`, label: "", name: tr(book.intro.title, locale) }] : []),
-    ...book.chapters.map((c) => ({ href: `${base}/chapters/${c.number}`, label: s.chapter(c.number), name: tr(c.name, locale) })),
+    ...book.chapters.map((c) => ({ href: `${base}/chapters/${c.number}`, label: [s.chapter(c.number), yearsLabel(c.years, locale)].filter(Boolean).join(" · "), name: tr(c.name, locale) })),
   ];
   return (
     <section id={`volume-${number}`} aria-labelledby={`volume-${number}-title`} className="scroll-mt-6 overflow-hidden rounded-[24px] border border-cream-300 bg-cream-50 shadow-[0_4px_14px_rgba(58,34,20,.06)]">
@@ -71,11 +72,12 @@ export function VolumePanel({ number, book, locale }: { number: number; book: Bo
         <div className="min-w-0 flex-1 basis-64">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-brown-500">
             <span className="rounded-full bg-brown px-3 py-1 text-amber-soft">{s.volume(number)}</span>
-            {s.chapters(book.chapterCount)}
+            {[yearsLabel(book.years, locale), s.chapters(book.chapterCount)].filter(Boolean).join(" · ")}
           </p>
           <h2 id={`volume-${number}-title`} className="mt-2 font-head text-[color:var(--heading)] text-2xl font-bold leading-snug">
             <Link href={base} className={cn("rounded hover:underline", focus)}>{tr(book.title, locale)}</Link>
           </h2>
+          {book.periodName && <p className="mt-1 font-semibold leading-relaxed text-brown-600">{tr(book.periodName, locale)}</p>}
           {book.author && <p className="text-sm font-semibold text-brown-500">{s.by}: {tr(book.author, locale)}</p>}
           {book.description && <p className="mt-1 text-sm text-brown-600">{tr(book.description, locale)}</p>}
         </div>

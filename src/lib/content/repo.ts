@@ -156,7 +156,7 @@ const toEvent = (e: Prisma.EventGetPayload<{ include: typeof eventInclude }>): H
   articleSlugs: e.articles.filter((a) => a.article.status === "PUBLISHED").map((a) => a.article.slug), inTimeline: true,
 });
 export async function listEvents(o: { eraSlug?: string } = {}): Promise<HistEvent[]> {
-  return (await db.event.findMany({ where: { published: true, ...(o.eraSlug ? { era: { slug: o.eraSlug } } : {}) }, include: eventInclude, orderBy: [{ yearHijri: "asc" }] })).map(toEvent);
+  return (await db.event.findMany({ where: { published: true, ...(o.eraSlug ? { era: { slug: o.eraSlug } } : {}) }, include: eventInclude, orderBy: [{ yearHijri: "asc" }] })).sort(byYear).map(toEvent);
 }
 async function getEventUncached(slug: string): Promise<HistEvent | null> {
   const e = await db.event.findFirst({ where: { slug, published: true }, include: eventInclude });
@@ -219,13 +219,18 @@ async function getMapUncached(slug: string): Promise<HistMap | null> {
   return m ? toMap(m) : null;
 }
 
+/** Sorts by date. A record with only a Gregorian year is placed among the Hijri ones, not before them all; undated ones stay first. */
+const onOneScale = (x: { yearHijri: number | null; yearGreg: number | null }) => (x.yearHijri != null ? x.yearHijri * 0.970229 + 621.54 : x.yearGreg ?? -10000);
+const byYear = (a: Parameters<typeof onOneScale>[0], b: Parameters<typeof onOneScale>[0]) => onOneScale(a) - onOneScale(b);
+
 export async function getTimeline(f: { eraSlug?: string; type?: string; region?: string } = {}): Promise<TimelineItem[]> {
   const rows = await db.timelineItem.findMany({
     where: { ...(f.eraSlug ? { era: { slug: f.eraSlug } } : {}), ...(f.type ? { type: f.type as Prisma.EnumEventTypeFilter["equals"] } : {}), ...(f.region ? { region: f.region } : {}), OR: [{ event: null }, { event: { published: true } }] },
     include: { event: { select: { slug: true, nameMl: true, nameEn: true, yearHijri: true, yearGreg: true } }, era: { select: { slug: true } } },
     orderBy: [{ yearHijri: "asc" }, { sortOrder: "asc" }],
   });
-  return rows.map((t) => ({
+  const dated = rows.map((t) => ({ ...t, yearHijri: t.yearHijri ?? t.event?.yearHijri ?? null, yearGreg: t.yearGreg ?? t.event?.yearGreg ?? null }));
+  return dated.sort(byYear).map((t) => ({
     slug: t.event?.slug ?? t.id, name: l(t.titleMl ?? t.event?.nameMl, t.titleEn ?? t.event?.nameEn), yearHijri: t.yearHijri ?? t.event?.yearHijri ?? undefined,
     yearGreg: t.yearGreg ?? t.event?.yearGreg ?? undefined, eraSlug: t.era.slug, type: t.type, region: t.region ?? undefined, href: t.event ? `/events/${t.event.slug}` : "/timeline",
   }));

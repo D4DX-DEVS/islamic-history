@@ -32,7 +32,7 @@ const dec = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace
 const isBold = (rPr: string) => /<w:b\/>|<w:b w:val="(1|true|on)"\/>/.test(rPr);
 
 type Run = { text: string; bold: boolean; fn?: number };
-type Para = { style: string; align: string; size: number; runs: Run[] };
+export type Para = { style: string; align: string; size: number; runs: Run[] };
 
 function paragraphs(documentXml: string, stylesXml: string): Para[] {
   const names: Record<string, string> = {};
@@ -62,7 +62,7 @@ function paragraphs(documentXml: string, stylesXml: string): Para[] {
 }
 
 /** Text of a paragraph with **bold** runs and [^n] footnote markers. `bold: false` drops bold markers (headings). */
-function inline(p: Para, bold = true): string {
+export function inline(p: Para, bold = true): string {
   let s = "";
   let open = false;
   for (const r of p.runs) {
@@ -75,7 +75,7 @@ function inline(p: Para, bold = true): string {
   if (open) s = s.replace(/(\s*)$/, "**$1");
   return s.replace(/\*\*(\s*)\*\*/g, "$1").replace(/\s+/g, " ").trim();
 }
-const plain = (p: Para) => inline(p, false).replace(/\*\*/g, "");
+export const plain = (p: Para) => inline(p, false).replace(/\*\*/g, "");
 
 export type ParsedBook = {
   titleMl: string; authorMl: string | null;
@@ -84,10 +84,11 @@ export type ParsedBook = {
   warnings: string[];
 };
 
-type Line = { kind: "p" | "verse" | "box" | "part"; text: string };
-const joinLines = (lines: Line[]) => lines.map((l, i) => (i === 0 ? "" : (l.kind === "verse" && lines[i - 1].kind === "verse") || (l.kind === "box" && lines[i - 1].kind === "box") ? "\n" : "\n\n") + l.text).join("");
+export type Line = { kind: "p" | "verse" | "box" | "part"; text: string };
+export const joinLines = (lines: Line[]) => lines.map((l, i) => (i === 0 ? "" : (l.kind === "verse" && lines[i - 1].kind === "verse") || (l.kind === "box" && lines[i - 1].kind === "box") ? "\n" : "\n\n") + l.text).join("");
 
-export function parseBookDocx(file: string): ParsedBook {
+/** Every paragraph and footnote of a .docx, in file order. */
+export function readDocx(file: string): { paras: Para[]; notes: Map<number, string> } {
   const zip = unzip(fs.readFileSync(file));
   const get = (n: string) => zip.get(n)?.toString("utf8") ?? "";
   const paras = paragraphs(get("word/document.xml"), get("word/styles.xml"));
@@ -97,6 +98,11 @@ export function parseBookDocx(file: string): ParsedBook {
     notes.set(Number(m[1]), [...m[2].matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((t) => dec(t[1])).join("").replace(/\s+/g, " ").trim());
   }
 
+  return { paras, notes };
+}
+
+export function parseBookDocx(file: string): ParsedBook {
+  const { paras, notes } = readDocx(file);
   const warnings: string[] = [];
   let titleMl = "", authorMl: string | null = null;
   type Target = { lines: Line[] };

@@ -30,7 +30,7 @@ export const references: EntityDef = {
     en("kind", "Kind", REFERENCE_KINDS, { required: true, default: "BOOK" }),
     text("title", "Title (Hadith: collection name)", { required: true, maxLen: 300 }), text("author", "Author", { maxLen: 300 }),
     text("number", "Number (Quran 2:255, Hadith 1234)", { maxLen: 50, hint: "Quran: surah:ayah. Hadith: number in the collection." }),
-    text("volume", "Volume", { maxLen: 50 }), text("page", "Page", { maxLen: 50 }),
+    text("volume", "Period (കാലക്രമം)", { maxLen: 50 }), text("page", "Page", { maxLen: 50 }),
     { name: "url", label: "URL", type: "url" }, area("note", "Note", { maxLen: 2000 }),
     bool("disputed", "Disputed or weak report", { hint: "Tick if scholars dispute this report or it is weak. The public site must label it clearly (FRD §9)." }),
   ],

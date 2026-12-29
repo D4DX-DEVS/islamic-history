@@ -1079,19 +1079,29 @@ model Book {
   authorEn      String?
   descriptionMl String?
   descriptionEn String?
+  // Name of the period (കാലക്രമം) this book covers.
+  periodNameMl  String?
+  periodNameEn  String?
+  // Years covered, only as stated in the source.
+  startHijri Int?
+  endHijri   Int?
+  startGreg  Int?
+  endGreg    Int?
   published     Boolean       @default(false)
   sortOrder     Int           @default(0)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   intro         BookIntro?
   chapters      BookChapter[]
-  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap), in the admin's order.
+  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap, Person, Dynasty), in the admin's order.
   eraIds        String[]      @default([])
   articleIds    String[]      @default([])
   placeIds      String[]      @default([])
   eventIds      String[]      @default([])
   timelineIds   String[]      @default([])
   mapIds        String[]      @default([])
+  personIds     String[]      @default([])
+  dynastyIds    String[]      @default([])
 
   @@index([published, sortOrder])
   @@index([eraIds])
@@ -1100,6 +1110,8 @@ model Book {
   @@index([eventIds])
   @@index([timelineIds])
   @@index([mapIds])
+  @@index([personIds])
+  @@index([dynastyIds])
 }
 
 model BookIntro {
@@ -1122,19 +1134,28 @@ model BookChapter {
   number      Int
   nameMl      String
   nameEn      String?
+  // Short outline from the book's contents list; `description` is the text before the first sub-heading.
+  summary     String?
   description String           @default("")
+  // Years covered, only as stated in the source.
+  startHijri Int?
+  endHijri   Int?
+  startGreg  Int?
+  endGreg    Int?
   published   Boolean          @default(true)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   subheadings BookSubheading[]
   footnotes   BookFootnote[]
-  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap), in the admin's order.
+  // Cross-links to existing records (ids of Era, Article, Place, Event, TimelineItem, HistoricalMap, Person, Dynasty), in the admin's order.
   eraIds        String[]      @default([])
   articleIds    String[]      @default([])
   placeIds      String[]      @default([])
   eventIds      String[]      @default([])
   timelineIds   String[]      @default([])
   mapIds        String[]      @default([])
+  personIds     String[]      @default([])
+  dynastyIds    String[]      @default([])
 
   @@unique([bookId, number])
   @@index([eraIds])
@@ -1143,6 +1164,8 @@ model BookChapter {
   @@index([eventIds])
   @@index([timelineIds])
   @@index([mapIds])
+  @@index([personIds])
+  @@index([dynastyIds])
 }
 
 model BookSubheading {
@@ -1153,8 +1176,16 @@ model BookSubheading {
   headingMl String
   headingEn String?
   body      String      @default("")
+  // Years covered, only as stated in the source.
+  startHijri Int?
+  endHijri   Int?
+  startGreg  Int?
+  endGreg    Int?
+  // Article made from this sub-heading, if any (kept in step when the text is edited here).
+  articleId String?
 
   @@index([chapterId, sortOrder])
+  @@index([articleId])
 }
 
 model BookFootnote {

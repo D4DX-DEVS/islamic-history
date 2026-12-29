@@ -22,7 +22,7 @@ const ordered = <T extends { id: string }>(ids: string[], rows: T[]) => {
 export async function resolveLinks(links: LinkIds): Promise<RelatedGroups> {
   const has = (f: LinkField) => links[f].length > 0;
   const inIds = (f: LinkField) => ({ id: { in: links[f] } });
-  const [eras, articles, places, events, timeline, maps, flags] = await Promise.all([
+  const [eras, articles, places, events, timeline, maps, people, dynasties, flags] = await Promise.all([
     has("eraIds") ? db.era.findMany({ where: { ...inIds("eraIds"), published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true } }) : [],
     has("articleIds") ? db.article.findMany({ where: { ...inIds("articleIds"), status: "PUBLISHED" }, select: { id: true, slug: true, translations: { select: { lang: true, title: true } } } }) : [],
     has("placeIds") ? db.place.findMany({ where: { ...inIds("placeIds"), published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true } }) : [],
@@ -35,6 +35,8 @@ export async function resolveLinks(links: LinkIds): Promise<RelatedGroups> {
         })
       : [],
     has("mapIds") ? db.historicalMap.findMany({ where: inIds("mapIds"), select: { id: true, slug: true, nameMl: true, nameEn: true } }) : [],
+    has("personIds") ? db.person.findMany({ where: { ...inIds("personIds"), published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true } }) : [],
+    has("dynastyIds") ? db.dynasty.findMany({ where: inIds("dynastyIds"), select: { id: true, slug: true, nameMl: true, nameEn: true } }) : [],
     getFlags(),
   ]);
   const title = (a: (typeof articles)[number], lang: "ml" | "en") => a.translations.find((t) => t.lang === lang)?.title;
@@ -49,6 +51,8 @@ export async function resolveLinks(links: LinkIds): Promise<RelatedGroups> {
       return { href: t.event ? `/events/${t.event.slug}` : `/timeline?era=${t.era.slug}`, label: { ml: label.ml + year, en: label.en + year } };
     }),
     map: flags.featureMaps ? ordered(links.mapIds, maps).map((m) => ({ href: `/maps/${m.slug}`, label: l(m.nameMl, m.nameEn) })) : [],
+    person: ordered(links.personIds, people).map((p) => ({ href: `/people/${p.slug}`, label: l(p.nameMl, p.nameEn) })),
+    dynasty: ordered(links.dynastyIds, dynasties).map((d) => ({ href: `/dynasties/${d.slug}`, label: l(d.nameMl, d.nameEn) })),
   };
 }
 
@@ -68,7 +72,7 @@ async function chapterLinksUncached(slug: string, number: number): Promise<Relat
 // ── Reverse: which published books / chapters link to a record ────────────────
 export type BookCitation = { href: string; book: L10n; chapter?: { number: number; name: L10n } };
 
-const KIND_MODEL = { era: "era", article: "article", place: "place", event: "event", map: "historicalMap" } as const;
+const KIND_MODEL = { era: "era", article: "article", place: "place", event: "event", map: "historicalMap", person: "person", dynasty: "dynasty" } as const;
 type CitableKind = keyof typeof KIND_MODEL;
 
 async function citationsUncached(kind: CitableKind, slug: string): Promise<BookCitation[]> {
@@ -78,6 +82,8 @@ async function citationsUncached(kind: CitableKind, slug: string): Promise<BookC
     : kind === "article" ? await db.article.findUnique({ where, select: { id: true } })
     : kind === "place" ? await db.place.findUnique({ where, select: { id: true } })
     : kind === "event" ? await db.event.findUnique({ where, select: { id: true } })
+    : kind === "person" ? await db.person.findUnique({ where, select: { id: true } })
+    : kind === "dynasty" ? await db.dynasty.findUnique({ where, select: { id: true } })
     : await db.historicalMap.findUnique({ where, select: { id: true } });
   if (!row) return [];
   const field = LINK_FIELD[kind];

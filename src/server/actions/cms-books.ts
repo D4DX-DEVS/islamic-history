@@ -33,7 +33,7 @@ export async function deleteChapterAction(bookId: string, chapterId: string): R 
 }
 export async function saveSubheadingAction(bookId: string, chapterId: string, subId: string | null, input: unknown): R {
   if (!ok(bookId, chapterId, subId)) return bad();
-  return withAdmin("entity.edit", async (a) => { const r = await saveSubheading(a, bookId, chapterId, subId, input); if (r.ok) refresh(bookId); return r; });
+  return withAdmin("entity.edit", async (a) => { const r = await saveSubheading(a, bookId, chapterId, subId, input); if (r.ok) { refresh(bookId); revalidatePath("/articles", "layout"); } return r; });
 }
 export async function moveSubheadingAction(bookId: string, chapterId: string, subId: string, dir: "up" | "down"): R {
   if (!ok(bookId, chapterId, subId) || (dir !== "up" && dir !== "down")) return bad();
@@ -57,7 +57,7 @@ export async function saveLinksAction(bookId: string, chapterId: string | null, 
   if (!ok(bookId, chapterId)) return bad();
   return withAdmin("entity.edit", async (a) => {
     const r = await saveLinks(a, { bookId, chapterId }, input);
-    if (r.ok) { refresh(bookId); for (const p of ["/eras", "/articles", "/places", "/events", "/maps"]) revalidatePath(p, "layout"); }
+    if (r.ok) { refresh(bookId); for (const p of ["/eras", "/articles", "/places", "/events", "/maps", "/people", "/dynasties"]) revalidatePath(p, "layout"); }
     return r;
   });
 }
