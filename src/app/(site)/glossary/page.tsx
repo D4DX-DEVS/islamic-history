@@ -20,7 +20,7 @@ export default async function GlossaryPage() {
 
   return (
     <>
-      <PageHero title={s.glossaryTitle} subtitle={s.glossarySub} />
+      <PageHero title={s.glossaryTitle} subtitle={s.glossarySub} ruled />
       {terms.length === 0 ? <div className="mt-8"><EmptyState title={s.glossaryEmpty} /></div> : (
         <>
           <nav aria-label={s.jumpTo} className="mt-6">

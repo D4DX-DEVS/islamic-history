@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 // Banner used by every page except home: same colours as the home hero, only as tall as its text, faint rings on the end.
 // `compact` (Explore): larger eyebrow with a thin rule, smaller title.
-// `ruled` (Books, Events): the title itself looks like that eyebrow, with a smaller subtitle below it.
+// `ruled` (Books, Events, Glossary): the title itself looks like that eyebrow, with a smaller subtitle below it.
 const ruledText = "inline-flex items-center gap-3 text-base font-bold uppercase text-amber-soft [html[lang=en]_&]:tracking-[0.18em] sm:text-[22px] sm:leading-8";
 const ruledSub = "text-sm leading-[1.6] sm:text-lg"; // the line below it, same size on both banners
 const rule = <span aria-hidden className="h-px w-8 shrink-0 bg-amber-soft/70" />;
