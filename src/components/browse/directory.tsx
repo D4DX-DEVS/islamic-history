@@ -53,7 +53,7 @@ export function DynastiesGrid({ dynasties, s, locale }: { dynasties: Dynasty[]; 
 export function EntryCard({ href, title, hint, cta }: { href: string; title: string; hint: string; cta: string }) {
   return (
     <Link href={href} className="block rounded-card border border-cream-300 bg-cream-50 p-5 hover:shadow-[0_12px_30px_rgba(58,34,20,.18)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-      <b className="font-head text-xl">{title}</b>
+      <b className="font-head text-lg">{title}</b>
       <p className="text-brown-600">{hint}</p>
       <span className="font-semibold text-brown-500">{cta}</span>
     </Link>

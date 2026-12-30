@@ -35,7 +35,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const chips = [{ key: "all", label: s.all, href: "/explore#people" }, ...CATS.map((c) => ({ key: c, label: s.cat[c], href: `/explore?category=${c}#people` }))];
 
   return (
-    <>
+    <div className="[--card-title:18px]">
       <PageHero eyebrow={s.exploreEyebrow} title={s.exploreTitle} compact />
 
       <section id="eras" className="scroll-mt-24">
@@ -76,6 +76,6 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <EntryCard href="/glossary" title={s.glossary} hint={s.glossaryHint} cta={s.openGlossary} />
         {flags.featureMaps && <EntryCard href="/maps" title={s.openMaps} hint={s.mapsHint} cta={s.openMapsCta} />}
       </div>
-    </>
+    </div>
   );
 }

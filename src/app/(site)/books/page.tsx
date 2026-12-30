@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpenText } from "lucide-react";
-import { UpcomingVolume, VolumePanel } from "@/components/books/volumes";
+import { VolumeCard } from "@/components/books/volumes";
 import { PageHero } from "@/components/site/page-hero";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { getMessages } from "@/i18n/server";
 import { BS } from "@/i18n/strings-books";
-import { getBook, listBooks } from "@/lib/books/repo";
+import { listBooks } from "@/lib/books/repo";
 import { splitVolumes } from "@/lib/books/volumes";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
@@ -23,22 +23,15 @@ export default async function BooksPage() {
   const s = BS[locale];
   const books = await listBooks();
   const { volumes, others } = splitVolumes(books);
-  const published = (await Promise.all(volumes.filter((v) => v.book).map(async (v) => ({ number: v.number, book: await getBook(v.book!.slug) })))).flatMap((v) => (v.book ? [{ number: v.number, book: v.book }] : []));
-  const upcoming = volumes.filter((v) => !v.book);
   return (
     <>
-      <PageHero title={s.books} subtitle={s.booksSub} />
+      <PageHero title={s.books} subtitle={s.booksSub} ruled />
       {books.length === 0 && <div className="mt-8"><EmptyState title={s.booksEmpty} /></div>}
-      {/* The series: each published volume with its chapters, then the volumes still to come. */}
-      {published.length > 0 && (
-        <div className="mt-8 space-y-6">
-          {published.map((v) => <VolumePanel key={v.number} number={v.number} book={v.book} locale={locale} />)}
-          {upcoming.length > 0 && (
-            <ul className="grid list-none grid-cols-3 gap-2 p-0 sm:gap-4">
-              {upcoming.map((v) => <li key={v.number}><UpcomingVolume number={v.number} locale={locale} /></li>)}
-            </ul>
-          )}
-        </div>
+      {/* The series: four equal cards. The introduction and chapters are on each volume's own page. */}
+      {volumes.some((v) => v.book) && (
+        <ul aria-label={s.volumes} className="mt-10 grid list-none gap-4 p-0 sm:auto-rows-fr sm:mt-12 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+          {volumes.map((v) => <li key={v.number}><VolumeCard number={v.number} book={v.book} locale={locale} /></li>)}
+        </ul>
       )}
       {others.length > 0 && (
         <ul className="mt-8 grid list-none gap-5 p-0 md:grid-cols-2">

@@ -8,7 +8,7 @@ import { getBookLinks } from "@/lib/books/links";
 import { ChapterCard, IntroCard } from "@/components/books/chapter-card";
 import { ContinueReading } from "@/components/books/chapter-reader";
 import { RelatedContent } from "@/components/books/related-links";
-import { periodLabel, yearsLabel } from "@/lib/books/period";
+import { yearsLabel } from "@/lib/books/period";
 import { tr } from "@/lib/content/types";
 import { buildMetadata } from "@/lib/seo";
 import { baseUrl } from "@/lib/seo-server";
@@ -34,7 +34,7 @@ export default async function BookPage({ params }: P) {
     <article className="pb-8">
       <Link href="/books" className="text-sm font-semibold text-brown-500 underline">← {s.allBooks}</Link>
       <header className="mt-4 rounded-[28px] bg-banner px-6 py-8 text-cream sm:px-11">
-        <p className="text-sm font-semibold text-amber-soft">{periodLabel(slug, locale, b.years) ?? s.books}</p>
+        <p className="text-sm font-semibold text-amber-soft">{yearsLabel(b.years, locale) ?? s.books}</p>
         <h1 className="mt-2 font-head text-3xl leading-[1.4] sm:text-[42px]">{tr(b.title, locale)}</h1>
         {b.periodName && <p className="mt-2 max-w-[760px] text-lg font-semibold leading-relaxed text-amber-soft max-sm:text-[15px]">{tr(b.periodName, locale)}</p>}
         {b.author && <p className="mt-2 text-lg text-cream-300">{s.by}: {tr(b.author, locale)}</p>}

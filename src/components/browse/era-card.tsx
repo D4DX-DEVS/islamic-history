@@ -14,7 +14,7 @@ export function EraCard({ era, count, locale, s }: { era: Era; count: number; lo
     <Link href={`/eras/${era.slug}`} className="block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
       <CardHover className="flex h-full flex-col gap-1 p-4 max-sm:gap-0 max-sm:p-2">
         <span className="text-xs font-bold text-brown-500">{String(era.order).padStart(2, "0")}</span>
-        <span className="font-head text-[21px] font-bold leading-snug max-sm:line-clamp-2 max-sm:text-[12.5px]">{tr(era.name, locale)}</span>
+        <span className="font-head text-[length:var(--card-title,21px)] font-bold leading-snug max-sm:line-clamp-2 max-sm:text-[12.5px]">{tr(era.name, locale)}</span>
         <span className="text-[13px] text-brown-600 max-sm:truncate max-sm:text-[11px]">{other}</span>
         <span className="mt-1 text-sm text-brown-600 max-sm:mt-0 max-sm:truncate max-sm:text-[11px]">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
         <span className="mt-auto pt-2 text-sm font-semibold text-brown-500 max-sm:truncate max-sm:pt-1 max-sm:text-[11px]">{count > 0 ? `${count} ${s.articles}` : s.noArticlesYet}</span>

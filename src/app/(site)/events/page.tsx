@@ -15,8 +15,8 @@ export default async function EventsPage() {
   const s = S[locale];
   const events = (await listEvents()).sort((a, b) => (a.yearHijri ?? 1e9) - (b.yearHijri ?? 1e9));
   return (
-    <>
-      <PageHero title={s.events.title} subtitle={s.events.sub} />
+    <div className="[--card-title:18px]">
+      <PageHero title={s.events.title} subtitle={s.events.sub} ruled />
       {events.length === 0 ? <div className="mt-6"><EmptyState title={s.none.events} /></div> : (
         <ul className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {events.map((e) => (
@@ -27,6 +27,6 @@ export default async function EventsPage() {
         </ul>
       )}
       {events.some((e) => e.demo) && <p className="mt-8 text-xs text-brown-600">{s.demoNote}</p>}
-    </>
+    </div>
   );
 }
