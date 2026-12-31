@@ -21,9 +21,9 @@ export function AccountMenu({ name, email, isCms, labels }: { name: string; emai
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={labels.open}
-        className="grid size-11 place-items-center rounded-full bg-brown text-base font-bold text-amber-soft hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
+        className="relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-amber-soft bg-brown text-base after:absolute after:-inset-1 after:content-[''] font-bold text-amber-soft hover:bg-brown-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
       >
-        {initial === "?" ? <User size={22} strokeWidth={1.8} aria-hidden /> : <span aria-hidden>{initial}</span>}
+        {initial === "?" ? <User size={20} strokeWidth={1.8} aria-hidden /> : <span aria-hidden>{initial}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]">
         <div className="px-3 py-2">

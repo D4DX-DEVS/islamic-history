@@ -32,26 +32,27 @@ export async function SiteHeader() {
     <header data-site-theme={prefs.theme} data-simple={prefs.simpleMode || undefined} data-reader={JSON.stringify(readerDefaults(prefs))}>
       <TopBar
         label={getS(locale).openCalendar}
-        hijri={`${fmt({ weekday: "long" })}, ${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`}
-        gregorian={fmt({ day: "numeric", month: "long", year: "numeric" })}
+        hijri={`${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`}
+        gregorian={`${fmt({ weekday: "long" })}, ${fmt({ day: "numeric", month: "long", year: "numeric" })}`}
         time={fmt({ hour: "numeric", minute: "2-digit" })}
-      />
-      {/* Logo left, tabs centred, account right. Below xl the tabs move to their own row; on phones they are the bottom bar. */}
+      >
+        {user ? (
+          <AccountMenu
+            name={user.name ?? user.email ?? user.phone ?? menu.anonymousName}
+            email={user.email ?? user.phone}
+            isCms={!!user.role}
+            labels={menu}
+          />
+        ) : (
+          // In English, like the sign-in and sign-up pages it leads to.
+          <SignInChoice labels={{ signIn: S.en.acct.signInChoice.button, ...S.en.acct.signInChoice }} />
+        )}
+      </TopBar>
+      {/* Logo left, tabs right. Below lg the tabs move to their own row; on phones they are the bottom bar. */}
       <div className="border-b border-cream-300 bg-cream-50/70 shadow-[0_4px_18px_rgba(58,34,20,.05)]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-1.5 sm:px-8 sm:py-3 xl:flex-nowrap xl:py-2.5">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-1.5 sm:px-8 sm:py-3 lg:flex-nowrap lg:py-2.5">
           <Logo name={t.appName} className="shrink-0" />
-          <MainNav items={items} ariaLabel={t.nav.label} className="order-last hidden w-full border-t border-cream-300/70 pt-2 sm:flex xl:order-none xl:w-auto xl:border-0 xl:pt-0" />
-          {user ? (
-            <AccountMenu
-              name={user.name ?? user.email ?? user.phone ?? menu.anonymousName}
-              email={user.email ?? user.phone}
-              isCms={!!user.role}
-              labels={menu}
-            />
-          ) : (
-            // In English, like the sign-in and sign-up pages it leads to.
-            <SignInChoice labels={{ signIn: S.en.acct.signInChoice.button, ...S.en.acct.signInChoice }} />
-          )}
+          <MainNav items={items} ariaLabel={t.nav.label} className="hidden w-full border-t border-cream-300/70 pt-2 sm:flex lg:-me-4 lg:w-auto lg:border-0 lg:pt-0 xl:gap-3" />
         </div>
       </div>
       <BottomNav items={items} ariaLabel={t.nav.label} />
