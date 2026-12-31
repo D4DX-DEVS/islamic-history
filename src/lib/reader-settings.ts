@@ -47,7 +47,7 @@ export function siteReaderSettings(): ReaderSettings {
   return { ...sanitizeSettings(account), theme: siteTheme() };
 }
 
-/** Forgets everything chosen inside an article or book on this device, so they follow the account settings again. */
+/** Forgets the text size chosen in a book on this device, so reading follows the account settings again. */
 export function clearReaderSettings(): void {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
@@ -56,16 +56,13 @@ export function clearReaderSettings(): void {
   }
 }
 
-/** Forgets a theme chosen inside an article, so articles follow the site theme again. */
-export function clearReaderTheme(): void {
-  saveSettings({ ...loadSettings(), theme: siteTheme() });
-}
-
+/** The account settings, with the text size last chosen in the book bar (A− / A+) on this device. Nothing else is read:
+ *  older visits may have stored a theme, spacing or font from the article panel, which no longer exists to change them back. */
 export function loadSettings(): ReaderSettings {
   const fallback = siteReaderSettings();
   try {
     const s = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
-    return s ? sanitizeSettings({ ...fallback, ...JSON.parse(s) }) : fallback;
+    return s ? sanitizeSettings({ ...fallback, fontStep: JSON.parse(s).fontStep ?? fallback.fontStep }) : fallback;
   } catch {
     return fallback;
   }

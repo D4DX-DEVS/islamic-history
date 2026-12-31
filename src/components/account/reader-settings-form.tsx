@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
-import { applySiteTheme, clearReaderSettings, clearReaderTheme } from "@/lib/reader-settings";
+import { applySiteTheme, clearReaderSettings } from "@/lib/reader-settings";
 import { saveSettings } from "@/server/actions/account";
 import type { AcctStrings } from "@/i18n/strings-account";
 import { readerSchema } from "./schemas";
@@ -30,7 +30,6 @@ export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V 
   const pickTheme = (theme: V["theme"]) => {
     setErr(undefined);
     applySiteTheme(theme);
-    clearReaderTheme();
     start(async () => {
       const r = await saveSettings({ ...saved.current, theme }).catch(() => ({ ok: false as const, code: "GENERIC" }));
       if (r.ok) {

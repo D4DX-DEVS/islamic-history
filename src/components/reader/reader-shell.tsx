@@ -1,16 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
 import { DemoBadge } from "@/components/content/demo-badge";
 import { S } from "@/i18n/strings-reader";
 import type { Locale } from "@/i18n/messages";
 import { tr, type Block, type L10n } from "@/lib/content/types";
-import { DEFAULT_SETTINGS, FONT_SIZES, LINE_HEIGHTS, fontFamilyFor, loadSettings, saveSettings, type ReaderSettings } from "@/lib/reader-settings";
+import { DEFAULT_SETTINGS, FONT_SIZES, LINE_HEIGHTS, fontFamilyFor, loadSettings, type ReaderSettings } from "@/lib/reader-settings";
 import { ArticleActions } from "./article-actions";
 import { ArticleBody, headingId, type EntityMap } from "./article-body";
 import { AudioPlayer } from "./audio-player";
 import type { GlossaryMap } from "./glossary-text";
-import { ReaderControls } from "./reader-controls";
 import { DataSaverProvider } from "@/components/site/data-saver";
 import { HighlightsProvider } from "./highlights-layer";
 import { NotesPanel } from "./notes-panel";
@@ -26,13 +24,11 @@ export function ReaderShell({ locale, article, glossary, entities, children, dat
   const s = S[locale].reader;
   const [settings, setSettings] = useState<ReaderSettings>(DEFAULT_SETTINGS);
   const lang = locale; // Malayalam only: the article body follows the site language
-  const [showControls, setShowControls] = useState(false);
   const [progress, setProgress] = useState(0);
   const articleRef = useRef<HTMLElement>(null);
 
   const [loaded, setLoaded] = useState(false); // until then the article shows in the site theme, with no flash of light
   useEffect(() => { setSettings(loadSettings()); setLoaded(true); }, []);
-  const update = (p: Partial<ReaderSettings>) => setSettings((cur) => { const n = { ...cur, ...p }; saveSettings(n); return n; });
 
   useEffect(() => {
     let raf = 0;
@@ -66,14 +62,6 @@ export function ReaderShell({ locale, article, glossary, entities, children, dat
       </div>
 
       <div className="h-10 rounded-t-[28px] bg-banner sm:h-20" aria-hidden />
-
-      <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-8 sm:py-3">
-        <button type="button" aria-expanded={showControls} aria-controls="reader-controls" onClick={() => setShowControls((v) => !v)}
-          className="ms-auto inline-flex min-h-9 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-3 text-[13px] font-bold hover:bg-brown-900 sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm">
-          <SlidersHorizontal size={16} aria-hidden className="shrink-0" /> <span lang="en" className="truncate">{S.en.reader.controls}</span>
-        </button>
-      </div>
-      {showControls && <div className="px-4 pt-4 sm:px-8"><ReaderControls id="reader-controls" settings={settings} onChange={update} /></div>}
 
       <div className="flex flex-col gap-8 px-4 py-8 sm:px-8 lg:flex-row lg:gap-12">
         {headings.length > 0 && (
