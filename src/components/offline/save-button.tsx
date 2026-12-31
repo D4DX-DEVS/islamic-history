@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CloudOff, DownloadCloud, Loader2 } from "lucide-react";
+import { useDataSaver } from "@/components/site/data-saver";
 import { toast } from "@/components/ui/toaster";
 import { S } from "@/i18n/strings-offline";
 import type { Locale } from "@/i18n/messages";
@@ -13,6 +14,7 @@ const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[c
 export function OfflineSaveButton({ slug, locale }: { slug: string; locale: Locale }) {
   const s = S[locale];
   const enabled = useOfflineDownloadsFlag();
+  const dataSaver = useDataSaver();
   const [supported, setSupported] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,7 @@ export function OfflineSaveButton({ slug, locale }: { slug: string; locale: Loca
     ctl.current = new AbortController();
     try {
       await downloadPlan(
-        { id, kind: "article", title: document.title || slug, pages: [`/articles/${slug}`], audio: [], includeMedia: !browserSaveData() },
+        { id, kind: "article", title: document.title || slug, pages: [`/articles/${slug}`], audio: [], includeMedia: !dataSaver && !browserSaveData() },
         () => {},
         ctl.current.signal,
       );

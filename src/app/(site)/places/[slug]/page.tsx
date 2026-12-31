@@ -11,6 +11,7 @@ import { isBookmarked } from "@/lib/content/user-data";
 import { buildMetadata, breadcrumbJsonLd, jsonLdString, placeJsonLd } from "@/lib/seo";
 import { baseUrl, isDemoEntity } from "@/lib/seo-server";
 import { getMessages } from "@/i18n/server";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { getBookCitations } from "@/lib/books/links";
 import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-entities";
@@ -55,7 +56,7 @@ export default async function PlacePage({ params }: P) {
       <Section title={s.places.map}>
         {hasCoords ? (
           <>
-            <MapView center={[p.lat!, p.lng!]} zoom={8} pins={[{ lat: p.lat!, lng: p.lng!, label: tr(p.name, locale) }]} label={`${s.places.map}: ${tr(p.name, locale)}`}
+            <MapView dataSaver={(await getViewerSettings()).dataSaver} locale={locale} center={[p.lat!, p.lng!]} zoom={8} pins={[{ lat: p.lat!, lng: p.lng!, label: tr(p.name, locale) }]} label={`${s.places.map}: ${tr(p.name, locale)}`}
               attribution={S[locale].maps.attribution} loading={S[locale].maps.loading} height={320} />
             <p className="mt-2 text-xs text-brown-600">{s.maps.honest}</p>
           </>

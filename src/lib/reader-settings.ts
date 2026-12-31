@@ -23,6 +23,7 @@ export function sanitizeSettings(raw: unknown): ReaderSettings {
 }
 
 const SITE_THEME = "data-site-theme"; // on the site header; see globals.css
+const SITE_READER = "data-reader";
 
 /** The theme of the whole site, as the header has it (light where there is no header, e.g. in the CMS). */
 export function siteTheme(): ReaderTheme {
@@ -35,25 +36,48 @@ export function applySiteTheme(theme: ReaderTheme): void {
   document.querySelector(`[${SITE_THEME}]`)?.setAttribute(SITE_THEME, theme);
 }
 
+/** What the reader starts from: the signed-in user's settings, as the header has them. */
+export function siteReaderSettings(): ReaderSettings {
+  let account: unknown = null;
+  try {
+    account = JSON.parse(document.querySelector(`[${SITE_READER}]`)?.getAttribute(SITE_READER) ?? "null");
+  } catch {
+    /* no document (server) or no header (CMS preview): the defaults */
+  }
+  return { ...sanitizeSettings(account), theme: siteTheme() };
+}
+
+/** Forgets everything chosen inside an article or book on this device, so they follow the account settings again. */
+export function clearReaderSettings(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked: nothing is stored */
+  }
+}
+
 /** Forgets a theme chosen inside an article, so articles follow the site theme again. */
 export function clearReaderTheme(): void {
   saveSettings({ ...loadSettings(), theme: siteTheme() });
 }
 
 export function loadSettings(): ReaderSettings {
-  const fallback: ReaderSettings = { ...DEFAULT_SETTINGS, theme: siteTheme() };
+  const fallback = siteReaderSettings();
   try {
     const s = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
-    return s ? sanitizeSettings({ theme: fallback.theme, ...JSON.parse(s) }) : fallback;
+    return s ? sanitizeSettings({ ...fallback, ...JSON.parse(s) }) : fallback;
   } catch {
     return fallback;
   }
 }
 
-/** The theme is stored only when it differs from the site's, so articles keep following the site theme. */
+export const changedFrom = (base: ReaderSettings, s: ReaderSettings): Partial<ReaderSettings> =>
+  Object.fromEntries(Object.entries(s).filter(([k, v]) => v !== base[k as keyof ReaderSettings]));
+
+/** Stores only what differs from the account settings, so everything else keeps following them. */
 export function saveSettings(s: ReaderSettings): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, theme: s.theme === siteTheme() ? undefined : s.theme }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(changedFrom(siteReaderSettings(), s)));
   } catch {
     /* storage blocked: settings just won't persist */
   }

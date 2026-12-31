@@ -11,7 +11,7 @@ const rule = <span aria-hidden className="h-px w-8 shrink-0 bg-amber-soft/70" />
 export function PageHero({ eyebrow, title, subtitle, children, compact = false, ruled = false }: { eyebrow?: string; title: string; subtitle?: string; children?: React.ReactNode; compact?: boolean; ruled?: boolean }) {
   return (
     <section className="relative flex min-h-[116px] max-sm:min-h-0 items-center overflow-hidden rounded-[24px] bg-banner text-cream shadow-[0_12px_30px_rgba(58,34,20,.18)] sm:min-h-[132px]">
-      <svg aria-hidden viewBox="0 0 240 240" fill="none" stroke="currentColor" className="absolute -end-10 top-1/2 hidden size-[280px] -translate-y-1/2 text-amber-soft sm:block">
+      <svg aria-hidden data-deco viewBox="0 0 240 240" fill="none" stroke="currentColor" className="absolute -end-10 top-1/2 hidden size-[280px] -translate-y-1/2 text-amber-soft sm:block">
         <circle cx="120" cy="120" r="116" strokeOpacity=".2" strokeWidth="1.5" />
         <circle cx="120" cy="120" r="88" strokeOpacity=".32" strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" />
         <circle cx="120" cy="120" r="60" strokeOpacity=".2" strokeWidth="1.5" />

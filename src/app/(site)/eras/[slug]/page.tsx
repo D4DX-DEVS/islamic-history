@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/states";
 import { baseUrl } from "@/lib/seo-server";
 import { breadcrumbJsonLd, buildMetadata, jsonLdString } from "@/lib/seo";
 import { getMessages } from "@/i18n/server";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { getBookCitations } from "@/lib/books/links";
 import { InBooks } from "@/components/books/related-links";
 import { getS } from "@/i18n/strings-browse";
@@ -70,7 +71,7 @@ export default async function EraPage({ params }: P) {
         )}
       </section>
 
-      <div className="mt-4"><DownloadPackage kind="era" slug={slug} title={tr(era.name, locale)} articleSlugs={articles.map((a) => a.slug)} audioUrls={articles.flatMap((a) => (a.audioUrl ? [a.audioUrl] : []))} locale={locale} /></div>
+      <div className="mt-4"><DownloadPackage dataSaver={(await getViewerSettings()).dataSaver} kind="era" slug={slug} title={tr(era.name, locale)} articleSlugs={articles.map((a) => a.slug)} audioUrls={articles.flatMap((a) => (a.audioUrl ? [a.audioUrl] : []))} locale={locale} /></div>
       {articles.some((a) => a.audioUrl) && <div className="mt-4"><AudioPlayer title={tr(era.name, locale)} locale={locale} playlist={articles.filter((a) => a.audioUrl).map((a) => ({ slug: a.slug, title: tr(a.title, locale), audioUrl: a.audioUrl! }))} /></div>}
 
       <section>

@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_SETTINGS, sanitizeSettings } from "./reader-settings";
+import { DEFAULT_SETTINGS, changedFrom, sanitizeSettings } from "./reader-settings";
+
+describe("changedFrom", () => {
+  it("keeps only what differs from the account settings", () => {
+    expect(changedFrom(DEFAULT_SETTINGS, DEFAULT_SETTINGS)).toEqual({});
+    expect(changedFrom(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, fontStep: 4 })).toEqual({ fontStep: 4 });
+  });
+});
 
 describe("sanitizeSettings", () => {
   it("returns defaults for junk", () => {

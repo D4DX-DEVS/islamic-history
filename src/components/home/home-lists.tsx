@@ -136,7 +136,7 @@ export async function QuickAccess({ s }: { s: BrowseStrings }) {
   return (
     <nav aria-label={s.quickAccess} className="relative mt-2 max-sm:mt-1 xl:-me-40">
       {/* Phones: one row of equal-height tiles, three in view, the rest a swipe away. From sm up: a wrapping row. */}
-      <ul className="card-strip list-none sm:flex sm:flex-wrap sm:gap-2">
+      <ul data-quick className="card-strip list-none sm:flex sm:flex-wrap sm:gap-2">
         {items.map(({ href, label, icon: Icon }) => (
           <li key={href} className="max-sm:min-w-[calc((100%-24px)/3.2)] max-sm:basis-auto">
             <Link

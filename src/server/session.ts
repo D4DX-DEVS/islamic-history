@@ -40,6 +40,16 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return !u || u.deletedAt ? null : toCurrent(u);
 }
 
+/** For rendering public pages: the signed-in user read once per request and shared by the header, the layout and the page.
+ *  Null for guests, and when the lookup fails, so a session problem never takes the site down. Not for server actions. */
+export const getViewer = cache(async (): Promise<CurrentUser | null> => {
+  try {
+    return await getCurrentUser();
+  } catch {
+    return null;
+  }
+});
+
 export async function requireUser(): Promise<CurrentUser> {
   const u = await getCurrentUser();
   if (!u) redirect("/sign-in");

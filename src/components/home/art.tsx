@@ -107,7 +107,7 @@ export function HeroScene({ className }: { className?: string }) {
 /** Footer: dunes at sunset, palms on the left and a small caravan on the right, ending in the footer's own brown. */
 export function FooterScene({ className }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className={className}>
+    <svg aria-hidden data-deco viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className={className}>
       <defs>
         <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--bg)" }} /><stop offset="1" style={{ stopColor: "var(--sky)" }} /></linearGradient>
         <radialGradient id="fs-sun"><stop offset="0" stopColor="#fffbe9" /><stop offset=".3" stopColor="#ffe6a6" /><stop offset="1" stopColor="#ffd27a" stopOpacity="0" /></radialGradient>
@@ -209,7 +209,7 @@ export type FeatureArtName = keyof typeof FEATURE;
 /** Picture on the right of a home feature card. */
 export function FeatureArt({ name, className }: { name: FeatureArtName; className?: string }) {
   const Art = FEATURE[name];
-  return <svg aria-hidden viewBox="0 0 200 150" className={className}><Art /></svg>;
+  return <svg aria-hidden data-deco viewBox="0 0 200 150" className={className}><Art /></svg>;
 }
 
 // ── Era pictures (240 x 100). Chosen by era slug; any other era gets the general skyline. ──
@@ -268,7 +268,7 @@ export function EraArt({ slug, className }: { slug: string; className?: string }
   const Art = ERA[slug] ?? Skyline;
   const id = `era-${slug}`;
   return (
-    <svg aria-hidden viewBox="0 0 240 100" preserveAspectRatio="xMaxYMax slice" className={cn("[mask-image:linear-gradient(to_right,transparent,#000_38%)]", className)}>
+    <svg aria-hidden data-deco viewBox="0 0 240 100" preserveAspectRatio="xMaxYMax slice" className={cn("[mask-image:linear-gradient(to_right,transparent,#000_38%)]", className)}>
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--era-sky)" }} /><stop offset="1" style={{ stopColor: "var(--era-glow)" }} /></linearGradient></defs>
       <rect width="240" height="100" fill={`url(#${id})`} />
       <Art />

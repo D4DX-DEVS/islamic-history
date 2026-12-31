@@ -7,9 +7,9 @@ import { EmptyState } from "@/components/ui/states";
 import { getMessages } from "@/i18n/server";
 import { getS } from "@/i18n/strings-browse";
 import { toHijri } from "@/lib/hijri";
-import { getAppSettings } from "@/lib/content/settings";
+import { getHijriAdjust } from "@/lib/content/hijri-adjust";
 import { tr } from "@/lib/content/types";
-import { getCurrentUser } from "@/server/session";
+import { getViewer } from "@/server/session";
 import { getMyContinueReading } from "@/lib/content/user-data";
 import {
   countArticlesWithAudio, getDailyStory, getFeaturedArticle, getOnThisDay, getRecentArticles, getTimeline, listBanners, listEras, listPaths, listPeople,
@@ -25,7 +25,7 @@ import { AudioNote, HomeSection, PathsSection, PeopleSection, QuickAccess, SeeAl
 
 /** Decorative eight-point star used on the welcome strip. */
 const StarPattern = ({ className }: { className?: string }) => (
-  <svg aria-hidden viewBox="0 0 240 240" fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity=".4" className={className}>
+  <svg aria-hidden data-deco viewBox="0 0 240 240" fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity=".4" className={className}>
     <circle cx="120" cy="120" r="112" /><circle cx="120" cy="120" r="42" />
     {[0, 22.5, 45, 67.5].map((a) => <rect key={a} x="62" y="62" width="116" height="116" transform={`rotate(${a} 120 120)`} />)}
   </svg>
@@ -34,13 +34,13 @@ const StarPattern = ({ className }: { className?: string }) => (
 export default async function Home() {
   const { locale, t } = await getMessages();
   const s = getS(locale);
-  const hijri = toHijri(new Date(), (await getAppSettings()).hijriAdjustDays);
+  const hijri = toHijri(new Date(), await getHijriAdjust());
   const [banners, eras, featured, daily, today, people, timeline, paths, recent, audioCount, books] = await Promise.all([
     listBanners(), listEras(), getFeaturedArticle(), getDailyStory(), getOnThisDay(hijri.month, hijri.day),
     listPeople(), getTimeline(), listPaths(), getRecentArticles(6), countArticlesWithAudio(), listBooks(),
   ]);
   const { volumes } = splitVolumes(books);
-  const user = await getCurrentUser();
+  const user = await getViewer();
   const cont = user ? await getMyContinueReading() : null;
   const featuredEras = (eras.some((e) => e.featured) ? eras.filter((e) => e.featured) : eras).slice(0, 6);
 

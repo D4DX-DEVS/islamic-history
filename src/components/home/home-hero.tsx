@@ -19,7 +19,7 @@ export function HomeHero({ eyebrow, title, subtitle, children }: { eyebrow?: str
         {children}
       </div>
       {/* One scene, repositioned by breakpoint: a second hidden copy would break the shared gradient ids. */}
-      <div aria-hidden className="absolute end-0 top-0 h-[min(26vw,130px)] w-[30%] overflow-hidden rounded-es-[48px] sm:h-[160px] sm:rounded-es-[90px] lg:inset-y-0 lg:h-auto lg:w-[47%] lg:rounded-s-[100%_130%] lg:shadow-[-10px_0_40px_rgba(255,213,138,.35)]">
+      <div aria-hidden data-deco className="absolute end-0 top-0 h-[min(26vw,130px)] w-[30%] overflow-hidden rounded-es-[48px] sm:h-[160px] sm:rounded-es-[90px] lg:inset-y-0 lg:h-auto lg:w-[47%] lg:rounded-s-[100%_130%] lg:shadow-[-10px_0_40px_rgba(255,213,138,.35)]">
         <HeroScene className="block h-full w-full" />
       </div>
     </section>

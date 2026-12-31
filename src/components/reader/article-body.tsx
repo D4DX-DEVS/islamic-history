@@ -5,6 +5,7 @@ import { tr } from "@/lib/content/types";
 import { S } from "@/i18n/strings-reader";
 import type { Locale } from "@/i18n/messages";
 import type { GlossaryMap } from "./glossary-text";
+import { LoadOnRequest } from "@/components/site/data-saver";
 import { InlineText } from "./inline-text";
 import { youtubeEmbedUrl, youtubeId } from "@/lib/blocks";
 
@@ -74,11 +75,11 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
             );
           }
           case "image":
-            return <ImageFigure key={b.id} img={b} lang={lang} I={I} />;
+            return <ImageFigure key={b.id} img={b} lang={lang} I={I} uiLocale={uiLocale} />;
           case "gallery":
             return (
               <div key={b.id} className="grid gap-4 sm:grid-cols-2">
-                {b.images.map((img, i) => <ImageFigure key={i} img={img} lang={lang} I={I} />)}
+                {b.images.map((img, i) => <ImageFigure key={i} img={img} lang={lang} I={I} uiLocale={uiLocale} />)}
               </div>
             );
           case "audio":
@@ -88,7 +89,7 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
             return (
               <figure key={b.id}>
                 {yt ? (
-                  <iframe src={youtubeEmbedUrl(yt)} title={cap || "Video"} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="aspect-video w-full rounded-2xl border border-[color:var(--line)]" />
+                  <LoadOnRequest kind="video" label={cap} locale={uiLocale}><iframe src={youtubeEmbedUrl(yt)} title={cap || "Video"} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="aspect-video w-full rounded-2xl border border-[color:var(--line)]" /></LoadOnRequest>
                 ) : b.type === "audio" ? (
                   <audio controls preload="none" src={b.url} className="w-full" />
                 ) : (
@@ -128,12 +129,14 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
 }
 
 type Img = { url: string; alt: L10n; caption: L10n; credit?: string };
-function ImageFigure({ img, lang, I }: { img: Img; lang: Locale; I: (t: string) => React.ReactNode }) {
+function ImageFigure({ img, lang, I, uiLocale }: { img: Img; lang: Locale; I: (t: string) => React.ReactNode; uiLocale: Locale }) {
   const cap = tr(img.caption, lang);
   return (
     <figure>
-      {/* eslint-disable-next-line @next/next/no-img-element -- admin-provided media URLs */}
-      <img src={img.url} alt={tr(img.alt, lang)} loading="lazy" className="w-full rounded-2xl border border-[color:var(--line)]" />
+      <LoadOnRequest kind="image" label={tr(img.alt, lang)} locale={uiLocale}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- admin-provided media URLs */}
+        <img src={img.url} alt={tr(img.alt, lang)} loading="lazy" className="w-full rounded-2xl border border-[color:var(--line)]" />
+      </LoadOnRequest>
       {(cap || img.credit) && <figcaption className="mt-1 text-sm text-[color:var(--muted)]">{cap && I(cap)}{img.credit && <span> · {img.credit}</span>}</figcaption>}
     </figure>
   );

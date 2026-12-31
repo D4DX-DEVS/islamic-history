@@ -6,7 +6,7 @@ import { Chip, yearLabel } from "@/components/entities/bits";
 import { getOnThisDay } from "@/lib/content/repo";
 import { tr } from "@/lib/content/types";
 import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
-import { getAppSettings } from "@/lib/content/settings";
+import { getHijriAdjust } from "@/lib/content/hijri-adjust";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-entities";
 
@@ -17,7 +17,7 @@ export default async function OnThisDayPage() {
   const { locale } = await getMessages();
   const s = S[locale];
   const now = new Date();
-  const h = toHijri(now, (await getAppSettings()).hijriAdjustDays);
+  const h = toHijri(now, await getHijriAdjust());
   const events = await getOnThisDay(h.month, h.day);
   const greg = new Intl.DateTimeFormat(locale === "ml" ? "ml-IN" : "en-GB", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(now);
   const hijri = `${h.day} ${HIJRI_MONTHS[locale][h.month - 1]} ${h.year} ${s.ah}`;

@@ -1,30 +1,23 @@
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-account";
-import { parseSettings } from "@/components/account/settings-defaults";
+import { parseSettings, readerDefaults } from "@/components/account/settings-defaults";
 import { getS } from "@/i18n/strings-browse";
 import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
-import { getAppSettings } from "@/lib/content/settings";
-import { getCurrentUser, type CurrentUser } from "@/server/session";
+import { getHijriAdjust } from "@/lib/content/hijri-adjust";
+import { getViewer } from "@/server/session";
 import { Logo } from "./logo";
 import { BottomNav, MainNav, type NavItem } from "./main-nav";
 import { AccountMenu } from "./account-menu";
 import { SignInChoice } from "./sign-in-choice";
 import { TopBar } from "./top-bar";
 
-async function safeUser(): Promise<CurrentUser | null> {
-  try {
-    return await getCurrentUser();
-  } catch {
-    return null; // never take the whole site down because the session lookup failed: show the guest header
-  }
-}
-
 export async function SiteHeader() {
   const { locale, t } = await getMessages();
   const menu = S.en.acct.menu; // The account menu is in English, like the sign-in and sign-up pages.
-  const [user, settings] = await Promise.all([safeUser(), getAppSettings()]);
+  const [user, adjust] = await Promise.all([getViewer(), getHijriAdjust()]);
+  const prefs = parseSettings(user?.settings);
   const now = new Date();
-  const hijri = toHijri(now, settings.hijriAdjustDays);
+  const hijri = toHijri(now, adjust);
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: "Asia/Kolkata", ...o }).format(now);
   const items: NavItem[] = [
     { href: "/", label: t.nav.home, icon: "home" },
@@ -34,8 +27,9 @@ export async function SiteHeader() {
     { href: "/library", label: t.nav.library, shortLabel: t.nav.libraryShort, icon: "library" },
   ];
   return (
-    // The whole public site takes its colours from this attribute (globals.css). Guests get the light theme.
-    <header data-site-theme={parseSettings(user?.settings).theme}>
+    // The reader's settings for the whole public site: globals.css reads the theme and simple mode, the article and book
+    // readers take their starting text size, spacing and font from data-reader. Guests get the defaults.
+    <header data-site-theme={prefs.theme} data-simple={prefs.simpleMode || undefined} data-reader={JSON.stringify(readerDefaults(prefs))}>
       <TopBar
         label={getS(locale).openCalendar}
         hijri={`${fmt({ weekday: "long" })}, ${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`}

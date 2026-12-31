@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Chip, LinkChips } from "@/components/entities/bits";
 import { buildMonth, clampAdj } from "@/components/calendar/month";
 import { getEventsInHijriMonth } from "@/lib/content/repo";
-import { getAppSettings } from "@/lib/content/settings";
+import { getHijriAdjust } from "@/lib/content/hijri-adjust";
 import { tr } from "@/lib/content/types";
 import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
 import { getMessages } from "@/i18n/server";
@@ -21,7 +21,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const s = S[locale];
   const sp = await searchParams;
   const offset = Math.max(-1200, Math.min(1200, int(sp.m)));
-  const defAdj = clampAdj((await getAppSettings()).hijriAdjustDays);
+  const defAdj = await getHijriAdjust();
   const adj = sp.adj === undefined ? defAdj : clampAdj(int(sp.adj));
   const now = new Date();
   const month = buildMonth(now, offset, adj);

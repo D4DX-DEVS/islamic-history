@@ -60,7 +60,7 @@ export default async function BookChapterPage({ params }: P) {
       />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div id="book-reading" lang="ml" className="mx-auto w-full min-w-0 max-w-[760px] font-ml text-[18px] leading-[2]">
+        <div id="book-reading" lang="ml" className="mx-auto w-full min-w-0 max-w-[760px] font-ml text-[18px] leading-[var(--lead,2)]">
           {c.description && <BookText text={c.description} notes={notes} footnoteLabel={s.footnote} />}
           {c.subheadings.map((h) => {
             const dates = yearsLabel(hasYears(h.years) ? h.years : c.years, locale);

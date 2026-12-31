@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMessages } from "@/i18n/server";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { S } from "@/i18n/strings-account";
 import { getArticle, getPath, getQuiz } from "@/lib/content/repo";
 import { tr } from "@/lib/content/types";
@@ -43,7 +44,7 @@ export default async function PathDetailPage({ params }: { params: Promise<{ slu
         <div className="mt-2 flex flex-wrap items-center gap-2">{path.demo && <DemoBadge />}{path.certificate && <Badge tone="info">{s.certificate}</Badge>}</div>
       </PageHero>
       <p className="mt-6 font-semibold">{s.progress(0, path.items.length)} <span className="font-normal text-brown-600">· {s.progressNote}</span></p>
-      <div className="mt-5"><DownloadPackage kind="path" slug={slug} title={tr(path.title, locale)} articleSlugs={items.filter((i) => i.kind === "article" && i.title).map((i) => i.slug)} audioUrls={items.flatMap((i) => (i.audioUrl ? [i.audioUrl] : []))} locale={locale} /></div>
+      <div className="mt-5"><DownloadPackage dataSaver={(await getViewerSettings()).dataSaver} kind="path" slug={slug} title={tr(path.title, locale)} articleSlugs={items.filter((i) => i.kind === "article" && i.title).map((i) => i.slug)} audioUrls={items.flatMap((i) => (i.audioUrl ? [i.audioUrl] : []))} locale={locale} /></div>
       {items.some((i) => i.audioUrl) && <div className="mt-4"><AudioPlayer title={tr(path.title, locale)} locale={locale} playlist={items.filter((i) => i.audioUrl && i.title).map((i) => ({ slug: i.slug, title: i.title!, audioUrl: i.audioUrl! }))} /></div>}
       <ol className="mt-5 grid gap-3">
         {items.map((it, i) => (

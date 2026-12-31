@@ -31,6 +31,14 @@ html:has([data-site-theme="dark"]), [data-theme="dark"] {
 }
 /* Text without a colour of its own on those pale surfaces (zero specificity: any text class still wins). */
 :where(.bg-\[\#D8EBD3\], .bg-\[\#E5F2E1\], .bg-\[\#F8DAD3\], .bg-\[\#FBEAE6\]) { color:rgb(var(--t-ink)); }
+/* Simple mode (account setting, data-simple on the site header): no decorative pictures or movement, larger buttons and choices. */
+html:has([data-simple]) [data-deco] { display:none; }
+html:has([data-simple]) :is(main, [role="dialog"], [role="menu"]) *:not(.animate-spin) { transition-duration:0s !important; }
+html:has([data-simple]) :is(main, [role="dialog"]) :is(button, a, select, summary, input:not([type="checkbox"], [type="radio"])):is([class~="min-h-9"], [class~="min-h-10"], [class~="min-h-11"], [class~="min-h-12"]):not([class*="max-sm:min-h-0"]),
+html:has([data-simple]) [role="menuitem"] { min-height:56px; font-size:18px; }
+html:has([data-simple]) form[role="search"] > button { height:auto; min-width:56px; }
+@media (max-width:639.98px) { html:has([data-simple]) [data-quick] a { font-size:15px !important; } }
+html:has([data-simple]) :is(main, [role="dialog"]) input:is([type="checkbox"], [type="radio"]) { width:28px; height:28px; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body),var(--font-ar),'Noto Serif Malayalam',serif; }
 .arabic { font-family:var(--font-ar),Amiri,serif; direction:rtl; text-align:right; font-size:1.35em; line-height:2.1; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }

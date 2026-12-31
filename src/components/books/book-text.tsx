@@ -32,7 +32,7 @@ export function BookText({ text, notes, footnoteLabel, lead }: { text: string; n
       {blocks.map((b, i) => {
         switch (b.type) {
           case "p":
-            return <p key={i} className={cn(isItem(b) && "border-s-4 border-cream-300 ps-4 leading-[1.8]", isItem(b) && isItem(blocks[i - 1]) && "-mt-3", i === leadAt && "text-[1.12em] font-semibold text-brown")}><Inline text={b.text} notes={notes} label={footnoteLabel} /></p>;
+            return <p key={i} className={cn(isItem(b) && "border-s-4 border-cream-300 ps-4 leading-[calc(var(--lead,2)*0.9)]", isItem(b) && isItem(blocks[i - 1]) && "-mt-3", i === leadAt && "text-[1.12em] font-semibold text-brown")}><Inline text={b.text} notes={notes} label={footnoteLabel} /></p>;
           case "verse":
             return (
               <blockquote key={i} className="mx-auto max-w-[560px] border-y border-cream-300 py-3 text-center text-[0.95em] text-brown-600">
@@ -51,7 +51,7 @@ export function BookText({ text, notes, footnoteLabel, lead }: { text: string; n
             return (
               <aside key={i} className="rounded-card border border-cream-300 bg-cream-50 p-5 text-center text-[0.9em]">
                 {b.title && <p className="mb-2 font-head text-[1.1em] font-bold text-brown">{b.title}</p>}
-                {b.lines.map((l, k) => <p key={k} className="leading-[1.9]"><Inline text={l} notes={notes} label={footnoteLabel} /></p>)}
+                {b.lines.map((l, k) => <p key={k} className="leading-[calc(var(--lead,2)*0.95)]"><Inline text={l} notes={notes} label={footnoteLabel} /></p>)}
               </aside>
             );
         }

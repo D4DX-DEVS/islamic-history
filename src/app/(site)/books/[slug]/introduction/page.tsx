@@ -47,7 +47,7 @@ export default async function BookIntroPage({ params }: P) {
       />
       <ReadingProgress targetId="book-reading" label={s.progress} />
       <RememberPlace slug={slug} number={0} />
-      <div id="book-reading" lang="ml" className="mx-auto mt-8 max-w-[860px] font-ml text-[18px] leading-[2]">
+      <div id="book-reading" lang="ml" className="mx-auto mt-8 max-w-[860px] font-ml text-[18px] leading-[var(--lead,2)]">
         <div className="rounded-[24px] border border-cream-300 border-t-4 border-t-amber bg-cream-50 p-9 shadow-[0_4px_14px_rgba(58,34,20,.06)] max-sm:rounded-card max-sm:p-4">
         <BookText lead text={i.body} notes={Object.fromEntries(i.footnotes.map((f) => [f.number, f.text]))} footnoteLabel={s.footnote} />
         {i.signature && <p className="mt-6 text-end font-bold text-brown">{i.signature}</p>}

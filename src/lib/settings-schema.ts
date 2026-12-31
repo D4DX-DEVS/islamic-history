@@ -3,7 +3,7 @@ import { z } from "zod";
 // Reader / notification / accessibility preferences stored on User.settings (FR-71/72/106, FR-63/64, FR-62, FR-74, NFR-12).
 export const settingsSchema = z.object({
   theme: z.enum(["system", "light", "sepia", "dark"]).default("system"),
-  fontSize: z.number().int().min(0).max(4).default(2),
+  fontSize: z.number().int().min(0).max(4).default(1),
   lineSpacing: z.number().int().min(0).max(2).default(1),
   malayalamFont: z.enum(["serif", "sans"]).default("serif"),
   notifyDailyStory: z.boolean().default(true),

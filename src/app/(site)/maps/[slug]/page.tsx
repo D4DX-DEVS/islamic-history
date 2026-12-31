@@ -8,6 +8,7 @@ import { Section } from "@/components/entities/bits";
 import { getEra, getMap } from "@/lib/content/repo";
 import { tr } from "@/lib/content/types";
 import { getMessages } from "@/i18n/server";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { getBookCitations } from "@/lib/books/links";
 import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-entities";
@@ -43,7 +44,7 @@ export default async function MapPage({ params }: P) {
       </div>
       <p className="mt-3 rounded-card border border-cream-300 bg-cream-100 p-3 text-sm text-brown-600" role="note">{s.maps.honest}</p>
       <div className="mt-4">
-        <MapView center={[m.centerLat, m.centerLng]} zoom={m.zoom} pins={pins} routes={routes} label={tr(m.name, locale)} attribution={s.maps.attribution} loading={s.maps.loading} height={480} />
+        <MapView dataSaver={(await getViewerSettings()).dataSaver} locale={locale} center={[m.centerLat, m.centerLng]} zoom={m.zoom} pins={pins} routes={routes} label={tr(m.name, locale)} attribution={s.maps.attribution} loading={s.maps.loading} height={480} />
         <noscript><p className="mt-2 text-sm">{s.maps.noJs}</p></noscript>
       </div>
       <Section title={s.maps.pinList}>

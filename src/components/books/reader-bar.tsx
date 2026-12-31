@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { List, Minus, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DEFAULT_SETTINGS, FONT_SIZES, loadSettings, saveSettings } from "@/lib/reader-settings";
+import { DEFAULT_SETTINGS, FONT_SIZES, fontFamilyFor, loadSettings, saveSettings } from "@/lib/reader-settings";
+
+const BOOK_LINE_HEIGHTS = [1.75, 2, 2.3]; // 3 steps; books are set a little looser than articles
 
 export type ReaderPlace = { number: number; label: string; name: string; href: string };
 type Labels = { chapters: string; close: string; smaller: string; larger: string; size: string };
@@ -11,19 +13,23 @@ type Labels = { chapters: string; close: string; smaller: string; larger: string
 const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl bg-brown px-4 text-sm font-bold text-amber-soft hover:bg-brown-900 disabled:opacity-40";
 
 /** Bar that stays at the top while reading: every chapter of the volume one tap away, where you are, and the text size.
- *  The size is the same saved preference the article reader uses. `current` 0 = introduction. */
+ *  The size is the same saved preference the article reader uses; line spacing and font follow it too. `current` 0 = introduction. */
 export function ReaderBar({ title, places, current, targetId, labels }: { title: string; places: ReaderPlace[]; current: number; targetId: string; labels: Labels }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(DEFAULT_SETTINGS.fontStep);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const step = settings.fontStep;
   const activeRef = useRef<HTMLAnchorElement>(null);
 
-  useEffect(() => { setStep(loadSettings().fontStep); }, []);
+  useEffect(() => { setSettings(loadSettings()); }, []);
   useEffect(() => {
     const el = document.getElementById(targetId);
-    if (el) el.style.fontSize = `${FONT_SIZES[step]}px`;
-  }, [step, targetId, current]);
+    if (!el) return;
+    el.style.fontSize = `${FONT_SIZES[settings.fontStep]}px`;
+    el.style.setProperty("--lead", String(BOOK_LINE_HEIGHTS[settings.lineStep]));
+    el.style.fontFamily = settings.mlFont === "anek" ? fontFamilyFor("anek") : ""; // serif is the page's own font
+  }, [settings, targetId, current]);
 
-  const resize = (n: number) => { setStep(n); saveSettings({ ...loadSettings(), fontStep: n }); };
+  const resize = (n: number) => { const next = { ...loadSettings(), fontStep: n }; setSettings(next); saveSettings(next); };
   const here = places.find((p) => p.number === current);
 
   return (

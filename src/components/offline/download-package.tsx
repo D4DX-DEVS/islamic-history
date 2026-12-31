@@ -14,7 +14,7 @@ const iconBtn = "inline-grid size-12 place-items-center rounded-xl bg-brown text
 type Phase = "idle" | "estimating" | "ready" | "downloading";
 
 /** "Download era" / "Download path": estimate size first, then download with progress and cancel (FR-68). */
-export function DownloadPackage(props: { kind: "era" | "path"; slug: string; title: string; articleSlugs: string[]; audioUrls?: string[]; locale: Locale; dataSaver?: boolean }) {
+export function DownloadPackage(props: { kind: "era" | "path"; slug: string; title: string; articleSlugs: string[]; audioUrls?: string[]; locale: Locale; dataSaver: boolean }) {
   const { kind, slug, title, articleSlugs, locale } = props;
   const audioUrls = props.audioUrls ?? [];
   const s = S[locale];
@@ -26,7 +26,7 @@ export function DownloadPackage(props: { kind: "era" | "path"; slug: string; tit
   const [media, setMedia] = useState(true);
   const [prog, setProg] = useState<[number, number]>([0, 0]);
   const ctl = useRef<AbortController | null>(null);
-  const saver = !!props.dataSaver || (typeof navigator !== "undefined" && browserSaveData());
+  const saver = props.dataSaver || (typeof navigator !== "undefined" && browserSaveData());
   const id = `${kind}:${slug}`;
   const pages = [`/${kind === "era" ? "eras" : "paths"}/${slug}`, ...articleSlugs.map((a) => `/articles/${a}`)];
 

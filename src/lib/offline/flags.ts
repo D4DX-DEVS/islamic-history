@@ -15,7 +15,7 @@ export function useOfflineDownloadsFlag(): boolean {
   return on;
 }
 
-/** Data saver: the browser's Save-Data hint, or the signed-in user's setting passed by the caller. */
+/** The browser's own Save-Data hint. The signed-in user's setting is useDataSaver(). */
 export function browserSaveData(): boolean {
   const c = (typeof navigator !== "undefined" ? (navigator as unknown as { connection?: { saveData?: boolean } }).connection : undefined);
   return !!c?.saveData;

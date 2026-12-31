@@ -3,6 +3,7 @@ import * as React from "react";
 import { Section, Toggle } from "@/components/account/section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toaster";
 import type { Locale } from "@/i18n/messages";
 import { S } from "@/i18n/strings-push";
 
@@ -31,7 +32,7 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
   const [state, setState] = React.useState<State>("loading");
   const [prefs, setPrefs] = React.useState<Prefs>(DEFAULTS);
   const [busy, setBusy] = React.useState(false);
-  const [msg, setMsg] = React.useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [msg, setMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setPrefs(loadPrefs());
@@ -57,13 +58,13 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
       const perm = await Notification.requestPermission(); // only ever called from this click handler
       if (perm !== "granted") { setState(perm === "denied" ? "denied" : "off"); return; }
       const ctx = await currentSub();
-      if (!ctx) { setMsg({ tone: "err", text: s.needSw }); return; }
+      if (!ctx) { setMsg(s.needSw); return; }
       const sub = ctx.sub ?? (await ctx.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource }));
       const j = sub.toJSON();
       const ok = await api("POST", { endpoint: j.endpoint, keys: j.keys, locale, ...prefs });
-      if (!ok) { await sub.unsubscribe().catch(() => false); setMsg({ tone: "err", text: s.failed }); return; }
+      if (!ok) { await sub.unsubscribe().catch(() => false); setMsg(s.failed); return; }
       setState("on");
-    } catch { setMsg({ tone: "err", text: s.failed }); } finally { setBusy(false); }
+    } catch { setMsg(s.failed); } finally { setBusy(false); }
   }
 
   async function disable() {
@@ -71,7 +72,7 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
     try {
       const ctx = await currentSub();
       if (ctx?.sub) { await api("DELETE", { endpoint: ctx.sub.endpoint }); await ctx.sub.unsubscribe().catch(() => false); }
-      setState("off"); setMsg({ tone: "ok", text: s.removed });
+      setState("off"); toast.success(s.removed);
     } finally { setBusy(false); }
   }
 
@@ -81,7 +82,7 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
     const ctx = await currentSub();
     if (!ctx?.sub) return;
     const ok = await api("PATCH", { endpoint: ctx.sub.endpoint, locale, ...patch });
-    setMsg(ok ? { tone: "ok", text: s.saved } : { tone: "err", text: s.saveFailed });
+    if (ok) toast.success(s.saved); else setMsg(s.saveFailed);
   }
 
   const note = (t: string, role: "note" | "alert" = "note") => <p role={role} className="rounded-xl border border-cream-300 bg-cream-100 px-4 py-3 text-sm leading-7 text-brown">{t}</p>;
@@ -111,7 +112,7 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
           <p className="text-xs text-brown-600">{s.privacy}</p>
         </>
       )}
-      {msg && <p role={msg.tone === "err" ? "alert" : "status"} className={`text-sm font-semibold ${msg.tone === "err" ? "text-[color:var(--danger)]" : "text-brown"}`}>{msg.text}</p>}
+      {msg && <p role="alert" className="text-sm font-semibold text-[color:var(--danger)]">{msg}</p>}
     </Section>
   );
 }

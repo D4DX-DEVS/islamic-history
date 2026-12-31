@@ -11,6 +11,7 @@ import { ArticleBody, headingId, type EntityMap } from "./article-body";
 import { AudioPlayer } from "./audio-player";
 import type { GlossaryMap } from "./glossary-text";
 import { ReaderControls } from "./reader-controls";
+import { DataSaverProvider } from "@/components/site/data-saver";
 import { HighlightsProvider } from "./highlights-layer";
 import { NotesPanel } from "./notes-panel";
 import { ReadingTracker } from "./reading-tracker";
@@ -21,7 +22,7 @@ export type ReaderArticle = {
 };
 
 /** Client wrapper: theme (data-theme), typography, progress bar. Server-rendered end matter comes in as children. */
-export function ReaderShell({ locale, article, glossary, entities, children }: { locale: Locale; article: ReaderArticle; glossary: GlossaryMap; entities: EntityMap; children?: React.ReactNode }) {
+export function ReaderShell({ locale, article, glossary, entities, children, dataSaver = false }: { locale: Locale; article: ReaderArticle; glossary: GlossaryMap; entities: EntityMap; children?: React.ReactNode; dataSaver?: boolean }) {
   const s = S[locale].reader;
   const [settings, setSettings] = useState<ReaderSettings>(DEFAULT_SETTINGS);
   const lang = locale; // Malayalam only: the article body follows the site language
@@ -57,6 +58,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
   };
 
   return (
+    <DataSaverProvider on={dataSaver}>
     <HighlightsProvider slug={article.slug} locale={locale} lang={lang}>
     <div data-theme={loaded ? settings.theme : undefined} className="rounded-[28px] border border-[color:var(--line)] bg-[color:var(--bg)] text-[color:var(--ink)]">
       <div role="progressbar" aria-label={s.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="fixed inset-x-0 top-0 z-40 h-1 bg-transparent">
@@ -121,5 +123,6 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
       <NotesPanel />
     </div>
     </HighlightsProvider>
+    </DataSaverProvider>
   );
 }

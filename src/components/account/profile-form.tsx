@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toaster";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { updateProfile } from "@/server/actions/account";
 import type { AcctStrings } from "@/i18n/strings-account";
 import { profileSchema } from "./schemas";
 import { errText, keyText } from "./auth-utils";
-import { FormError, FormNote } from "./form-error";
+import { FormError } from "./form-error";
 import { Section } from "./section";
 
 type V = { name: string };
@@ -21,18 +22,16 @@ export function ProfileForm({ a, initial, email, phone }: { a: AcctStrings; init
   const router = useRouter();
   const { register, handleSubmit, formState: { errors } } = useForm<V>({ resolver: zodResolver(nameSchema), defaultValues: initial });
   const [err, setErr] = React.useState<string>();
-  const [ok, setOk] = React.useState(false);
   const [busy, start] = React.useTransition();
   return (
     <form
       noValidate
       onSubmit={handleSubmit((v) => {
         setErr(undefined);
-        setOk(false);
         start(async () => {
           const r = await updateProfile({ ...v, language: "ml" });
           if (r.ok) {
-            setOk(true);
+            toast.success(s.saved);
             router.refresh();
           } else setErr(errText(a, r.code));
         });
@@ -48,7 +47,6 @@ export function ProfileForm({ a, initial, email, phone }: { a: AcctStrings; init
           <Input id="pf-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
         </Field>
         <FormError>{err}</FormError>
-        {ok && <FormNote>{s.saved}</FormNote>}
         <div><Button type="submit" disabled={busy}>{s.saveProfile}</Button></div>
       </Section>
     </form>

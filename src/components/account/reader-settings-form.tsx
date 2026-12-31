@@ -4,15 +4,16 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toaster";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
-import { applySiteTheme, clearReaderTheme } from "@/lib/reader-settings";
+import { applySiteTheme, clearReaderSettings, clearReaderTheme } from "@/lib/reader-settings";
 import { saveSettings } from "@/server/actions/account";
 import type { AcctStrings } from "@/i18n/strings-account";
 import { readerSchema } from "./schemas";
 import type { StoredSettings } from "./settings-defaults";
 import { errText } from "./auth-utils";
-import { FormError, FormNote } from "./form-error";
+import { FormError } from "./form-error";
 import { Section, Toggle } from "./section";
 
 type V = StoredSettings;
@@ -23,13 +24,11 @@ export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V 
   const saved = React.useRef(initial); // what the account holds now
   const { register, handleSubmit, setValue } = useForm<V>({ resolver: zodResolver(readerSchema) as never, defaultValues: initial });
   const [err, setErr] = React.useState<string>();
-  const [ok, setOk] = React.useState(false);
   const [busy, start] = React.useTransition();
 
   // A theme is applied to the whole site and saved as soon as it is picked. The other fields wait for "Save settings".
   const pickTheme = (theme: V["theme"]) => {
     setErr(undefined);
-    setOk(false);
     applySiteTheme(theme);
     clearReaderTheme();
     start(async () => {
@@ -50,12 +49,12 @@ export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V 
       className="grid gap-5"
       onSubmit={handleSubmit((v) => {
         setErr(undefined);
-        setOk(false);
         start(async () => {
           const r = await saveSettings(v);
           if (r.ok) {
             saved.current = v;
-            setOk(true);
+            clearReaderSettings();
+            toast.success(s.saved);
             router.refresh();
           } else setErr(errText(a, r.code));
         });
@@ -98,7 +97,6 @@ export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V 
 
       <div className="flex flex-col gap-3">
         <FormError>{err}</FormError>
-        {ok && <FormNote>{s.saved}</FormNote>}
         <div><Button type="submit" disabled={busy}>{s.saveSettings}</Button></div>
       </div>
     </form>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMessages } from "@/i18n/server";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { getBookCitations } from "@/lib/books/links";
 import { InBooks } from "@/components/books/related-links";
 import { S } from "@/i18n/strings-reader";
@@ -85,6 +86,7 @@ export default async function ArticlePage({ params }: Props) {
         </Link>
       )}
       <ReaderShell
+        dataSaver={(await getViewerSettings()).dataSaver}
         locale={locale}
         glossary={glossary}
         entities={entities}
