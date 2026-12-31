@@ -1,5 +1,6 @@
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-account";
+import { parseSettings } from "@/components/account/settings-defaults";
 import { getS } from "@/i18n/strings-browse";
 import { HIJRI_MONTHS, toHijri } from "@/lib/hijri";
 import { getAppSettings } from "@/lib/content/settings";
@@ -20,7 +21,7 @@ async function safeUser(): Promise<CurrentUser | null> {
 
 export async function SiteHeader() {
   const { locale, t } = await getMessages();
-  const a = S[locale].acct;
+  const menu = S.en.acct.menu; // The account menu is in English, like the sign-in and sign-up pages.
   const [user, settings] = await Promise.all([safeUser(), getAppSettings()]);
   const now = new Date();
   const hijri = toHijri(now, settings.hijriAdjustDays);
@@ -33,7 +34,8 @@ export async function SiteHeader() {
     { href: "/library", label: t.nav.library, shortLabel: t.nav.libraryShort, icon: "library" },
   ];
   return (
-    <header>
+    // The whole public site takes its colours from this attribute (globals.css). Guests get the light theme.
+    <header data-site-theme={parseSettings(user?.settings).theme}>
       <TopBar
         label={getS(locale).openCalendar}
         hijri={`${fmt({ weekday: "long" })}, ${hijri.day} ${HIJRI_MONTHS[locale][hijri.month - 1]} ${hijri.year}`}
@@ -47,10 +49,10 @@ export async function SiteHeader() {
           <MainNav items={items} ariaLabel={t.nav.label} className="order-last hidden w-full border-t border-cream-300/70 pt-2 sm:flex xl:order-none xl:w-auto xl:border-0 xl:pt-0" />
           {user ? (
             <AccountMenu
-              name={user.name ?? user.email ?? user.phone ?? a.menu.anonymousName}
+              name={user.name ?? user.email ?? user.phone ?? menu.anonymousName}
               email={user.email ?? user.phone}
               isCms={!!user.role}
-              labels={a.menu}
+              labels={menu}
             />
           ) : (
             // In English, like the sign-in and sign-up pages it leads to.

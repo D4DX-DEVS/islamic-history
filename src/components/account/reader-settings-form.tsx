@@ -1,10 +1,12 @@
 "use client";
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
+import { applySiteTheme, clearReaderTheme } from "@/lib/reader-settings";
 import { saveSettings } from "@/server/actions/account";
 import type { AcctStrings } from "@/i18n/strings-account";
 import { readerSchema } from "./schemas";
@@ -17,10 +19,31 @@ type V = StoredSettings;
 
 export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V }) {
   const s = a.settings;
-  const { register, handleSubmit } = useForm<V>({ resolver: zodResolver(readerSchema) as never, defaultValues: initial });
+  const router = useRouter();
+  const saved = React.useRef(initial); // what the account holds now
+  const { register, handleSubmit, setValue } = useForm<V>({ resolver: zodResolver(readerSchema) as never, defaultValues: initial });
   const [err, setErr] = React.useState<string>();
   const [ok, setOk] = React.useState(false);
   const [busy, start] = React.useTransition();
+
+  // A theme is applied to the whole site and saved as soon as it is picked. The other fields wait for "Save settings".
+  const pickTheme = (theme: V["theme"]) => {
+    setErr(undefined);
+    setOk(false);
+    applySiteTheme(theme);
+    clearReaderTheme();
+    start(async () => {
+      const r = await saveSettings({ ...saved.current, theme }).catch(() => ({ ok: false as const, code: "GENERIC" }));
+      if (r.ok) {
+        saved.current = { ...saved.current, theme };
+        router.refresh();
+      } else {
+        applySiteTheme(saved.current.theme);
+        setValue("theme", saved.current.theme);
+        setErr(errText(a, r.code));
+      }
+    });
+  };
   return (
     <form
       noValidate
@@ -30,14 +53,17 @@ export function ReaderSettingsForm({ a, initial }: { a: AcctStrings; initial: V 
         setOk(false);
         start(async () => {
           const r = await saveSettings(v);
-          if (r.ok) setOk(true);
-          else setErr(errText(a, r.code));
+          if (r.ok) {
+            saved.current = v;
+            setOk(true);
+            router.refresh();
+          } else setErr(errText(a, r.code));
         });
       })}
     >
       <Section title={s.reader}>
         <Field label={s.theme} htmlFor="rs-theme">
-          <Select id="rs-theme" {...register("theme")}>
+          <Select id="rs-theme" {...register("theme", { onChange: (e) => pickTheme(e.target.value) })}>
             {(Object.keys(s.themes) as (keyof typeof s.themes)[]).map((k) => <option key={k} value={k}>{s.themes[k]}</option>)}
           </Select>
         </Field>

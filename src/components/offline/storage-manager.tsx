@@ -12,7 +12,7 @@ const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[c
 
 /** Downloaded content, usage vs quota, delete one / all, persistent-storage request (FR-69). */
 export function StorageManager({ locale }: { locale: Locale }) {
-  const s = S[locale];
+  const s = S.en; // Text is in English like the rest of Settings; `locale` still formats the dates.
   const [supported, setSupported] = useState(true);
   const [recs, setRecs] = useState<DownloadRecord[]>([]);
   const [usage, setUsage] = useState<{ used: number; quota: number } | null>(null);

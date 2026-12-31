@@ -1,6 +1,6 @@
 export function FormError({ children }: { children?: React.ReactNode }) {
   if (!children) return null;
-  return <p role="alert" className="rounded-xl bg-[#F8E1DD] p-3 text-sm font-semibold text-[#9B2C1F]">{children}</p>;
+  return <p role="alert" className="rounded-xl bg-[#F8E1DD] p-3 text-sm font-semibold text-[color:var(--danger)]">{children}</p>;
 }
 
 export function FormNote({ children }: { children?: React.ReactNode }) {

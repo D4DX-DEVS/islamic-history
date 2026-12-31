@@ -22,18 +22,38 @@ export function sanitizeSettings(raw: unknown): ReaderSettings {
   };
 }
 
+const SITE_THEME = "data-site-theme"; // on the site header; see globals.css
+
+/** The theme of the whole site, as the header has it (light where there is no header, e.g. in the CMS). */
+export function siteTheme(): ReaderTheme {
+  const t = typeof document !== "undefined" ? document.querySelector(`[${SITE_THEME}]`)?.getAttribute(SITE_THEME) : null;
+  return t === "sepia" || t === "dark" ? t : "light";
+}
+
+/** Recolours the whole site at once. The caller saves the choice; the server sends it with every later page. */
+export function applySiteTheme(theme: ReaderTheme): void {
+  document.querySelector(`[${SITE_THEME}]`)?.setAttribute(SITE_THEME, theme);
+}
+
+/** Forgets a theme chosen inside an article, so articles follow the site theme again. */
+export function clearReaderTheme(): void {
+  saveSettings({ ...loadSettings(), theme: siteTheme() });
+}
+
 export function loadSettings(): ReaderSettings {
+  const fallback: ReaderSettings = { ...DEFAULT_SETTINGS, theme: siteTheme() };
   try {
     const s = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
-    return s ? sanitizeSettings(JSON.parse(s)) : DEFAULT_SETTINGS;
+    return s ? sanitizeSettings({ theme: fallback.theme, ...JSON.parse(s) }) : fallback;
   } catch {
-    return DEFAULT_SETTINGS;
+    return fallback;
   }
 }
 
+/** The theme is stored only when it differs from the site's, so articles keep following the site theme. */
 export function saveSettings(s: ReaderSettings): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, theme: s.theme === siteTheme() ? undefined : s.theme }));
   } catch {
     /* storage blocked: settings just won't persist */
   }

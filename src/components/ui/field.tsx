@@ -10,7 +10,7 @@ export function Field({
       <label htmlFor={htmlFor} className="text-sm font-semibold">{label}</label>
       {children}
       {hint && !error && <p className="text-xs text-brown-600">{hint}</p>}
-      {error && <p role="alert" className="text-xs font-semibold text-[#9B2C1F]">{error}</p>}
+      {error && <p role="alert" className="text-xs font-semibold text-[color:var(--danger)]">{error}</p>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export const profileSchema = z.object({
   language: z.enum(["ml", "en"]),
 });
 export const readerSchema = z.object({
-  theme: z.enum(["system", "light", "sepia", "dark"]),
+  theme: z.enum(["light", "sepia", "dark"]),
   fontSize: z.coerce.number().int().min(0).max(4),
   lineSpacing: z.coerce.number().int().min(0).max(2),
   malayalamFont: z.enum(["serif", "sans"]),

@@ -58,7 +58,7 @@ export function ReportDialog({ locale, articleTitle, articleSlug }: { locale: Lo
             <Field label={r.details} htmlFor="rep-details" hint={r.detailsHint} error={errors.details?.message}>
               <Textarea id="rep-details" rows={5} aria-invalid={!!errors.details} {...register("details")} />
             </Field>
-            {error && <p role="alert" className="text-sm font-semibold text-[#9B2C1F]">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-[color:var(--danger)]">{error}</p>}
             <Button type="submit" disabled={pending}>{r.submit}</Button>
           </form>
         )}

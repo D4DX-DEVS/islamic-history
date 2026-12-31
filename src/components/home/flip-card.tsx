@@ -28,7 +28,7 @@ export function FlipCard({ front, back, label, closeLabel, className }: { front:
         <div
           className={cn(
             face,
-            "relative overflow-hidden border border-cream-300 bg-gradient-to-r from-cream-50 via-cream-50 to-[#FBE3B8] text-ink shadow-[0_6px_20px_rgba(58,34,20,.08)]",
+            "relative overflow-hidden border border-cream-300 bg-gradient-to-r from-cream-50 via-cream-50 to-[color:var(--tile-end)] text-ink shadow-[0_6px_20px_rgba(58,34,20,.08)]",
           )}
         >
           {front}

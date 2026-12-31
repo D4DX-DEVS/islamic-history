@@ -28,7 +28,7 @@ export function MainNav({ items, ariaLabel, className }: { items: NavItem[]; ari
               on ? "text-brown" : "text-brown-600 hover:bg-cream-200/70 hover:text-brown",
             )}
           >
-            <Icon size={22} strokeWidth={1.8} aria-hidden className={cn("shrink-0", on && "text-[#C4741A]")} />
+            <Icon size={22} strokeWidth={1.8} aria-hidden className={cn("shrink-0", on && "text-[color:var(--icon-amber)]")} />
             <span className={cn("text-[11.5px] max-[359px]:text-[10.5px] sm:whitespace-nowrap sm:text-[14px]", on ? "font-bold" : "font-semibold")}>{i.label}</span>
             <span aria-hidden className={cn("absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-amber transition-opacity sm:inset-x-3", on ? "opacity-100" : "opacity-0")} />
           </Link>

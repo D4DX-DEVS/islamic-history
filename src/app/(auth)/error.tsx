@@ -10,7 +10,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <div role="alert" className="mx-auto flex max-w-[640px] flex-col items-center gap-4 py-20 text-center">
-      <AlertTriangle size={44} className="text-[#9B2C1F]" aria-hidden />
+      <AlertTriangle size={44} className="text-[color:var(--danger)]" aria-hidden />
       <h1 className="font-head text-[color:var(--heading)] text-3xl">Something went wrong</h1>
       <p className="text-brown-600">The page could not be loaded. Please try again.</p>
       {error.digest && <p className="font-ui text-xs text-brown-600">Ref: {error.digest}</p>}

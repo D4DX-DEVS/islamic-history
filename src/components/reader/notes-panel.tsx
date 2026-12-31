@@ -20,7 +20,7 @@ function Entry({ h }: { h: HighlightView }) {
   return (
     <li id={`hl-${h.id}`} className={`rounded-xl border p-3 ${c.focusId === h.id ? "border-amber bg-amber/10" : "border-cream-300 bg-cream-50"}`}>
       <blockquote lang={h.lang} className="text-sm leading-7"><span className={`me-2 inline-block size-3 rounded-full align-middle ${SWATCH[h.color] ?? SWATCH.amber}`} aria-hidden />{h.text}</blockquote>
-      {missing && <p role="status" className="mt-1 text-xs font-bold text-[#9B2C1F]">{s.passageChanged}: {s.passageChangedHint}</p>}
+      {missing && <p role="status" className="mt-1 text-xs font-bold text-[color:var(--danger)]">{s.passageChanged}: {s.passageChangedHint}</p>}
       {h.lang !== c.lang && <p className="mt-1 text-xs text-brown-600">{s.otherLang} ({h.lang === "ml" ? "മലയാളം" : "English"})</p>}
       <label className="mt-2 block text-xs font-bold text-brown-600" htmlFor={`n-${h.id}`}>{s.noteLabel}</label>
       <Textarea id={`n-${h.id}`} rows={2} maxLength={LIMITS.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder={s.notePlaceholder} className="mt-1 text-sm" />

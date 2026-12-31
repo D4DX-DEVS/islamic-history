@@ -27,7 +27,7 @@ async function api(method: "POST" | "PATCH" | "DELETE", body: unknown): Promise<
 }
 
 export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Locale; vapidPublicKey: string | null; signedIn: boolean }) {
-  const s = S[locale];
+  const s = S.en; // Text is in English like the rest of Settings; `locale` is still the language sent to the server.
   const [state, setState] = React.useState<State>("loading");
   const [prefs, setPrefs] = React.useState<Prefs>(DEFAULTS);
   const [busy, setBusy] = React.useState(false);
@@ -111,7 +111,7 @@ export function PushSettings({ locale, vapidPublicKey, signedIn }: { locale: Loc
           <p className="text-xs text-brown-600">{s.privacy}</p>
         </>
       )}
-      {msg && <p role={msg.tone === "err" ? "alert" : "status"} className={`text-sm font-semibold ${msg.tone === "err" ? "text-[#9B2C1F]" : "text-brown"}`}>{msg.text}</p>}
+      {msg && <p role={msg.tone === "err" ? "alert" : "status"} className={`text-sm font-semibold ${msg.tone === "err" ? "text-[color:var(--danger)]" : "text-brown"}`}>{msg.text}</p>}
     </Section>
   );
 }

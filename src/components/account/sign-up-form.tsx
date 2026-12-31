@@ -26,7 +26,7 @@ export function PasswordRules({ a, value }: { a: AcctStrings; value: string }) {
   return (
     <ul aria-label={a.signUp.rulesTitle} className="grid gap-1 text-sm">
       {rows.map(([ok, label]) => (
-        <li key={label} className={ok ? "flex items-center gap-2 text-[#1E6B3A]" : "flex items-center gap-2 text-brown-600"}>
+        <li key={label} className={ok ? "flex items-center gap-2 text-[color:var(--rule-ok)]" : "flex items-center gap-2 text-brown-600"}>
           {ok ? <Check size={16} aria-hidden /> : <Circle size={16} aria-hidden />}
           <span>{label}</span>
         </li>

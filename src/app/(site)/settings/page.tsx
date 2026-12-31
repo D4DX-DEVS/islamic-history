@@ -13,19 +13,19 @@ import { parseSettings } from "@/components/account/settings-defaults";
 import { StorageManager } from "@/components/offline/storage-manager";
 import { PushSettings } from "@/components/notifications/push-settings";
 
-export const metadata: Metadata = { title: "ക്രമീകരണങ്ങൾ" };
+export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const { locale } = await getMessages();
   const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || null; // public by design; null = push not configured
-  const s = S[locale];
+  const s = S.en; // This page is in English, like the account menu that leads to it.
   const a = s.acct;
   const user = await getCurrentUser();
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl pb-16">
+      <div lang="en" className="mx-auto max-w-3xl pb-16">
         <h1 className="mb-4 font-head text-[color:var(--heading)] text-4xl">{s.settings.title}</h1>
         <Card className="mb-5 p-5">
           <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl">{a.settings.guestTitle}</h2>
@@ -42,7 +42,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-5 pb-16">
+    <div lang="en" className="mx-auto grid max-w-3xl gap-5 pb-16">
       <h1 className="font-head text-[color:var(--heading)] text-4xl">{s.settings.title}</h1>
       <ProfileForm a={a} initial={{ name: user.name ?? "" }} email={user.email} phone={user.phone} />
       <ReaderSettingsForm a={a} initial={parseSettings(user.settings)} />

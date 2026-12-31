@@ -109,7 +109,7 @@ export function FooterScene({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className={className}>
       <defs>
-        <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FDF3DF" /><stop offset="1" stopColor="#ffdf9f" /></linearGradient>
+        <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--bg)" }} /><stop offset="1" style={{ stopColor: "var(--sky)" }} /></linearGradient>
         <radialGradient id="fs-sun"><stop offset="0" stopColor="#fffbe9" /><stop offset=".3" stopColor="#ffe6a6" /><stop offset="1" stopColor="#ffd27a" stopOpacity="0" /></radialGradient>
         <linearGradient id="fs-d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7cf8a" /><stop offset="1" stopColor="#e2a354" /></linearGradient>
         <linearGradient id="fs-d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dd9845" /><stop offset="1" stopColor="#a5601f" /></linearGradient>
@@ -269,7 +269,7 @@ export function EraArt({ slug, className }: { slug: string; className?: string }
   const id = `era-${slug}`;
   return (
     <svg aria-hidden viewBox="0 0 240 100" preserveAspectRatio="xMaxYMax slice" className={cn("[mask-image:linear-gradient(to_right,transparent,#000_38%)]", className)}>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3d8" /><stop offset="1" stopColor="#ffd794" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--era-sky)" }} /><stop offset="1" style={{ stopColor: "var(--era-glow)" }} /></linearGradient></defs>
       <rect width="240" height="100" fill={`url(#${id})`} />
       <Art />
     </svg>

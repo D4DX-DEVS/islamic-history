@@ -16,7 +16,7 @@ import { CardGrid } from "@/components/browse/era-card";
 export const SeeAll = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Link
     href={href}
-    className="inline-flex min-h-11 items-center rounded-full border border-cream-400 bg-cream-50 px-5 text-sm font-bold text-[#5A1E14] max-sm:relative max-sm:size-8 max-sm:min-h-0 max-sm:shrink-0 max-sm:after:absolute max-sm:after:-inset-1.5 max-sm:justify-center max-sm:px-0 shadow-[0_3px_10px_rgba(58,34,20,.08)] transition-colors hover:border-brown-500 hover:bg-cream-200 hover:text-brown focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
+    className="inline-flex min-h-11 items-center rounded-full border border-cream-400 bg-cream-50 px-5 text-sm font-bold text-[color:var(--heading)] max-sm:relative max-sm:size-8 max-sm:min-h-0 max-sm:shrink-0 max-sm:after:absolute max-sm:after:-inset-1.5 max-sm:justify-center max-sm:px-0 shadow-[0_3px_10px_rgba(58,34,20,.08)] transition-colors hover:border-brown-500 hover:bg-cream-200 hover:text-brown focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber"
   >
     <span className="max-sm:sr-only">{children}</span>
     <ArrowRight size={16} aria-hidden className="sm:hidden" />
@@ -53,7 +53,7 @@ function PersonRow({ p, locale }: { p: Person; locale: Locale }) {
   return (
     <Link href={`/people/${p.slug}`} className="block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
       <CardHover className="flex h-full min-h-[5.25rem] items-center gap-4 px-5 py-3 max-sm:min-h-0 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 max-sm:p-2 shadow-[0_4px_14px_rgba(58,34,20,.06)]">
-        <Icon aria-hidden size={34} strokeWidth={1.4} className="max-sm:size-[22px] shrink-0 text-[#C4741A]" />
+        <Icon aria-hidden size={34} strokeWidth={1.4} className="max-sm:size-[22px] shrink-0 text-[color:var(--icon-amber)]" />
         <span className="flex min-w-0 flex-1 flex-col max-sm:w-full">
           <span className="flex flex-wrap items-center gap-2 font-head text-[17px] font-bold leading-snug max-sm:line-clamp-2 max-sm:text-[12.5px]">{tr(p.name, locale)}{p.demo && <DemoBadge />}</span>
           <span className="text-[13px] leading-snug text-brown-600 max-sm:truncate max-sm:text-[11px]">{tr(p.role, locale)}</span>
@@ -87,7 +87,7 @@ export function TimelinePreview({ items, s, locale }: { items: TimelineItem[]; s
               <li key={i.slug} className="relative max-sm:rounded-xl max-sm:border max-sm:border-t-[3px] max-sm:border-cream-300 max-sm:border-t-amber max-sm:bg-cream-50 sm:ps-8">
                 <span aria-hidden className="max-sm:hidden absolute start-0 top-[15px] size-3.5 rounded-full border-[3px] border-amber bg-cream-50" />
                 <Link href={i.href} className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-lg py-1 max-sm:h-full max-sm:flex-col max-sm:flex-nowrap max-sm:items-start max-sm:p-2 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-                  <b className="min-w-20 text-[#A3480F] max-sm:text-[13px]">{[i.yearHijri != null && `${i.yearHijri} ${s.hijriUnit}`, i.yearGreg != null && `${i.yearGreg} ${s.gregUnit}`].filter(Boolean).join(" / ")}</b>
+                  <b className="min-w-20 text-[color:var(--year)] max-sm:text-[13px]">{[i.yearHijri != null && `${i.yearHijri} ${s.hijriUnit}`, i.yearGreg != null && `${i.yearGreg} ${s.gregUnit}`].filter(Boolean).join(" / ")}</b>
                   <span className="max-sm:line-clamp-2 max-sm:w-full max-sm:text-[12px] max-sm:leading-snug">{tr(i.name, locale)}</span>
                 </Link>
               </li>

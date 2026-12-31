@@ -55,8 +55,8 @@ export default async function Home() {
         <section aria-label={s.welcome} className="mt-3 space-y-3 sm:mt-5">
           {banners.map((b) => {
             const body = (
-              <Card className="relative flex items-center gap-4 max-sm:gap-3 max-sm:px-3.5 max-sm:py-2 overflow-hidden border-amber-soft bg-gradient-to-r from-amber-pale via-[#FCE6B0] to-[#FFF0CC] px-5 py-4 sm:px-7">
-                <BookOpen aria-hidden size={34} strokeWidth={1.6} className="max-sm:size-6 shrink-0 text-[#C4741A]" />
+              <Card className="relative flex items-center gap-4 max-sm:gap-3 max-sm:px-3.5 max-sm:py-2 overflow-hidden border-amber-soft bg-gradient-to-r from-amber-pale via-[color:var(--strip-mid)] to-[color:var(--strip-end)] px-5 py-4 sm:px-7">
+                <BookOpen aria-hidden size={34} strokeWidth={1.6} className="max-sm:size-6 shrink-0 text-[color:var(--icon-amber)]" />
                 <div className="relative min-w-0">
                   <b className="font-head text-lg leading-snug max-sm:block max-sm:truncate max-sm:text-[clamp(13px,3.6vw,15px)] sm:text-xl">{tr(b.title, locale)}</b>
                   {b.subtitle && <p className="text-sm max-sm:truncate max-sm:text-[12px]">{tr(b.subtitle, locale)}</p>}

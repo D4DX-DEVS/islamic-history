@@ -29,7 +29,8 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
   const [progress, setProgress] = useState(0);
   const articleRef = useRef<HTMLElement>(null);
 
-  useEffect(() => { setSettings(loadSettings()); }, []);
+  const [loaded, setLoaded] = useState(false); // until then the article shows in the site theme, with no flash of light
+  useEffect(() => { setSettings(loadSettings()); setLoaded(true); }, []);
   const update = (p: Partial<ReaderSettings>) => setSettings((cur) => { const n = { ...cur, ...p }; saveSettings(n); return n; });
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function ReaderShell({ locale, article, glossary, entities, children }: {
 
   return (
     <HighlightsProvider slug={article.slug} locale={locale} lang={lang}>
-    <div data-theme={settings.theme} className="rounded-[28px] border border-[color:var(--line)] bg-[color:var(--bg)] text-[color:var(--ink)]">
+    <div data-theme={loaded ? settings.theme : undefined} className="rounded-[28px] border border-[color:var(--line)] bg-[color:var(--bg)] text-[color:var(--ink)]">
       <div role="progressbar" aria-label={s.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="fixed inset-x-0 top-0 z-40 h-1 bg-transparent">
         <div className="h-full bg-amber transition-[width] duration-100" style={{ width: `${progress}%` }} />
       </div>

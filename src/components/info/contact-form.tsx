@@ -36,7 +36,7 @@ export function ContactForm({ locale }: { locale: Locale; smtp?: boolean }) {
         <Textarea id="c-msg" rows={5} aria-invalid={!!errors.message} {...register("message")} />
       </Field>
       <div><Button type="submit" disabled={pending}>{s.send}</Button></div>
-      {error && <p role="alert" className="text-sm font-semibold text-[#9B2C1F]">{error}</p>}
+      {error && <p role="alert" className="text-sm font-semibold text-[color:var(--danger)]">{error}</p>}
       {done && (
         <p role="status" className="rounded-xl bg-[#DCE6F5] p-3 text-sm font-semibold text-[#1F3F73]">
           {s.notConnected}

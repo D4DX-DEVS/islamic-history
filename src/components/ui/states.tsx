@@ -22,7 +22,7 @@ export const EmptyState = ({ title, hint, action }: { title: string; hint?: stri
 
 export const ErrorState = ({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) => (
   <Card role="alert" className="flex flex-col items-center gap-2 border-[#E4B0A6] bg-[#FBEAE6] p-10 text-center">
-    <AlertTriangle className="text-[#9B2C1F]" size={32} />
+    <AlertTriangle className="text-[color:var(--danger)]" size={32} />
     <b className="font-head text-lg">{title}</b>
     {hint && <p className="max-w-md text-sm">{hint}</p>}
     {action}

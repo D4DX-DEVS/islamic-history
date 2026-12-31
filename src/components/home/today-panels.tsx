@@ -18,7 +18,7 @@ function Front({ icon: Icon, label, title, meta, art }: { icon: LucideIcon; labe
   return (
     <div className="flex h-full items-center gap-2 py-4 pe-3 ps-5 max-sm:flex-col-reverse max-sm:justify-end max-sm:gap-1 max-sm:p-2 sm:ps-7">
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1 max-sm:w-full max-sm:flex-none max-sm:gap-0">
-        <Icon aria-hidden size={32} strokeWidth={1.5} className="text-[#C4741A] max-sm:hidden" />
+        <Icon aria-hidden size={32} strokeWidth={1.5} className="text-[color:var(--icon-amber)] max-sm:hidden" />
         <p className="text-[13px] font-semibold text-brown-500 max-sm:w-full max-sm:truncate max-sm:text-[11px]">{label}</p>
         <h2 className="flex flex-wrap items-center gap-2 font-head text-lg font-bold leading-snug max-sm:line-clamp-2 max-sm:w-full max-sm:text-[12.5px] sm:text-[19px]">{title}</h2>
         {meta && <p className="text-sm text-brown-600 max-sm:w-full max-sm:truncate max-sm:text-[11px]">{meta}</p>}

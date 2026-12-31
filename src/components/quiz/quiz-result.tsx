@@ -43,7 +43,7 @@ export function QuizResult({ quiz, results, locale, onRetry, signedIn = false }:
             const r = results[i];
             return (
               <li key={q.id} className="flex items-start gap-3 rounded-xl border border-cream-300 bg-cream-50 p-3">
-                {r?.correct ? <CheckCircle2 className="mt-0.5 shrink-0 text-[#2F7A2A]" size={20} aria-label={t.correct} /> : <XCircle className="mt-0.5 shrink-0 text-[#9B2C1F]" size={20} aria-label={t.incorrect} />}
+                {r?.correct ? <CheckCircle2 className="mt-0.5 shrink-0 text-[color:var(--ok)]" size={20} aria-label={t.correct} /> : <XCircle className="mt-0.5 shrink-0 text-[color:var(--danger)]" size={20} aria-label={t.incorrect} />}
                 <span>{tr(q.prompt, locale)}</span>
               </li>
             );
