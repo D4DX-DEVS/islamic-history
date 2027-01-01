@@ -35,7 +35,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const chips = [{ key: "all", label: s.all, href: "/explore#people" }, ...CATS.map((c) => ({ key: c, label: s.cat[c], href: `/explore?category=${c}#people` }))];
 
   return (
-    <div className="[--card-title:18px]">
+    <div className="explore-page">
       <PageHero eyebrow={s.exploreEyebrow} title={s.exploreTitle} compact />
 
       <section id="eras" className="scroll-mt-24">
