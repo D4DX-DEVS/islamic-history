@@ -15,7 +15,9 @@ export function parseSearchParams(sp: Record<string, string | string[] | undefin
   const eras = many(sp.era).filter((e) => eraSlugs.includes(e));
   const l = first(sp.len);
   const length = (LENGTHS as readonly string[]).includes(l) ? (l as Length) : undefined;
-  return { q, kind, eras, length };
+  // Filters used without a search word (the form always sends "kind", so "All" + Filter counts too; plain /search does not).
+  const browse = !q && (kind !== "all" || k === "all" || eras.length > 0 || !!length);
+  return { q, kind, eras, length, browse };
 }
 
 /** Group results by kind in a stable display order; empty groups are omitted. */

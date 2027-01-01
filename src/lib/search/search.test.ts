@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { romanize, skeleton, tokenize, normalizeArabic, editDistance } from "./phonetic";
 import { parseYearQuery } from "./year";
-import { buildIndex, didYouMean, directMatch, directMatches, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
+import { browseIndex, buildIndex, didYouMean, directMatch, directMatches, makeDoc, searchIndex, searchYear, type Doc } from "./engine";
 
 describe("romanize / skeleton", () => {
   it("romanizes Malayalam", () => {
@@ -193,4 +193,13 @@ describe("directMatches (several pages share the name: list them)", () => {
     expect(directMatches(ix, "battle of badr").map((r) => r.href)).toEqual(["/events/battle"]);
     expect(directMatches(ix, "bad")).toEqual([]);
   });
+});
+
+describe("browse by filters (no search word)", () => {
+  const b = (f: Parameters<typeof browseIndex>[1]) => browseIndex(ix, f).map((r) => r.slug);
+  it("lists one kind", () => expect(b({ kind: "person" }).sort()).toEqual(["amr", "khalid", "umar", "uthman"]));
+  it("lists events by year", () => expect(b({ kind: "event" })).toEqual(["hijra", "badr", "yarmouk"]));
+  it("combines kind and era", () => expect(b({ kind: "event", eraSlugs: ["seerah"] })).toEqual(["hijra", "badr"]));
+  it("a length alone lists articles only", () => expect(b({ length: "long" })).toEqual(["long-one"]));
+  it("no filter lists everything", () => expect(b({})).toHaveLength(docs.length));
 });

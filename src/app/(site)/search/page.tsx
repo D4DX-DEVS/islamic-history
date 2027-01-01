@@ -5,7 +5,7 @@ import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-account";
 import { SS } from "@/i18n/strings-search";
 import { listEras } from "@/lib/content/repo";
-import { runSearch } from "@/lib/search/service";
+import { browseByFilters, runSearch } from "@/lib/search/service";
 import { yearLabel } from "@/lib/search/year";
 import { logSearch } from "@/server/actions/search-log";
 import { getPopularSearches } from "@/server/actions/search";
@@ -22,8 +22,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const t = SS[locale];
   const s = { ...S[locale].search, hint: t.hint, yearPending: t.yearNote };
   const eras = await listEras();
-  const { q, kind, eras: selectedEras, length } = parseSearchParams(await searchParams, eras.map((e) => e.slug));
-  const outcome = q ? await runSearch(q, { kind, eraSlugs: selectedEras, length }) : { results: [], year: undefined, didYouMean: undefined };
+  const { q, kind, eras: selectedEras, length, browse } = parseSearchParams(await searchParams, eras.map((e) => e.slug));
+  const filters = { kind, eraSlugs: selectedEras, length };
+  const outcome = q ? await runSearch(q, filters) : { results: browse ? await browseByFilters(filters) : [], year: undefined, didYouMean: undefined };
   const { results, year, didYouMean } = outcome;
   if (q) await logSearch(q, results.length); // FR-101: zero-result searches are logged too
   const popular = await getPopularSearches();
@@ -42,14 +43,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </div>
       )}
       <p className="mb-4 font-semibold">
-        {s.count(results.length)} <span className="font-normal text-brown-600">{s.resultsFor(q)}</span>
+        {s.count(results.length)}{q && <> <span className="font-normal text-brown-600">{s.resultsFor(q)}</span></>}
       </p>
-      <ResultGroups results={results} s={s} locale={locale} eras={eras} />
+      <ResultGroups results={results} s={s} locale={locale} eras={eras} moreLabel={browse ? t.seeAll : undefined} />
     </section>
   ) : didYouMean ? (
     <p className="text-lg" aria-live="polite">
       {t.didYouMean}: <Link href={suggestHref} className="font-bold text-brown underline underline-offset-4">{didYouMean}</Link>?
     </p>
+  ) : browse ? (
+    <p className="font-semibold" aria-live="polite">{s.emptyTitle}</p>
   ) : null;
 
   return (

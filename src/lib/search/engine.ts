@@ -8,6 +8,8 @@ export type EraRange = { startHijri?: number | null; endHijri?: number | null; s
 export type Doc = {
   kind: SearchKind; slug: string; href: string; title: L10n; meta?: L10n; eraSlug?: string; eras: string[]; minutes?: number; demo?: boolean;
   fields: Field[]; yearHijri?: number | null; yearGreg?: number | null; eventSlugs?: string[];
+  /** Editorial position (era; article within its era); only used when browsing by filters. */
+  order?: number;
 };
 export type SearchIndex = { docs: Doc[]; eras: Map<string, EraRange>; vocab: Map<string, { display: string; n: number }>; builtAt: number };
 
@@ -112,6 +114,23 @@ export function searchIndex(ix: SearchIndex, query: string, f: Filters = {}, lim
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/**
+ * Filters without a search word: every doc that passes them. Same order as the site's own lists: eras, articles and
+ * topics in editorial order, events by year, the rest by name. A length filter alone lists articles only, because only
+ * articles have a length.
+ */
+export function browseIndex(ix: SearchIndex, f: Filters = {}): SearchResult[] {
+  const all = !f.kind || f.kind === "all";
+  const eraOrder = new Map(ix.docs.filter((d) => d.kind === "era").map((d) => [d.slug, d.order ?? 0]));
+  const era = (d: Doc) => (d.kind === "article" || d.kind === "topic" ? eraOrder.get(d.eraSlug ?? "") ?? 0 : 0);
+  const year = (d: Doc) => (d.kind === "event" ? d.yearGreg ?? (d.yearHijri != null ? d.yearHijri * 0.97 + 622 : Infinity) : 0);
+  const cmp = (a: number, b: number) => (a === b ? 0 : a - b); // Infinity - Infinity would be NaN
+  return ix.docs
+    .filter((d) => passes(d, f) && !(all && f.length && d.kind !== "article"))
+    .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || era(a) - era(b) || (a.order ?? 0) - (b.order ?? 0) || cmp(year(a), year(b)) || a.title.en.localeCompare(b.title.en))
+    .map(toResult);
 }
 
 /**

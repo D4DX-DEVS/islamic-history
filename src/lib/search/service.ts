@@ -2,7 +2,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { L10n, SearchFilters, SearchResult } from "@/lib/content/types";
-import { buildIndex, didYouMean, directMatches, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
+import { browseIndex, buildIndex, didYouMean, directMatches, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
 import { parseYearQuery, type YearQuery } from "./year";
 
 const TTL_MS = 60_000;
@@ -22,11 +22,11 @@ const yearsMeta = (h?: number | null, g?: number | null): L10n | undefined => {
 
 export async function loadIndex(): Promise<SearchIndex> {
   const [eras, articles, people, events, places, topics, terms, quizzes] = await Promise.all([
-    db.era.findMany({ where: { published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true, introMl: true, introEn: true, startHijri: true, endHijri: true, startGreg: true, endGreg: true } }),
+    db.era.findMany({ where: { published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true, introMl: true, introEn: true, startHijri: true, endHijri: true, startGreg: true, endGreg: true, sortOrder: true } }),
     db.article.findMany({
       where: { status: "PUBLISHED" },
       select: {
-        slug: true, isDemo: true, readingMinutes: true, era: { select: { slug: true } },
+        slug: true, isDemo: true, readingMinutes: true, sortOrder: true, era: { select: { slug: true } },
         translations: { select: { lang: true, title: true, summary: true } },
         people: { select: { person: { select: { published: true, nameMl: true, nameEn: true, alternateNames: true } } } },
         events: { select: { event: { select: { slug: true, published: true } } } },
@@ -38,7 +38,7 @@ export async function loadIndex(): Promise<SearchIndex> {
     db.person.findMany({ where: { published: true }, select: { id: true, slug: true, isDemo: true, nameMl: true, nameEn: true, nameAr: true, alternateNames: true, roleMl: true, roleEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } }, events: { select: { event: { select: { era: { select: { slug: true } } } } } } } }),
     db.event.findMany({ where: { published: true }, select: { slug: true, isDemo: true, nameMl: true, nameEn: true, yearHijri: true, yearGreg: true, era: { select: { slug: true } }, place: { select: { slug: true } }, people: { select: { person: { select: { nameMl: true, nameEn: true } } } } } }),
     db.place.findMany({ where: { published: true }, select: { slug: true, nameMl: true, nameEn: true, nameAr: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } }, events: { select: { era: { select: { slug: true } } } } } }),
-    db.topic.findMany({ select: { slug: true, nameMl: true, nameEn: true, era: { select: { slug: true } } } }),
+    db.topic.findMany({ select: { slug: true, sortOrder: true, nameMl: true, nameEn: true, era: { select: { slug: true } } } }),
     db.glossaryTerm.findMany({ select: { slug: true, termMl: true, termEn: true, termAr: true, shortMl: true, shortEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } } } }),
     db.quiz.findMany({ where: { published: true }, select: { slug: true, titleMl: true, titleEn: true, article: { select: { status: true, era: { select: { slug: true } } } } } }),
   ]);
@@ -51,7 +51,7 @@ export async function loadIndex(): Promise<SearchIndex> {
     if (!ml && !en) continue;
     const linked = a.people.filter((p) => p.person.published).flatMap((p) => [p.person.nameMl, p.person.nameEn, ...p.person.alternateNames]);
     docs.push(makeDoc({
-      kind: "article", slug: a.slug, demo: a.isDemo, href: `/articles/${a.slug}`, title: l(ml?.title, en?.title), eraSlug: a.era.slug, minutes: a.readingMinutes,
+      kind: "article", slug: a.slug, demo: a.isDemo, href: `/articles/${a.slug}`, title: l(ml?.title, en?.title), eraSlug: a.era.slug, minutes: a.readingMinutes, order: a.sortOrder,
       names: [ml?.title, en?.title], summaries: [ml?.summary, en?.summary], linked,
       eventSlugs: a.events.filter((e) => e.event.published).map((e) => e.event.slug),
     }));
@@ -70,7 +70,7 @@ export async function loadIndex(): Promise<SearchIndex> {
     const eraSet = [...new Set([...pubEras(p.articles), ...p.events.map((e) => e.era?.slug).filter((x): x is string => !!x)])];
     docs.push(makeDoc({ kind: "place", slug: p.slug, href: `/places/${p.slug}`, title: l(p.nameMl, p.nameEn), eras: eraSet, names: [p.nameMl, p.nameEn, p.nameAr] }));
   }
-  for (const t of topics) docs.push(makeDoc({ kind: "topic", slug: t.slug, href: `/eras/${t.era.slug}/topics/${t.slug}`, title: l(t.nameMl, t.nameEn), eraSlug: t.era.slug, names: [t.nameMl, t.nameEn] }));
+  for (const t of topics) docs.push(makeDoc({ kind: "topic", slug: t.slug, href: `/eras/${t.era.slug}/topics/${t.slug}`, title: l(t.nameMl, t.nameEn), eraSlug: t.era.slug, order: t.sortOrder, names: [t.nameMl, t.nameEn] }));
   for (const g of terms) docs.push(makeDoc({ kind: "glossary", slug: g.slug, href: `/glossary#${g.slug}`, title: l(g.termMl, g.termEn), eras: [...new Set(pubEras(g.articles))], names: [g.termMl, g.termEn, g.termAr], summaries: [g.shortMl, g.shortEn] }));
   for (const z of quizzes) docs.push(makeDoc({ kind: "quiz", slug: z.slug, href: `/quizzes/${z.slug}`, title: l(z.titleMl, z.titleEn), eras: z.article?.status === "PUBLISHED" ? [z.article.era.slug] : [], names: [z.titleMl, z.titleEn] }));
   // Eras: searchable by name themselves, and their name is low-weight text on everything filed under them,
@@ -80,7 +80,7 @@ export async function loadIndex(): Promise<SearchIndex> {
   for (const e of eras) {
     const [from, to] = [yearsMeta(e.startHijri, e.startGreg), yearsMeta(e.endHijri, e.endGreg)];
     const meta = from && to ? { ml: `${from.ml} – ${to.ml}`, en: `${from.en} – ${to.en}` } : undefined;
-    docs.push(makeDoc({ kind: "era", slug: e.slug, href: `/eras/${e.slug}`, title: l(e.nameMl, e.nameEn), meta, eras: [e.slug], names: [e.nameMl, e.nameEn], summaries: [e.introMl, e.introEn] }));
+    docs.push(makeDoc({ kind: "era", slug: e.slug, href: `/eras/${e.slug}`, title: l(e.nameMl, e.nameEn), meta, eras: [e.slug], order: e.sortOrder, names: [e.nameMl, e.nameEn], summaries: [e.introMl, e.introEn] }));
   }
   return buildIndex(docs, eraMap);
 }
@@ -92,6 +92,19 @@ export async function getSearchIndex(): Promise<SearchIndex> {
 }
 
 export type SearchOutcome = { results: SearchResult[]; year?: YearQuery; didYouMean?: string };
+
+/** Safety net: an article unpublished within the cache window must never be shown. */
+async function onlyPublished(results: SearchResult[]): Promise<SearchResult[]> {
+  const slugs = results.filter((r) => r.kind === "article").map((r) => r.slug);
+  if (!slugs.length) return results;
+  const ok = new Set((await db.article.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: { slug: true } })).map((a) => a.slug));
+  return results.filter((r) => r.kind !== "article" || ok.has(r.slug));
+}
+
+/** The /search filters used without a search word: everything that matches them. */
+export async function browseByFilters(f: SearchFilters): Promise<SearchResult[]> {
+  return onlyPublished(browseIndex(await getSearchIndex(), { kind: f.kind, eraSlugs: f.eraSlugs, length: f.length }));
+}
 
 export async function runSearch(query: string, f: SearchFilters = {}): Promise<SearchOutcome> {
   const q = query.trim().slice(0, 200);
@@ -106,13 +119,7 @@ export async function runSearch(query: string, f: SearchFilters = {}): Promise<S
     if (results.length) yearShown = year;
   }
   if (!yearShown) results = searchIndex(ix, q, filters);
-
-  // Safety net: an article unpublished within the cache window must never be shown.
-  const slugs = results.filter((r) => r.kind === "article").map((r) => r.slug);
-  if (slugs.length) {
-    const ok = new Set((await db.article.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: { slug: true } })).map((a) => a.slug));
-    results = results.filter((r) => r.kind !== "article" || ok.has(r.slug));
-  }
+  results = await onlyPublished(results);
   return { results, year: yearShown, didYouMean: results.length || year ? undefined : didYouMean(ix, q, filters) };
 }
 

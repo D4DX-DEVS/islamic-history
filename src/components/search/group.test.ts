@@ -9,7 +9,12 @@ const r = (kind: "article" | "person", slug: string) => ({ kind, slug, href: `/$
 describe("search params", () => {
   it("sanitises", () => {
     const p = parseSearchParams({ q: "  badr ", kind: "bogus", era: ["a", "zzz"], len: "long" }, ["a", "b"]);
-    expect(p).toEqual({ q: "badr", kind: "all", eras: ["a"], length: "long" });
+    expect(p).toEqual({ q: "badr", kind: "all", eras: ["a"], length: "long", browse: false });
+  });
+  it("browses only when filters are used without a word", () => {
+    const b = (sp: Record<string, string>) => parseSearchParams(sp, ["a"]).browse;
+    expect([b({}), b({ q: "badr", kind: "person" })]).toEqual([false, false]);
+    expect([b({ kind: "all" }), b({ kind: "person" }), b({ era: "a" }), b({ len: "short" })]).toEqual([true, true, true, true]);
   });
   it("groups in order", () => {
     const g = groupResults([r("person", "p"), r("article", "a")]);
