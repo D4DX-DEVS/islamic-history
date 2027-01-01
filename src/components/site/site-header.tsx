@@ -19,12 +19,13 @@ export async function SiteHeader() {
   const now = new Date();
   const hijri = toHijri(now, adjust);
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: "Asia/Kolkata", ...o }).format(now);
+  // The menu is in English, like the footer and the login button.
   const items: NavItem[] = [
-    { href: "/", label: t.nav.home, icon: "home" },
-    { href: "/books", label: t.nav.chapters, icon: "chapters" },
-    { href: "/explore", label: t.nav.topics, icon: "topics" },
-    { href: "/search", label: t.nav.search, icon: "search" },
-    { href: "/library", label: t.nav.library, shortLabel: t.nav.libraryShort, icon: "library" },
+    { href: "/", label: "Home", icon: "home" },
+    { href: "/books", label: "Articles", icon: "chapters" },
+    { href: "/explore", label: "Categories", icon: "topics" },
+    { href: "/search", label: "Search", icon: "search" },
+    { href: "/library", label: "Library", icon: "library" },
   ];
   return (
     // The reader's settings for the whole public site: globals.css reads the theme and simple mode, the article and book
@@ -52,10 +53,10 @@ export async function SiteHeader() {
       <div className="border-b border-cream-300 bg-cream-50/70 shadow-[0_4px_18px_rgba(58,34,20,.05)]">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-1.5 sm:px-8 sm:py-3 lg:flex-nowrap lg:py-2.5">
           <Logo name={t.appName} className="shrink-0" />
-          <MainNav items={items} ariaLabel={t.nav.label} className="hidden w-full border-t border-cream-300/70 pt-2 sm:flex lg:-me-4 lg:w-auto lg:border-0 lg:pt-0 xl:gap-3" />
+          <MainNav items={items} ariaLabel="Main" className="hidden w-full border-t border-cream-300/70 pt-2 sm:flex lg:-me-4 lg:w-auto lg:border-0 lg:pt-0 xl:gap-3" />
         </div>
       </div>
-      <BottomNav items={items} ariaLabel={t.nav.label} />
+      <BottomNav items={items} ariaLabel="Main" />
     </header>
   );
 }

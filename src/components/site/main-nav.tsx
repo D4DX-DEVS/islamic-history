@@ -5,16 +5,16 @@ import { BookOpen, House, LibraryBig, Search, Shapes, type LucideIcon } from "lu
 import { cn } from "@/lib/utils";
 
 const ICONS = { home: House, chapters: BookOpen, topics: Shapes, search: Search, library: LibraryBig } satisfies Record<string, LucideIcon>;
-export type NavItem = { href: string; label: string; /** Used in the bottom bar, where space is tight. */ shortLabel?: string; icon: keyof typeof ICONS };
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
-// FRD NAV-01: primary tabs, icon above the Malayalam label.
+// FRD NAV-01: primary tabs, icon above the label.
 // The active tab is marked by darker text, an amber icon and a short amber bar underneath.
 export function MainNav({ items, ariaLabel, className }: { items: NavItem[]; ariaLabel: string; className?: string }) {
   const path = usePathname();
   return (
-    <nav aria-label={ariaLabel} className={cn("flex items-stretch justify-between gap-0.5 sm:justify-center sm:gap-1", className)}>
+    <nav lang="en" aria-label={ariaLabel} className={cn("flex items-stretch justify-between gap-0.5 sm:justify-center sm:gap-1", className)}>
       {items.map((i) => {
         const on = isActive(path, i.href);
         const Icon = ICONS[i.icon];
@@ -59,11 +59,12 @@ export function BottomNav({ items, ariaLabel }: { items: NavItem[]; ariaLabel: s
   const path = usePathname();
   return (
     <nav
+      lang="en"
       aria-label={ariaLabel}
       data-bottom-nav
       className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-nav)] rounded-t-[20px] border-t border-cream-300 bg-cream-50 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(58,34,20,.12)] sm:hidden print:hidden"
     >
-      {/* Widths follow the labels: "അധ്യായങ്ങൾ" needs more than a fifth of a narrow screen. */}
+      {/* Widths follow the labels: "Categories" needs more than a fifth of a narrow screen. */}
       <ul className="mx-auto flex h-full max-w-[520px] list-none p-0">
         {items.map((i) => {
           const on = isActive(path, i.href);
@@ -75,7 +76,7 @@ export function BottomNav({ items, ariaLabel }: { items: NavItem[]; ariaLabel: s
                 className="group flex h-full flex-col items-center justify-center gap-0.5 rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-amber"
               >
                 <BottomIcon icon={ICONS[i.icon]} on={on} />
-                <span className={cn("whitespace-nowrap text-[clamp(10.5px,2.8vw,12px)] leading-[1.5] transition-colors duration-300", on ? "font-bold text-brown" : "font-semibold text-brown-600")}>{i.shortLabel ?? i.label}</span>
+                <span className={cn("whitespace-nowrap text-[clamp(10.5px,2.8vw,12px)] leading-[1.5] transition-colors duration-300", on ? "font-bold text-brown" : "font-semibold text-brown-600")}>{i.label}</span>
               </Link>
             </li>
           );
