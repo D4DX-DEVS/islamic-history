@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, Search, TrendingUp } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { S } from "@/i18n/strings-account";
 import { SS } from "@/i18n/strings-search";
@@ -54,23 +54,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="pb-4 sm:pb-16">
-      <h1 className="mb-3 font-head text-[color:var(--heading)] text-[clamp(20px,5.6vw,25px)] sm:mb-5 sm:text-4xl">{s.title}</h1>
+      <h1 className="mb-3 flex items-center gap-2.5 font-head font-bold text-[color:var(--heading)] text-[clamp(20px,5.6vw,25px)] sm:mb-5 sm:gap-4 sm:text-4xl"><Search aria-hidden data-deco strokeWidth={2} className="size-6 shrink-0 sm:size-12" />{s.title}</h1>
       <SearchFilters s={s} locale={locale} eras={eras} q={q} kind={kind} selectedEras={selectedEras} length={length} results={resultsNode} />
 
-      <div className="mt-5 grid gap-3 sm:mt-12 sm:gap-5 md:grid-cols-2">
-        <Card className="p-5 max-sm:min-w-0 max-sm:p-3.5">
+      <div className={`mt-5 grid gap-3 sm:mt-8 sm:gap-5 ${popular.length > 0 ? "md:grid-cols-2" : ""}`}>
+        <Card className="min-w-0 rounded-2xl border-cream-400 bg-amber-pale/15 p-5 max-sm:p-3.5">
           <RecentSearches current={q} title={t.recent} empty={t.recentEmpty} clearLabel={t.recentClear} />
         </Card>
         {popular.length > 0 && (
-          <Card className="p-5 max-sm:min-w-0 max-sm:p-3.5">
-            <h2 className="mb-2 font-head text-[color:var(--heading)] text-xl max-sm:mb-1 max-sm:text-[15px]">{t.popular}</h2>
-            <ul className="chip-row gap-2 max-sm:-mx-3.5 max-sm:px-3.5">
+          <Card className="min-w-0 rounded-2xl border-cream-400 bg-amber-pale/15 p-5 max-sm:p-3.5">
+            <div className="flex items-center gap-5 max-sm:items-start max-sm:gap-3">
+            <span aria-hidden data-deco className="grid size-16 shrink-0 place-items-center rounded-3xl bg-amber-pale/60 text-brown max-sm:size-11 max-sm:rounded-2xl"><TrendingUp strokeWidth={1.7} className="size-9 max-sm:size-6" /></span>
+            <div className="min-w-0 flex-1">
+            <h2 className="mb-2 font-head font-bold text-[color:var(--heading)] text-xl max-sm:mb-1 max-sm:text-[15px]">{t.popular}</h2>
+            <ul className="chip-row gap-2 max-sm:-me-3.5 max-sm:pe-3.5">
               {popular.map((p) => (
                 <li key={p}>
                   <Link href={`/search?q=${encodeURIComponent(p)}`} className="inline-flex min-h-11 items-center rounded-full border border-cream-400 bg-cream-50 px-4 text-[15px] max-sm:min-h-9 max-sm:px-3.5 max-sm:text-[13px] hover:bg-cream-200">{p}</Link>
                 </li>
               ))}
             </ul>
+            </div>
+            </div>
           </Card>
         )}
       </div>
