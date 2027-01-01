@@ -18,8 +18,8 @@ export const metadata: Metadata = { title: "വിഷയങ്ങൾ", descripti
 
 // People and events are previewed here (the full lists have their own pages): rendering every card made Explore slow.
 const PREVIEW = 12;
-const ViewAll = ({ href, label }: { href: string; label: string }) => (
-  <p className="mt-2 text-end max-sm:text-sm"><Link href={href} className="inline-flex min-h-11 items-center font-semibold text-brown-500 underline hover:text-brown">{label}</Link></p>
+const ViewAll = ({ href, label, line = false }: { href: string; label: string; line?: boolean }) => (
+  <p className="mt-2 text-end max-sm:text-sm"><Link href={href} className={`inline-flex min-h-11 items-center font-semibold text-brown-500 hover:text-brown ${line ? "border-b-2 border-amber/40" : "underline"}`}>{label}</Link></p>
 );
 
 const CATS: PersonCategory[] = ["PROPHET", "SAHABA", "AHL_BAYT", "CALIPH", "SCHOLAR", "RULER", "SCIENTIST", "KERALA_FIGURE", "OTHER"];
@@ -57,7 +57,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <SectionHeading title={s.people} icon={UsersRound} />
         <FilterChips label={s.category} items={chips} active={category ?? "all"} />
         <PeopleGrid people={people.slice(0, PREVIEW)} s={s} locale={locale} art />
-        {people.length > PREVIEW && <ViewAll href={category ? `/people?category=${category}` : "/people"} label={s.viewAll(people.length)} />}
+        {people.length > PREVIEW && <ViewAll href={category ? `/people?category=${category}` : "/people"} label={s.viewAll(people.length)} line />}
       </section>
 
       <section id="events" className="scroll-mt-24">
