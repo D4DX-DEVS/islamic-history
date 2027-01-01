@@ -69,37 +69,8 @@ body:has([data-bottom-nav]) { padding-inline:env(safe-area-inset-left, 0px) env(
     .sheet-in { animation:sheet-in .28s cubic-bezier(.2,.75,.25,1); }
   }
 }
-/* Explore page only: compact cards with a soft shadow, cards in a row (and mostly in a section) the same height. The cards are shared with other
-   pages, so their Explore sizes live here. Phones keep their own small three-per-row cards. */
-.explore-page :is(li, div) > a.rounded-card:not(:has(> div)), .explore-page li > a > div { box-shadow:0 2px 8px rgba(58,34,20,.06); }
-.explore-page :is(li, div) > a.rounded-card:not(:has(> div)):hover, .explore-page li > a > div:hover { box-shadow:0 10px 24px rgba(58,34,20,.16); }
-.explore-page li > a > div > span:empty { display:none; }
-.explore-page #events li > a > div { justify-content:center; }
-.explore-page section > p { margin-top:6px; font-size:14px; }
-@media (max-width:639.98px) {
-  .explore-page > div { margin-top:20px; gap:8px; }
-  .explore-page > div + div { margin-top:8px; }
-  .explore-page > div > a { padding:12px 14px; font-size:13px; line-height:1.55; }
-  .explore-page > div > a > b { font-size:15px; }
-}
-@media (min-width:640px) {
-  .explore-page { --card-title:16px; }
-  .explore-page > section:first-child { min-height:106px; border-radius:20px; }
-  .explore-page > section:first-child > div { padding:18px 36px; gap:4px; }
-  .explore-page > section:first-child > div > span { font-size:19px; line-height:28px; }
-  .explore-page h1 { font-size:15px; }
-  .explore-page > section > div:has(> h2) { margin:32px 0 12px; }
-  .explore-page h2 { font-size:19px; }
-  .explore-page section > ul { gap:12px; }
-  .explore-page li > a > div { padding:13px 16px; gap:2px; border-radius:14px; }
-  .explore-page li > a > div > span:not(.font-head) { font-size:12.5px; line-height:1.55; }
-  .explore-page section > nav { margin-bottom:14px; }
-  .explore-page section > nav a { min-height:38px; padding-inline:16px; font-size:14px; }
-  .explore-page > div { margin-top:28px; gap:12px; }
-  .explore-page > div + div { margin-top:12px; }
-  .explore-page > div > a { padding:14px 18px; border-radius:14px; font-size:14px; line-height:1.6; }
-  .explore-page > div > a > b { font-size:16px; }
-}
+/* Explore page only: slimmer filter buttons (shared component). Simple mode keeps its large ones. */
+@media (min-width:640px) { .explore-page section > nav a { min-height:40px; padding-inline:18px; font-size:14px; } }
 .card { background:var(--card); border:1px solid var(--line); border-radius:18px; }
 .btn { min-height:44px; padding:0 18px; border-radius:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
 .btn-primary { background:#3A2214; color:#FDF3DF; border:0; }

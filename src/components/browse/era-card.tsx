@@ -1,9 +1,11 @@
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { CardHover } from "@/components/ui/card";
 import { tr, type Era } from "@/lib/content/types";
 import type { Locale } from "@/i18n/messages";
 import type { BrowseStrings } from "@/i18n/strings-browse";
 import { EraArt } from "@/components/home/art";
+import { EraPicture } from "./explore-art";
 import { eraDates } from "./format";
 
 // Era card with a computed article count (Era.articleCount in fixtures is not maintained, so callers pass the real count).
@@ -12,12 +14,15 @@ export function EraCard({ era, count, locale, s }: { era: Era; count: number; lo
   const other = locale === "ml" ? era.name.en : era.name.ml;
   return (
     <Link href={`/eras/${era.slug}`} className="block h-full rounded-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber">
-      <CardHover className="flex h-full flex-col gap-1 p-4 max-sm:gap-0 max-sm:p-2">
-        <span className="text-xs font-bold text-brown-500">{String(era.order).padStart(2, "0")}</span>
-        <span className="font-head text-[length:var(--card-title,21px)] font-bold leading-snug max-sm:line-clamp-2 max-sm:text-[12.5px]">{tr(era.name, locale)}</span>
-        <span className="text-[13px] text-brown-600 max-sm:truncate max-sm:text-[11px]">{other}</span>
-        <span className="mt-1 text-sm text-brown-600 max-sm:mt-0 max-sm:truncate max-sm:text-[11px]">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
-        <span className="mt-auto pt-2 text-sm font-semibold text-brown-500 max-sm:truncate max-sm:pt-1 max-sm:text-[11px]">{count > 0 ? `${count} ${s.articles}` : s.noArticlesYet}</span>
+      <CardHover className="flex h-full items-center gap-3 rounded-2xl p-2.5 xl:pe-1.5 shadow-[0_2px_8px_rgba(58,34,20,.07)] max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5 max-sm:rounded-xl max-sm:p-1.5">
+        <EraPicture slug={era.slug} className="size-24 shrink-0 rounded-xl max-sm:aspect-square max-sm:h-auto max-sm:w-full max-sm:rounded-lg" />
+        <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere] xl:relative max-sm:px-0.5">
+          <span className="rounded-full bg-[#f8cd78] px-2.5 text-xs font-bold leading-5 text-[#2a1a10] max-sm:px-2 max-sm:text-[11px] max-sm:leading-4">{String(era.order).padStart(2, "0")}</span>
+          <span className="mt-1 font-head text-base font-bold xl:text-[15px] leading-snug max-sm:line-clamp-2 max-sm:text-[12.5px]">{tr(era.name, locale)}</span>
+          <span className="max-w-full text-[13px] leading-normal text-brown-600 max-sm:truncate max-sm:text-[11px]">{other}</span>
+          <span className="max-w-full text-[13px] leading-normal text-brown-600 max-sm:truncate max-sm:text-[11px] xl:absolute xl:end-2 xl:top-0 xl:text-xs xl:leading-5">{[d.greg, d.hijri].filter(Boolean).join(" / ") || s.datesUnknown}</span>
+          <span className="mt-auto flex max-w-full items-center gap-1.5 pt-1 text-sm font-semibold text-brown-500 max-sm:text-[11px]"><FileText aria-hidden data-deco size={16} className="shrink-0 max-sm:hidden" /><span className="max-sm:truncate">{count > 0 ? `${count} ${s.articles}` : s.noArticlesYet}</span></span>
+        </span>
       </CardHover>
     </Link>
   );

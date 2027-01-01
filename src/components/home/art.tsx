@@ -8,7 +8,7 @@ const FROND = "M0 0C18-24 58-28 92 10C78 2 70 4 64 3C54-4 48 0 42-3C30-6 24 0 0 
 const FRONDS: [angle: number, scale: number][] = [[-8, 1], [28, 0.92], [62, 0.72], [-46, 0.9], [-84, 0.7]];
 
 /** Palm tree with its foot at (x, y). */
-function Palm({ x, y, s = 1, trunk = "#4a2611", leaf = "#3d2a12" }: { x: number; y: number; s?: number; trunk?: string; leaf?: string }) {
+export function Palm({ x, y, s = 1, trunk = "#4a2611", leaf = "#3d2a12" }: { x: number; y: number; s?: number; trunk?: string; leaf?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M-9 0C-4-60 2-120 14-186L22-185C14-120 10-60 11 0Z" fill={trunk} />
@@ -30,7 +30,7 @@ const Camel = ({ x, y, s = 1, fill = "#5a3012" }: { x: number; y: number; s?: nu
 );
 
 /** Dome with a finial; (x, y) is the middle of its base. */
-const Dome = ({ x, y, r, fill, gold = "#ffd58a" }: { x: number; y: number; r: number; fill: string; gold?: string }) => (
+export const Dome = ({ x, y, r, fill, gold = "#ffd58a" }: { x: number; y: number; r: number; fill: string; gold?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${r / 50})`}>
     <path d="M-46 0C-64-34-34-62 0-84C34-62 64-34 46 0Z" fill={fill} />
     <path d="M0-84V-106" stroke={gold} strokeWidth="4" strokeLinecap="round" />
@@ -38,7 +38,7 @@ const Dome = ({ x, y, r, fill, gold = "#ffd58a" }: { x: number; y: number; r: nu
   </g>
 );
 
-const Arch = ({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number; fill: string }) => (
+export const Arch = ({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number; fill: string }) => (
   <path d={`M${x} ${y}V${y - h * 0.6}Q${x} ${y - h * 0.88} ${x + w / 2} ${y - h}Q${x + w} ${y - h * 0.88} ${x + w} ${y - h * 0.6}V${y}Z`} fill={fill} />
 );
 
