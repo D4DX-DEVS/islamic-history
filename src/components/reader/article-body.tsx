@@ -11,6 +11,7 @@ import { youtubeEmbedUrl, youtubeId } from "@/lib/blocks";
 
 export type EntityMap = Record<string, { name: L10n; href: string }>;
 const KIND_LABEL = { person: { ml: "വ്യക്തി", en: "Person" }, event: { ml: "സംഭവം", en: "Event" }, place: { ml: "സ്ഥലം", en: "Place" } } as const;
+const isFootnote = (id: string) => /^fn-\d+$/.test(id);
 export const headingId = (id: string) => `h-${id}`;
 
 /** Renders the article's block list in the chosen language (FR-13). Server data is passed in as plain props. */
@@ -19,7 +20,7 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
   const I = (text: string) => <InlineText text={text} lang={lang} uiLocale={uiLocale} />;
   return (
     <div data-hl-root className="flex flex-col gap-5">
-      {blocks.map((b) => {
+      {blocks.map((b, i) => {
         switch (b.type) {
           case "heading":
             return b.level === 2 ? (
@@ -29,7 +30,8 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
             );
           case "paragraph":
             return (
-              <p key={b.id} data-block-id={b.id}>
+              // Footnotes (ids fn-1, fn-2, … from the book import) hang from their number, smaller than the text.
+              <p key={b.id} data-block-id={b.id} className={isFootnote(b.id) ? "-mt-2 ps-8 -indent-8 text-[0.86em]" : undefined}>
                 <InlineText text={tr(b.text, lang)} lang={lang} glossary={glossary} uiLocale={uiLocale} />
               </p>
             );
@@ -51,7 +53,7 @@ export function ArticleBody({ blocks, lang, uiLocale, glossary, entities }: { bl
             );
           case "quote":
             return (
-              <figure key={b.id} data-block-id={b.id} className="border-s-4 border-[color:var(--accent)] ps-4 italic">
+              <figure key={b.id} data-block-id={b.id} className={`ms-2 border-s-4 border-[color:var(--accent)] ps-4 italic sm:ms-8 sm:ps-5 ${blocks[i - 1]?.type === "quote" ? "-mt-2" : ""}`}>
                 <blockquote>{I(tr(b.text, lang))}</blockquote>
                 {b.cite && <figcaption className="mt-1 text-sm not-italic text-[color:var(--muted)]">— {b.cite}</figcaption>}
               </figure>

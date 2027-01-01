@@ -2,6 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
+import { TILE_ICON, actionTile } from "./action-tile";
 import { toggleBookmark } from "@/server/actions/account";
 import { S } from "@/i18n/strings-userdata";
 import type { Locale } from "@/i18n/messages";
@@ -56,15 +57,14 @@ export function useBookmark(locale: Locale, target: BookmarkTargetKind, slug: st
   return { on, pending, toggle };
 }
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900 disabled:opacity-60";
-
 export function BookmarkButton({ locale, slug, initial }: { locale: Locale; slug: string; initial: boolean }) {
   const s = S[locale];
   const { on, pending, toggle } = useBookmark(locale, "ARTICLE", slug, initial);
   const Icon = on ? BookmarkCheck : Bookmark;
+  const label = on ? s.bookmarked : s.bookmark;
   return (
-    <button type="button" onClick={toggle} disabled={pending} aria-pressed={on} className={btn}>
-      <Icon size={16} aria-hidden /> {on ? s.bookmarked : s.bookmark}
+    <button type="button" onClick={toggle} disabled={pending} aria-pressed={on} title={label} className={actionTile}>
+      <Icon size={TILE_ICON} aria-hidden /><span className="sr-only">{label}</span>
     </button>
   );
 }

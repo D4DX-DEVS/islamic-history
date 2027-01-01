@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Copy, Highlighter, NotebookPen, Share2 } from "lucide-react";
+import { Copy, Highlighter, NotebookPen, NotebookText, Share2 } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
 import { excerpt } from "@/server/library/anchor";
+import { TILE_ICON, actionTile } from "./action-tile";
 import { useHighlights } from "./highlights-layer";
 
 const tb = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-bold text-cream hover:bg-white/15 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-amber disabled:opacity-50";
@@ -61,8 +62,6 @@ export function SelectionToolbar() {
   );
 }
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900";
-
 /** Action-bar buttons (replace the previously disabled Highlight / Note buttons). Work on the current selection, so keyboard users can select with Shift+arrows first. */
 export function HighlightActionButtons() {
   const h = useHighlights();
@@ -71,13 +70,16 @@ export function HighlightActionButtons() {
   const needSel = () => { const c = h.captureSelection(); if (!c) toast(s.selectHint); return c; };
   return (
     <>
-      <button type="button" className={btn} onClick={() => { if (h.status === "guest") return toast(s.guestToolbar, { action: { label: s.signIn, onClick: () => (window.location.href = "/sign-in") } }); if (needSel()) void h.highlightSelection("amber"); }}>
-        <Highlighter size={16} aria-hidden /> {s.highlight}
+      <button type="button" title={s.highlight} className={actionTile} onClick={() => { if (h.status === "guest") return toast(s.guestToolbar, { action: { label: s.signIn, onClick: () => (window.location.href = "/sign-in") } }); if (needSel()) void h.highlightSelection("amber"); }}>
+        <Highlighter size={TILE_ICON} aria-hidden /><span className="sr-only">{s.highlight}</span>
       </button>
-      <button type="button" className={btn} onClick={() => { if (h.status === "guest") return toast(s.guestToolbar, { action: { label: s.signIn, onClick: () => (window.location.href = "/sign-in") } }); if (needSel()) h.setComposerOpen(true); }}>
-        <NotebookPen size={16} aria-hidden /> {s.addNote}
+      <button type="button" title={s.addNote} className={actionTile} onClick={() => { if (h.status === "guest") return toast(s.guestToolbar, { action: { label: s.signIn, onClick: () => (window.location.href = "/sign-in") } }); if (needSel()) h.setComposerOpen(true); }}>
+        <NotebookPen size={TILE_ICON} aria-hidden /><span className="sr-only">{s.addNote}</span>
       </button>
-      <button type="button" className={btn} onClick={() => h.setPanelOpen(true)}>{s.notesCount(h.highlights.length)}</button>
+      <button type="button" title={s.notesCount(h.highlights.length)} className={actionTile} onClick={() => h.setPanelOpen(true)}>
+        <NotebookText size={TILE_ICON} aria-hidden /><span className="sr-only">{s.notesCount(h.highlights.length)}</span>
+        {h.highlights.length > 0 && <span aria-hidden data-count={h.highlights.length} className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-amber px-1 text-xs font-bold text-brown-900 before:content-[attr(data-count)]" />}
+      </button>
     </>
   );
 }

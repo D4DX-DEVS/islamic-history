@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
 import { addArticleToList, createReadingList, getListsForArticle, removeArticleFromList } from "@/server/actions/library";
+import { TILE_ICON, actionTile } from "./action-tile";
 import { getLS } from "@/i18n/strings-library";
 import type { Locale } from "@/i18n/messages";
 
@@ -50,9 +51,8 @@ export function AddToList({ slug, locale }: { slug: string; locale: Locale }) {
 
   return (
     <>
-      <button type="button" onClick={() => { setOpen(true); setRows(null); setGuest(false); void load(); }} aria-haspopup="dialog"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900">
-        <ListPlus size={16} aria-hidden /> {s.addToList}
+      <button type="button" onClick={() => { setOpen(true); setRows(null); setGuest(false); void load(); }} aria-haspopup="dialog" title={s.addToList} className={actionTile}>
+        <ListPlus size={TILE_ICON} aria-hidden /><span className="sr-only">{s.addToList}</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={s.close}>

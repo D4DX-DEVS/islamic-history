@@ -62,10 +62,7 @@ export default async function ArticlePage({ params }: Props) {
   const rel = (kind: string, slugs: string[]) => slugs.map((s) => entities[`${kind}:${s}`]).filter(Boolean);
 
   const s = S[locale].reader;
-  const kicker: L10n = {
-    ml: [era?.name.ml, topic?.name.ml].filter(Boolean).join(" · "),
-    en: [era?.name.en, topic?.name.en].filter(Boolean).join(" · "),
-  };
+  const crumb = <span aria-hidden className="text-brown-500">›</span>;
 
   const base = baseUrl();
   const title = tr(article.title, locale);
@@ -80,11 +77,17 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <div className="pb-16">
       {jsonLd.map((j, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(j) }} />)}
-      {era && (
-        <Link href={`/eras/${era.slug}`} className="mb-3 inline-flex min-h-11 items-center font-semibold text-brown-500 underline-offset-4 hover:underline" aria-label={`${s.breadcrumbEra}: ${tr(era.name, locale)}`}>
-          ← {tr(era.name, locale)}
-        </Link>
-      )}
+      {/* Starts in line with the article card, which has the 200px contents card and a 16px gap before it. */}
+      <p className="mb-2 flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-brown lg:ps-[216px]">
+        {era && (
+          <Link href={`/eras/${era.slug}`} className="inline-flex min-h-11 items-center text-brown-500 underline-offset-4 hover:underline" aria-label={`${s.breadcrumbEra}: ${tr(era.name, locale)}`}>
+            ← {tr(era.name, locale)}
+          </Link>
+        )}
+        {topic && <>{era && crumb}<span>{tr(topic.name, locale)}</span></>}
+        {(era || topic) && <span className="max-sm:hidden">{crumb}</span>}
+        <span className="max-sm:hidden">{title}</span>
+      </p>
       <ReaderShell
         dataSaver={(await getViewerSettings()).dataSaver}
         locale={locale}
@@ -92,7 +95,7 @@ export default async function ArticlePage({ params }: Props) {
         entities={entities}
         article={{
           slug: article.slug, title: article.title, summary: article.summary, keyPoints: article.keyPoints, body: article.body,
-          readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo, kicker,
+          readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo,
         }}
       >
         <InBooks items={await getBookCitations("article", slug)} locale={locale} />

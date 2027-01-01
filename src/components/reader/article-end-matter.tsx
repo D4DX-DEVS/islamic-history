@@ -21,7 +21,7 @@ export function ArticleEndMatter({ locale, references, reviewedBy, people, event
   const s = S[locale].reader;
   const groups: [string, Rel[]][] = [[s.people, people], [s.events, events], [s.places, places]];
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-8">
+    <div className="flex flex-col gap-7">
       {quiz && (
         <section aria-labelledby="end-quiz" className={`${box} flex flex-wrap items-center gap-4`}>
           <BookOpenCheck size={28} aria-hidden className="text-[color:var(--brand)]" />
@@ -70,13 +70,13 @@ export function ArticleEndMatter({ locale, references, reviewedBy, people, event
         </section>
       )}
 
-      <nav aria-label={`${s.prev} / ${s.next}`} className="grid gap-4 sm:grid-cols-2">
+      <nav aria-label={`${s.prev} / ${s.next}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,360px)_minmax(0,360px)] lg:justify-between">
         {prev ? (
           <Link href={`/articles/${prev.slug}`} className={`${box} flex min-h-11 flex-col gap-1 hover:shadow-md`}>
             <span className="flex items-center gap-1 text-xs font-bold text-[color:var(--muted)]"><ArrowLeft size={14} aria-hidden /> {s.prev}</span>
             <span className="font-head font-bold">{tr(prev.title, locale)}</span>
           </Link>
-        ) : <span />}
+        ) : <span className="max-sm:hidden" />}
         {next && (
           <Link href={`/articles/${next.slug}`} className={`${box} flex min-h-11 flex-col gap-1 text-end hover:shadow-md sm:col-start-2`}>
             <span className="flex items-center justify-end gap-1 text-xs font-bold text-[color:var(--muted)]">{s.next} <ArrowRight size={14} aria-hidden /></span>

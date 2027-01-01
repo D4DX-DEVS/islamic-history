@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
+import { TILE_ICON, actionTile } from "./action-tile";
 import { S } from "@/i18n/strings-reader";
 import type { Locale } from "@/i18n/messages";
 import { submitFeedback } from "@/server/actions/feedback";
@@ -33,7 +34,7 @@ export function ReportDialog({ locale, articleTitle, articleSlug }: { locale: Lo
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setDone(false); reset(); } }}>
       <DialogTrigger asChild>
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900"><Flag size={16} aria-hidden /> {s.reportError}</button>
+        <button type="button" title={s.reportError} className={actionTile}><Flag size={TILE_ICON} aria-hidden /><span className="sr-only">{s.reportError}</span></button>
       </DialogTrigger>
       <DialogContent closeLabel={locale === "ml" ? "അടയ്ക്കുക" : "Close"}>
         <DialogTitle>{r.title}</DialogTitle>

@@ -2,13 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { CloudOff, DownloadCloud, Loader2 } from "lucide-react";
 import { useDataSaver } from "@/components/site/data-saver";
+import { TILE_ICON, actionTile } from "@/components/reader/action-tile";
 import { toast } from "@/components/ui/toaster";
 import { S } from "@/i18n/strings-offline";
 import type { Locale } from "@/i18n/messages";
 import { downloadPlan, hasCacheApi, listRecords, removeRecord } from "@/lib/offline/downloads";
 import { browserSaveData, useOfflineDownloadsFlag } from "@/lib/offline/flags";
-
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--line)] bg-brown text-amber-soft px-4 text-sm font-bold hover:bg-brown-900 disabled:opacity-60";
 
 /** Saves one article (HTML, its static chunks, cover/inline images and audio) into Cache Storage for offline reading (FR-67/68). */
 export function OfflineSaveButton({ slug, locale }: { slug: string; locale: Locale }) {
@@ -54,9 +53,10 @@ export function OfflineSaveButton({ slug, locale }: { slug: string; locale: Loca
   }
 
   const Icon = busy ? Loader2 : saved ? CloudOff : DownloadCloud;
+  const label = busy ? s.saving : saved ? `${s.saved} · ${s.removeSaved}` : s.save;
   return (
-    <button type="button" onClick={toggle} disabled={busy} aria-pressed={saved} className={btn}>
-      <Icon size={16} className={busy ? "animate-spin" : undefined} aria-hidden /> {busy ? s.saving : saved ? `${s.saved} · ${s.removeSaved}` : s.save}
+    <button type="button" onClick={toggle} disabled={busy} aria-pressed={saved} title={label} className={actionTile}>
+      <Icon size={TILE_ICON} className={busy ? "animate-spin" : undefined} aria-hidden /><span className="sr-only">{label}</span>
     </button>
   );
 }
