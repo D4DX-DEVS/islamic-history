@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { publicBlocks, publicMediaUrl } from "@/lib/media-url";
 import { runSearch } from "@/lib/search/service";
+import { shared } from "./shared-cache";
 import type {
   Article, Banner, Block, Dynasty, Era, GlossaryTerm, HistEvent, HistMap, L10n, LearningPath, Person, PersonCategory, Place, Question, Quiz,
   Reference, SearchFilters, SearchResult, TimelineItem, Topic,
@@ -51,7 +52,10 @@ const articleInclude = {
   places: { include: { place: { select: { slug: true } } } }, glossary: { include: { term: { select: { slug: true } } } },
   reviews: { where: { verdict: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 1, include: { reviewer: { select: { name: true } } } },
 } satisfies Prisma.ArticleInclude;
-type ArticleRow = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
+type FullRow = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
+/** For lists, cards and previous / next links: everything except the article text, which none of them show (`body` is []). */
+const cardInclude = { ...articleInclude, translations: { omit: { body: true } } } satisfies Prisma.ArticleInclude;
+type ArticleRow = Omit<FullRow, "translations"> & { translations: (Omit<FullRow["translations"][number], "body"> & { body?: Prisma.JsonValue })[] };
 
 const toRef = (r: Prisma.ReferenceGetPayload<object>): Reference => ({ id: r.id, kind: r.kind === "WEB" ? "BOOK" : r.kind, title: r.title, author: r.author ?? undefined, volume: r.volume ?? undefined, page: r.page ?? undefined, no: r.number ?? undefined, disputed: r.disputed });
 function toArticle(a: ArticleRow): Article {
@@ -75,10 +79,10 @@ function toArticle(a: ArticleRow): Article {
     glossarySlugs: a.glossary.map((x) => x.term.slug), quizSlug: a.quizzes[0]?.slug, dailyStory: a.dailyStory, demo: a.isDemo,
   };
 }
-export async function listArticles(o: { eraSlug?: string; topicSlug?: string; limit?: number } = {}): Promise<Article[]> {
+async function listArticlesUncached(o: { eraSlug?: string; topicSlug?: string; limit?: number } = {}): Promise<Article[]> {
   const rows = await db.article.findMany({
     where: { ...PUBLISHED, ...(o.eraSlug ? { era: { slug: o.eraSlug } } : {}), ...(o.topicSlug ? { topic: { slug: o.topicSlug } } : {}) },
-    include: articleInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], take: o.limit,
+    include: cardInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], take: o.limit,
   });
   return rows.map(toArticle);
 }
@@ -87,13 +91,13 @@ async function getArticleUncached(slug: string): Promise<Article | null> {
   return a ? toArticle(a) : null;
 }
 /** How many published articles have narration audio (same test as the reader: an audio file with a non-empty URL). */
-export async function countArticlesWithAudio(): Promise<number> {
+async function countArticlesWithAudioUncached(): Promise<number> {
   return db.article.count({ where: { ...PUBLISHED, audio: { is: { url: { not: "" } } } } });
 }
 /** Several published articles in one query (same filter as getArticle); missing or unpublished slugs are simply absent. */
-export async function getArticlesBySlugs(slugs: string[]): Promise<Article[]> {
+async function getArticlesBySlugsUncached(slugs: string[]): Promise<Article[]> {
   if (slugs.length === 0) return [];
-  return (await db.article.findMany({ where: { slug: { in: slugs }, ...PUBLISHED }, include: articleInclude })).map(toArticle);
+  return (await db.article.findMany({ where: { slug: { in: slugs }, ...PUBLISHED }, include: cardInclude })).map(toArticle);
 }
 /** FR-19: previous/next follow the era's order (published only). */
 async function getAdjacentArticlesUncached(slug: string): Promise<{ prev: Article | null; next: Article | null }> {
@@ -104,19 +108,19 @@ async function getAdjacentArticlesUncached(slug: string): Promise<{ prev: Articl
   const i = list.findIndex((x) => x.slug === slug);
   const prevSlug = list[i - 1]?.slug, nextSlug = list[i + 1]?.slug;
   const want = [prevSlug, nextSlug].filter((x): x is string => !!x);
-  const rows = want.length ? await db.article.findMany({ where: { slug: { in: want }, ...PUBLISHED }, include: articleInclude }) : [];
+  const rows = want.length ? await db.article.findMany({ where: { slug: { in: want }, ...PUBLISHED }, include: cardInclude }) : [];
   const bySlug = new Map(rows.map((r) => [r.slug, toArticle(r)]));
   return { prev: prevSlug ? bySlug.get(prevSlug) ?? null : null, next: nextSlug ? bySlug.get(nextSlug) ?? null : null };
 }
 const getRecentArticlesUncached = async (limit = 6): Promise<Article[]> =>
-  (await db.article.findMany({ where: PUBLISHED, include: articleInclude, orderBy: { publishedAt: "desc" }, take: limit })).map(toArticle);
+  (await db.article.findMany({ where: PUBLISHED, include: cardInclude, orderBy: { publishedAt: "desc" }, take: limit })).map(toArticle);
 async function getFeaturedArticleUncached(): Promise<Article | null> {
-  const a = (await db.article.findFirst({ where: { ...PUBLISHED, featuredOn: { not: null } }, include: articleInclude, orderBy: { featuredOn: "desc" } }))
-    ?? (await db.article.findFirst({ where: PUBLISHED, include: articleInclude, orderBy: { sortOrder: "asc" } }));
+  const a = (await db.article.findFirst({ where: { ...PUBLISHED, featuredOn: { not: null } }, include: cardInclude, orderBy: { featuredOn: "desc" } }))
+    ?? (await db.article.findFirst({ where: PUBLISHED, include: cardInclude, orderBy: { sortOrder: "asc" } }));
   return a ? toArticle(a) : null;
 }
 async function getDailyStoryUncached(): Promise<Article | null> {
-  const a = await db.article.findFirst({ where: { ...PUBLISHED, dailyStory: true }, include: articleInclude });
+  const a = await db.article.findFirst({ where: { ...PUBLISHED, dailyStory: true }, include: cardInclude });
   return a ? toArticle(a) : null;
 }
 
@@ -136,8 +140,13 @@ const toPerson = (p: Prisma.PersonGetPayload<{ include: typeof personInclude }>)
   eventSlugs: p.events.map((e) => e.event.slug), articleSlugs: p.articles.filter((a) => a.article.status === "PUBLISHED").map((a) => a.article.slug),
   placeSlugs: p.birthPlace ? [p.birthPlace.slug] : [],
 });
-export async function listPeople(o: { category?: PersonCategory } = {}): Promise<Person[]> {
+async function listPeopleUncached(o: { category?: PersonCategory } = {}): Promise<Person[]> {
   return (await db.person.findMany({ where: { published: true, ...(o.category ? { category: o.category } : {}) }, include: personInclude, orderBy: { nameEn: "asc" } })).map(toPerson);
+}
+/** Several published people in one query; missing or unpublished slugs are simply absent. */
+async function getPeopleBySlugsUncached(slugs: string[]): Promise<Person[]> {
+  if (slugs.length === 0) return [];
+  return (await db.person.findMany({ where: { slug: { in: slugs }, published: true }, include: personInclude })).map(toPerson);
 }
 async function getPersonUncached(slug: string): Promise<Person | null> {
   const p = await db.person.findFirst({ where: { slug, published: true }, include: personInclude });
@@ -155,7 +164,7 @@ const toEvent = (e: Prisma.EventGetPayload<{ include: typeof eventInclude }>): H
   significance: lo(e.significanceMl, e.significanceEn), personSlugs: e.people.map((p) => p.person.slug),
   articleSlugs: e.articles.filter((a) => a.article.status === "PUBLISHED").map((a) => a.article.slug), inTimeline: true,
 });
-export async function listEvents(o: { eraSlug?: string } = {}): Promise<HistEvent[]> {
+async function listEventsUncached(o: { eraSlug?: string } = {}): Promise<HistEvent[]> {
   return (await db.event.findMany({ where: { published: true, ...(o.eraSlug ? { era: { slug: o.eraSlug } } : {}) }, include: eventInclude, orderBy: [{ yearHijri: "asc" }] })).sort(byYear).map(toEvent);
 }
 async function getEventUncached(slug: string): Promise<HistEvent | null> {
@@ -223,7 +232,7 @@ async function getMapUncached(slug: string): Promise<HistMap | null> {
 const onOneScale = (x: { yearHijri: number | null; yearGreg: number | null }) => (x.yearHijri != null ? x.yearHijri * 0.970229 + 621.54 : x.yearGreg ?? -10000);
 const byYear = (a: Parameters<typeof onOneScale>[0], b: Parameters<typeof onOneScale>[0]) => onOneScale(a) - onOneScale(b);
 
-export async function getTimeline(f: { eraSlug?: string; type?: string; region?: string } = {}): Promise<TimelineItem[]> {
+async function getTimelineUncached(f: { eraSlug?: string; type?: string; region?: string } = {}): Promise<TimelineItem[]> {
   const rows = await db.timelineItem.findMany({
     where: { ...(f.eraSlug ? { era: { slug: f.eraSlug } } : {}), ...(f.type ? { type: f.type as Prisma.EnumEventTypeFilter["equals"] } : {}), ...(f.region ? { region: f.region } : {}), OR: [{ event: null }, { event: { published: true } }] },
     include: { event: { select: { slug: true, nameMl: true, nameEn: true, yearHijri: true, yearGreg: true } }, era: { select: { slug: true } } },
@@ -286,33 +295,38 @@ export async function search(query: string, f: SearchFilters = {}): Promise<Sear
 /** Library data is per-user; empty until auth exists (Step 6). */
 export const getLibrary = async () => ({ bookmarks: [] as string[], history: [] as string[], lists: [] as { id: string; name: string; articleSlugs: string[] }[], highlights: [] as unknown[], notes: [] as unknown[], quizProgress: [] as unknown[] });
 
-// Per-request memo (React cache) for the read-only public loaders: a page and its generateMetadata (and shared layout
-// pieces) ask for the same era/article/person, and each load is ~10 queries. Nothing is kept between requests, so
-// newly published or edited content still shows on the next request. Loaders taking an options object are not wrapped
-// (a fresh object never matches, so caching them would gain nothing).
-export const listEras = cache(listErasUncached);
-export const getEra = cache(getEraUncached);
-export const listTopics = cache(listTopicsUncached);
-export const getTopic = cache(getTopicUncached);
-export const getArticle = cache(getArticleUncached);
-export const getAdjacentArticles = cache(getAdjacentArticlesUncached);
-export const getRecentArticles = cache(getRecentArticlesUncached);
-export const getFeaturedArticle = cache(getFeaturedArticleUncached);
-export const getDailyStory = cache(getDailyStoryUncached);
-export const getPerson = cache(getPersonUncached);
-export const getEvent = cache(getEventUncached);
-export const getEventsInHijriMonth = cache(getEventsInHijriMonthUncached);
-export const getOnThisDay = cache(getOnThisDayUncached);
-export const listPlaces = cache(listPlacesUncached);
-export const getPlace = cache(getPlaceUncached);
-export const listDynasties = cache(listDynastiesUncached);
-export const getDynasty = cache(getDynastyUncached);
-export const listGlossary = cache(listGlossaryUncached);
-export const getGlossaryTerm = cache(getGlossaryTermUncached);
-export const listMaps = cache(listMapsUncached);
-export const getMap = cache(getMapUncached);
-export const getQuiz = cache(getQuizUncached);
-export const listQuizzes = cache(listQuizzesUncached);
-export const listPaths = cache(listPathsUncached);
-export const getPath = cache(getPathUncached);
+// Kept between requests (see shared-cache.ts) and asked for once per request. Banners are the exception: which ones show
+// depends on the current time, so they are only remembered within a request.
+export const listEras = shared("listEras", listErasUncached);
+export const getEra = shared("getEra", getEraUncached);
+export const listTopics = shared("listTopics", listTopicsUncached);
+export const getTopic = shared("getTopic", getTopicUncached);
+export const getArticle = shared("getArticle", getArticleUncached);
+export const getAdjacentArticles = shared("getAdjacentArticles", getAdjacentArticlesUncached);
+export const getRecentArticles = shared("getRecentArticles", getRecentArticlesUncached);
+export const getFeaturedArticle = shared("getFeaturedArticle", getFeaturedArticleUncached);
+export const getDailyStory = shared("getDailyStory", getDailyStoryUncached);
+export const getPerson = shared("getPerson", getPersonUncached);
+export const getEvent = shared("getEvent", getEventUncached);
+export const getEventsInHijriMonth = shared("getEventsInHijriMonth", getEventsInHijriMonthUncached);
+export const getOnThisDay = shared("getOnThisDay", getOnThisDayUncached, 2);
+export const listPlaces = shared("listPlaces", listPlacesUncached);
+export const getPlace = shared("getPlace", getPlaceUncached);
+export const listDynasties = shared("listDynasties", listDynastiesUncached);
+export const getDynasty = shared("getDynasty", getDynastyUncached);
+export const listGlossary = shared("listGlossary", listGlossaryUncached);
+export const getGlossaryTerm = shared("getGlossaryTerm", getGlossaryTermUncached);
+export const listMaps = shared("listMaps", listMapsUncached);
+export const getMap = shared("getMap", getMapUncached);
+export const getQuiz = shared("getQuiz", getQuizUncached);
+export const listQuizzes = shared("listQuizzes", listQuizzesUncached);
+export const listPaths = shared("listPaths", listPathsUncached);
+export const getPath = shared("getPath", getPathUncached);
 export const listBanners = cache(listBannersUncached);
+export const listArticles = shared("listArticles", listArticlesUncached);
+export const countArticlesWithAudio = shared("countArticlesWithAudio", countArticlesWithAudioUncached);
+export const getArticlesBySlugs = shared("getArticlesBySlugs", getArticlesBySlugsUncached);
+export const listPeople = shared("listPeople", listPeopleUncached);
+export const getPeopleBySlugs = shared("getPeopleBySlugs", getPeopleBySlugsUncached);
+export const listEvents = shared("listEvents", listEventsUncached);
+export const getTimeline = shared("getTimeline", getTimelineUncached);

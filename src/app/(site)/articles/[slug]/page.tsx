@@ -49,13 +49,14 @@ export default async function ArticlePage({ params }: Props) {
     ...article.eventSlugs.map((s) => ({ kind: "event" as const, slug: s })),
     ...article.placeSlugs.map((s) => ({ kind: "place" as const, slug: s })),
   ];
-  const [found, terms, era, topic, quiz, adj] = await Promise.all([
+  const [found, terms, era, topic, quiz, adj, inBooks] = await Promise.all([
     Promise.all(wanted.map((w) => lookup(w.kind, w.slug))),
     Promise.all(article.glossarySlugs.map((g) => getGlossaryTerm(g))),
     getEra(article.eraSlug),
     article.topicSlug ? getTopic(article.topicSlug) : Promise.resolve(null),
     article.quizSlug ? getQuiz(article.quizSlug) : Promise.resolve(null),
     getAdjacentArticles(slug),
+    getBookCitations("article", slug),
   ]);
   const entities: EntityMap = Object.fromEntries(compact(found));
   const glossary: GlossaryMap = Object.fromEntries(compact(terms).map((g) => [g.slug, { term: g.term, short: g.short }]));
@@ -98,7 +99,7 @@ export default async function ArticlePage({ params }: Props) {
           readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo,
         }}
       >
-        <InBooks items={await getBookCitations("article", slug)} locale={locale} />
+        <InBooks items={inBooks} locale={locale} />
         <ArticleEndMatter
           locale={locale}
           references={article.references}

@@ -11,8 +11,8 @@ import { getViewerSettings } from "@/server/viewer-settings";
 import { getBookCitations } from "@/lib/books/links";
 import { InBooks } from "@/components/books/related-links";
 import { getS } from "@/i18n/strings-browse";
-import { getEra, getPerson, listArticles, listEvents, listTopics } from "@/lib/content/repo";
-import { tr, type Person } from "@/lib/content/types";
+import { getEra, getPeopleBySlugs, listArticles, listEvents, listTopics } from "@/lib/content/repo";
+import { tr } from "@/lib/content/types";
 import { eraDates } from "@/components/browse/format";
 import { EventsGrid, PeopleGrid } from "@/components/browse/directory";
 import { DownloadPackage } from "@/components/offline/download-package";
@@ -37,7 +37,9 @@ export default async function EraPage({ params }: P) {
   const s = getS(locale);
   const [topics, articles, events, inBooks] = await Promise.all([listTopics(slug), listArticles({ eraSlug: slug }), listEvents({ eraSlug: slug }), getBookCitations("era", slug)]);
   const personSlugs = [...new Set([...articles.flatMap((a) => a.personSlugs), ...events.flatMap((e) => e.personSlugs)])];
-  const people = (await Promise.all(personSlugs.map(getPerson))).filter((p): p is Person => !!p);
+  // One query for everyone, then back in order of first mention.
+  const bySlug = new Map((await getPeopleBySlugs(personSlugs)).map((p) => [p.slug, p]));
+  const people = personSlugs.flatMap((p) => bySlug.get(p) ?? []);
   const d = eraDates(era, s.hijriUnit, s.gregUnit);
   const topicCount = (t: string) => articles.filter((a) => a.topicSlug === t).length;
 

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { shared } from "./shared-cache";
 
 // App-wide settings stored in AppSetting (key -> JSON). Missing/invalid rows fall back to safe defaults.
 export const bannerSchema = z.object({ ml: z.string().trim().max(300), en: z.string().trim().max(300) });
@@ -43,10 +44,12 @@ export function resolveSettings(rows: { key: string; value: unknown }[]): AppSet
   return out;
 }
 
+const settingRows = shared("appSettings", () => db.appSetting.findMany({ select: { key: true, value: true } }));
+
 /** Read all settings once per request. Never throws: a DB problem yields the safe defaults. */
 export const getAppSettings = cache(async (): Promise<AppSettings> => {
   try {
-    return resolveSettings(await db.appSetting.findMany());
+    return resolveSettings(await settingRows());
   } catch {
     return SETTING_DEFAULTS;
   }

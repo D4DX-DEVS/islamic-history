@@ -3,6 +3,7 @@ import { Amiri, Anek_Malayalam, Inter, Noto_Serif_Malayalam } from "next/font/go
 import { getLocale } from "@/i18n/server";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthNotice } from "@/components/ui/auth-notice";
+import { NavigationNudge } from "@/components/site/navigation-nudge";
 import { SwRegister } from "@/components/offline/sw-register";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Toaster />
         <AuthNotice />
         <SwRegister locale={locale} />
+        <NavigationNudge />
       </body>
     </html>
   );

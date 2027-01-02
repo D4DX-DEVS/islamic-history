@@ -1,8 +1,8 @@
 // Public side of book cross-links: a book / chapter's linked records, and the reverse "which chapters cite this record".
 // Only records that are visible on the website are returned, so every link opens an existing detail page.
 import "server-only";
-import { cache } from "react";
 import { db } from "@/lib/db";
+import { shared } from "@/lib/content/shared-cache";
 import { getFlags } from "@/lib/flags";
 import type { L10n } from "@/lib/content/types";
 import { LINK_FIELD, LINK_KINDS, pickLinks, type LinkField, type LinkIds, type LinkKind } from "./links-def";
@@ -102,6 +102,6 @@ async function citationsUncached(kind: CitableKind, slug: string): Promise<BookC
   ];
 }
 
-export const getBookLinks = cache(bookLinksUncached);
-export const getChapterLinks = cache(chapterLinksUncached);
-export const getBookCitations = cache(citationsUncached);
+export const getBookLinks = shared("getBookLinks", bookLinksUncached);
+export const getChapterLinks = shared("getChapterLinks", chapterLinksUncached, 2);
+export const getBookCitations = shared("getBookCitations", citationsUncached, 2);

@@ -1,7 +1,7 @@
 // Public reads for books. Only published books, and only their published introduction / chapters, are exposed.
 import "server-only";
-import { cache } from "react";
 import { db } from "@/lib/db";
+import { shared } from "@/lib/content/shared-cache";
 import type { L10n } from "@/lib/content/types";
 import { readingMinutes } from "./format";
 import { pickYears, type Years } from "./period";
@@ -86,8 +86,8 @@ async function getBookChapterUncached(slug: string, number: number): Promise<Boo
   };
 }
 
-// cache(): one DB round trip per request even when metadata and the page both ask.
-export const listBooks = cache(listBooksUncached);
-export const getBook = cache(getBookUncached);
-export const getBookIntro = cache(getBookIntroUncached);
-export const getBookChapter = cache(getBookChapterUncached);
+// Kept between requests (shared-cache.ts); one read per request even when metadata and the page both ask.
+export const listBooks = shared("listBooks", listBooksUncached);
+export const getBook = shared("getBook", getBookUncached);
+export const getBookIntro = shared("getBookIntro", getBookIntroUncached);
+export const getBookChapter = shared("getBookChapter", getBookChapterUncached, 2);

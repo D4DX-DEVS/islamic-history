@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "@prisma/client";
+import { changesContent, dropSharedContent } from "@/lib/content/content-tag";
 
 // MongoDB-backed Prisma client. Four behaviours of Prisma's MongoDB connector differ from PostgreSQL; this module restores the
 // PostgreSQL semantics the app was written (and tested) against, for every model, in one place:
@@ -160,7 +161,10 @@ function makeClient(): PrismaClient {
             escapeText(a);
             nullSafeReads(m, a);
           }
-          return query(args);
+          if (!changesContent(model, operation)) return query(args);
+          const result = await query(args);
+          dropSharedContent(); // the public pages keep content between requests (src/lib/content/shared-cache.ts)
+          return result;
         },
       },
     },

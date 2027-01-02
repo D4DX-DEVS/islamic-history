@@ -1,12 +1,14 @@
 // DB-backed search: builds the in-memory index (60 s TTL, invalidateSearchIndex()), runs text / year search, re-verifies articles are PUBLISHED.
 import "server-only";
 import { db } from "@/lib/db";
+import { contentVersion } from "@/lib/content/content-tag";
+import { shared } from "@/lib/content/shared-cache";
 import type { L10n, SearchFilters, SearchResult } from "@/lib/content/types";
 import { browseIndex, buildIndex, didYouMean, directMatches, makeDoc, makeFields, searchIndex, searchYear, W, type Doc, type EraRange, type SearchIndex } from "./engine";
 import { parseYearQuery, type YearQuery } from "./year";
 
 const TTL_MS = 60_000;
-let cache: { ix: SearchIndex; at: number } | null = null;
+let cache: { ix: SearchIndex; at: number; version: number } | null = null;
 let inflight: Promise<SearchIndex> | null = null;
 
 /** Call after any CMS change to published content so search reflects it immediately (otherwise it refreshes within 60 s). */
@@ -20,8 +22,9 @@ const yearsMeta = (h?: number | null, g?: number | null): L10n | undefined => {
   return parts ? { ml: parts, en: parts } : undefined;
 };
 
-export async function loadIndex(): Promise<SearchIndex> {
-  const [eras, articles, people, events, places, topics, terms, quizzes] = await Promise.all([
+/** The rows the index is built from: kept between requests, so a fresh server does not wait for 30 queries. */
+const indexRows = shared("searchIndexRows", () =>
+  Promise.all([
     db.era.findMany({ where: { published: true }, select: { id: true, slug: true, nameMl: true, nameEn: true, introMl: true, introEn: true, startHijri: true, endHijri: true, startGreg: true, endGreg: true, sortOrder: true } }),
     db.article.findMany({
       where: { status: "PUBLISHED" },
@@ -41,7 +44,10 @@ export async function loadIndex(): Promise<SearchIndex> {
     db.topic.findMany({ select: { slug: true, sortOrder: true, nameMl: true, nameEn: true, era: { select: { slug: true } } } }),
     db.glossaryTerm.findMany({ select: { slug: true, termMl: true, termEn: true, termAr: true, shortMl: true, shortEn: true, articles: { select: { article: { select: { status: true, era: { select: { slug: true } } } } } } } }),
     db.quiz.findMany({ where: { published: true }, select: { slug: true, titleMl: true, titleEn: true, article: { select: { status: true, era: { select: { slug: true } } } } } }),
-  ]);
+  ]));
+
+export async function loadIndex(): Promise<SearchIndex> {
+  const [eras, articles, people, events, places, topics, terms, quizzes] = await indexRows();
   const eraMap = new Map<string, EraRange>(eras.map((e) => [e.slug, e]));
   const docs: Doc[] = [];
   const pubEras = <T extends { article: { status: string; era: { slug: string } } }>(rows: T[]) => rows.filter((r) => r.article.status === "PUBLISHED").map((r) => r.article.era.slug);
@@ -86,8 +92,9 @@ export async function loadIndex(): Promise<SearchIndex> {
 }
 
 export async function getSearchIndex(): Promise<SearchIndex> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.ix;
-  inflight ??= loadIndex().then((ix) => { cache = { ix, at: Date.now() }; return ix; }).finally(() => { inflight = null; });
+  if (cache && Date.now() - cache.at < TTL_MS && cache.version === contentVersion()) return cache.ix;
+  const version = contentVersion(); // read before loading: a write during the load makes the next search rebuild
+  inflight ??= loadIndex().then((ix) => { cache = { ix, at: Date.now(), version }; return ix; }).finally(() => { inflight = null; });
   return inflight;
 }
 
