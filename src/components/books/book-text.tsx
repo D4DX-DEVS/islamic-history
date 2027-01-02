@@ -23,8 +23,8 @@ function Inline({ text, notes, label }: { text: string; notes: NoteMap; label: (
 /** Short numbered or "label: years" lines that follow each other read as one list, so they sit closer together. */
 const isItem = (b?: BookBlock) => b?.type === "p" && b.text.length < 220 && (/^(\*\*)?\d+[.)]\s/.test(b.text) || /: (\*\*)?ഹി\. \d/.test(b.text));
 
-/** `lead`: the first paragraph is set larger (used for the introduction). */
-export function BookText({ text, notes, footnoteLabel, lead }: { text: string; notes: NoteMap; footnoteLabel: (n: number) => string; lead?: boolean }) {
+/** `lead`: the first paragraph is set larger (used for the introduction). `verseBar`: verses stand beside an orange bar instead of being centred. */
+export function BookText({ text, notes, footnoteLabel, lead, verseBar }: { text: string; notes: NoteMap; footnoteLabel: (n: number) => string; lead?: boolean; verseBar?: boolean }) {
   const blocks = parseBookText(text);
   const leadAt = lead ? blocks.findIndex((b) => b.type === "p") : -1;
   return (
@@ -35,7 +35,7 @@ export function BookText({ text, notes, footnoteLabel, lead }: { text: string; n
             return <p key={i} className={cn(isItem(b) && "border-s-4 border-cream-300 ps-4 leading-[calc(var(--lead,2)*0.9)]", isItem(b) && isItem(blocks[i - 1]) && "-mt-3", i === leadAt && "text-[1.12em] font-semibold text-brown")}><Inline text={b.text} notes={notes} label={footnoteLabel} /></p>;
           case "verse":
             return (
-              <blockquote key={i} className="mx-auto max-w-[560px] border-y border-cream-300 py-3 text-center text-[0.95em] text-brown-600">
+              <blockquote key={i} className={verseBar ? "my-1 ms-2 border-s-[5px] border-amber ps-4 text-[0.95em] text-brown sm:ms-6 sm:ps-6" : "mx-auto max-w-[560px] border-y border-cream-300 py-3 text-center text-[0.95em] text-brown-600"}>
                 {b.lines.map((l, k) => <p key={k}><Inline text={l} notes={notes} label={footnoteLabel} /></p>)}
               </blockquote>
             );

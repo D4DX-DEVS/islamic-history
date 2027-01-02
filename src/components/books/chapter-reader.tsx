@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BookOpen, ChevronRight, ListTree } from "lucide-react";
+import { TopicIcon } from "./topic-icon";
 
 // Reading aids for book pages, matching the article reader: a progress bar, a contents list that follows the reader,
 // and "continue reading" from the last chapter opened on this device. Nothing here is required for the page to work.
@@ -61,13 +63,17 @@ export function ContinueReading({ slug, places, label }: { slug: string; places:
   );
 }
 
+/** Id of the chapter banner, where the first contents entry leads. */
+const CHAPTER_TOP = "chapter-top";
 type TocItem = { id: string; label: string };
 
-/** Chapter contents: a collapsible list on small screens and a sticky panel on large ones. The sub-heading being read is
- *  highlighted, links scroll smoothly (unless reduced motion is set), and the small-screen list closes after a tap. */
-export function ChapterToc({ items, title }: { items: TocItem[]; title: string }) {
+/** Chapter contents: the chapter itself, then its sub-headings. `look`: "panel" is the card beside the text on large screens
+ *  (sticky inside a frame as tall as the page); "list" is the collapsible list above the text on small ones. The sub-heading
+ *  being read is highlighted, links scroll smoothly (unless reduced motion is set), and the small-screen list closes after a tap. */
+export function ChapterToc({ items, title, chapter, look }: { items: TocItem[]; title: string; chapter: string; look: "panel" | "list" }) {
   const [active, setActive] = useState<string | null>(null);
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const els = items.map((i) => document.getElementById(`sh-${i.id}`)).filter((e): e is HTMLElement => !!e);
@@ -87,42 +93,60 @@ export function ChapterToc({ items, title }: { items: TocItem[]; title: string }
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, [items]);
 
+  // A long contents list scrolls inside the card: keep the entry being read in sight (the page itself never moves).
+  useEffect(() => {
+    const box = panelRef.current, row = box?.querySelector<HTMLElement>("[aria-current]");
+    if (!box || !row) return;
+    const b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (r.top < b.top) box.scrollTop += r.top - b.top - 8;
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 8;
+  }, [active]);
+
   const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    const el = document.getElementById(`sh-${id}`);
+    const el = document.getElementById(id);
     if (!el || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     // Close the small-screen list first: collapsing it mid-scroll would shift the page and stop the scroll.
     if (detailsRef.current) detailsRef.current.open = false;
-    history.pushState(null, "", `#sh-${id}`);
+    history.pushState(null, "", `#${id}`);
     requestAnimationFrame(() => el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
   };
 
+  const rows = [{ id: CHAPTER_TOP, label: chapter, on: active === null, icon: <BookOpen size={20} strokeWidth={1.75} aria-hidden className="shrink-0" /> },
+    ...items.map((h) => ({ id: `sh-${h.id}`, label: h.label, on: active === h.id, icon: <TopicIcon text={h.label} className="shrink-0" /> }))];
   const list = (
-    <ol className="space-y-1 pb-2 text-sm leading-[1.7]">
-      {items.map((h) => (
-        <li key={h.id}>
+    <ol className="divide-y divide-cream-300/70 p-2 text-sm leading-[1.6]">
+      {rows.map((r) => (
+        <li key={r.id}>
           <a
-            href={`#sh-${h.id}`}
-            onClick={(e) => go(e, h.id)}
-            aria-current={active === h.id ? "location" : undefined}
-            className={`font-ml hover:text-brown hover:underline ${active === h.id ? "font-bold text-brown" : "text-brown-600"}`}
+            href={`#${r.id}`}
+            onClick={(e) => go(e, r.id)}
+            aria-current={r.on ? "location" : undefined}
+            className={`flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 font-ml font-semibold text-brown ${r.on ? "bg-cream-100" : ""}`}
           >
-            {h.label}
+            {r.icon}
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{r.label}</span>
+            <ChevronRight size={16} aria-hidden className="shrink-0" />
           </a>
         </li>
       ))}
     </ol>
   );
+  if (look === "list") return (
+    <details ref={detailsRef} className="group rounded-card border border-cream-300 bg-cream-50 lg:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-4 text-sm font-bold text-brown-500 [&::-webkit-details-marker]:hidden">
+        <ListTree size={18} aria-hidden /> {title} ({items.length})
+        <ChevronRight size={18} aria-hidden className="ms-auto transition-transform group-open:rotate-90" />
+      </summary>
+      {list}
+    </details>
+  );
   return (
-    <>
-      <details ref={detailsRef} className="rounded-card border border-cream-300 bg-cream-50 px-4 py-2 lg:hidden">
-        <summary className="min-h-9 cursor-pointer py-1.5 text-sm font-bold text-brown-500">{title} ({items.length})</summary>
-        {list}
-      </details>
-      <div className="hidden rounded-card border border-cream-300 bg-cream-50 p-4 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-auto">
-        <p className="mb-2 text-sm font-bold text-brown-500">{title}</p>
-        {list}
+    <div className="h-full rounded-[24px] border border-cream-300 bg-cream-50">
+      <div className="sticky top-2 flex max-h-[calc(100vh-1rem)] flex-col">
+        <p className="flex shrink-0 items-center gap-3 rounded-t-[23px] bg-banner px-5 py-4 font-head text-base font-bold text-cream"><ListTree size={22} aria-hidden className="text-amber-soft" /> {title}</p>
+        <div ref={panelRef} className="min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{list}</div>
       </div>
-    </>
+    </div>
   );
 }
