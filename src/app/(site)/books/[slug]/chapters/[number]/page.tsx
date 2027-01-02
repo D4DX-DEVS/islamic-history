@@ -50,6 +50,7 @@ export default async function BookChapterPage({ params }: P) {
   const title = tr(c.name, locale);
   const toc = { items: c.subheadings.map((h) => ({ id: h.id, label: tr(h.heading, locale) })), title: s.inThisChapter, chapter: title };
   const hasToc = toc.items.length > 0;
+  const long = (c.summary?.length ?? 0) > 400;
   return (
     <article className="pb-8">
       <ReadingProgress targetId="book-reading" label={s.progress} />
@@ -62,16 +63,20 @@ export default async function BookChapterPage({ params }: P) {
       <div className={hasToc ? "lg:grid lg:grid-cols-[284px_minmax(0,1fr)] lg:gap-5" : undefined}>
         {hasToc && <aside aria-label={s.inThisChapter} className="hidden lg:block"><ChapterToc look="panel" {...toc} /></aside>}
         <div className="min-w-0">
-          <header id="chapter-top" className="relative scroll-mt-4 overflow-hidden rounded-[24px] bg-banner text-cream">
+          <header id="chapter-top" className="relative flex scroll-mt-4 flex-col justify-center overflow-hidden rounded-[22px] bg-banner text-cream shadow-[0_10px_26px_rgba(58,34,20,.22)] sm:min-h-[216px]">
+            {/* A long summary gets a wider, slightly smaller text column, so the banner stays short and the picture is not enlarged. */}
             <Image
-              src="/books/desert.webp" alt="" data-deco width={696} height={336} unoptimized priority
-              className="h-28 w-full object-cover object-bottom [mask-image:linear-gradient(to_top,transparent,#000_55%)] sm:absolute sm:inset-y-0 sm:end-0 sm:h-full sm:w-[66%] sm:object-[62%_100%] sm:[mask-image:linear-gradient(to_right,transparent_22%,#000_66%)]"
+              src="/books/desert-fort.webp" alt="" data-deco width={1280} height={622} unoptimized priority
+              className={`h-24 w-full object-cover object-[60%_80%] [mask-image:linear-gradient(to_top,transparent,#000_50%)] sm:absolute sm:inset-y-0 sm:end-0 sm:h-full sm:w-[62%] sm:object-[80%_80%] ${long ? "sm:[mask-image:linear-gradient(to_right,transparent_32%,#000_82%)]" : "sm:[mask-image:linear-gradient(to_right,transparent_22%,#000_70%)]"}`}
             />
-            <div className="relative px-5 pb-6 max-sm:pt-1 sm:w-[60%] sm:py-7 sm:pe-2 sm:ps-9">
-              <h1 className="font-head text-[26px] font-bold leading-[1.4] text-amber-pale sm:text-[34px]">{title}</h1>
-              {years && <p className="mt-2 font-semibold text-amber-soft">{years}</p>}
-              <p className="mt-1 text-sm text-cream-300">{tr(c.book.title, locale)} · {s.minRead(c.minutes)}</p>
-              {c.summary && <p className="mt-3 text-[15px] leading-relaxed text-cream-300 max-sm:text-sm">{c.summary}</p>}
+            <div className={`relative px-5 pb-5 max-sm:pt-0.5 sm:py-5 sm:pe-0 sm:ps-8 ${long ? "sm:w-[73%]" : "sm:w-[64%]"}`}>
+              <h1 className="font-head text-[23px] font-bold leading-[1.35] text-amber-pale [text-shadow:0_1px_8px_rgba(38,21,11,.45)] sm:text-[28px]">{title}</h1>
+              <span aria-hidden className="mt-2 block h-[3px] w-14 rounded-full bg-amber" />
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+                {years && <p className="font-semibold text-amber-soft">{years}</p>}
+                <p className="text-[13px] text-cream-300">{tr(c.book.title, locale)} · {s.minRead(c.minutes)}</p>
+              </div>
+              {c.summary && <p className={`mt-2 text-[13px] leading-[1.65] text-cream-100 [text-shadow:0_1px_6px_rgba(38,21,11,.6)] ${long ? "" : "sm:text-sm sm:leading-[1.6]"}`}>{c.summary}</p>}
             </div>
           </header>
           <ReaderBar
