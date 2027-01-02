@@ -3,6 +3,7 @@ import { BookOpen, Coins, Crown, Feather, Globe, GraduationCap, HeartHandshake, 
 // Decorative icon for a chapter sub-heading, chosen from words in the heading. First match wins; no match gets a scroll.
 // Only the picture depends on this, so a heading written differently in the CMS still works.
 const ICONS: [RegExp, LucideIcon][] = [
+  [/പ്രപഞ്ചത്തിന്റെ സ്രഷ്ടാവ്/, ScrollText],
   [/പഠനത്തിന/, GraduationCap],
   [/നാവിക/, Ship],
   [/യുദ്ധ|ആക്രമണ|ജിഹാദ|സൈനിക|പ്രതിരോധ|ഏറ്റുമുട്ടൽ|വധം|രക്തസാക്ഷി/, Swords],
