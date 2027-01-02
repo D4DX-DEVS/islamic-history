@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return buildMetadata({ title: tr(b.title, locale), description: b.description ? tr(b.description, locale) : BS[locale].booksSub, path: `/books/${slug}`, base: baseUrl(), locale });
 }
 
-/** Book home: title, author, the Introduction (its own entry) and the chapter list with sub-headings. */
+/** Book home: title, author, the Introduction (its own entry) and the chapter list. */
 export default async function BookPage({ params }: P) {
   const { slug } = await params;
   const { locale } = await getMessages();
@@ -55,10 +55,10 @@ export default async function BookPage({ params }: P) {
       <section aria-labelledby="contents" className="mt-8">
         <h2 id="contents" className="font-head text-[color:var(--heading)] text-2xl font-bold">{s.contents}</h2>
         {b.intro && <IntroCard href={`/books/${slug}/introduction`} label={tr(b.title, locale)} title={tr(b.intro.title, locale)} readLabel={s.readIntro} />}
-        <ol className="mt-4 grid list-none grid-cols-1 items-start gap-4 p-0 lg:grid-cols-2">
+        <ol className="mt-4 grid list-none grid-cols-1 gap-4 p-0 lg:grid-cols-2">
           {b.chapters.map((c) => (
             <li key={c.number}>
-              <ChapterCard href={`/books/${slug}/chapters/${c.number}`} number={c.number} label={s.chapter(c.number)} period={yearsLabel(c.years, locale)} title={tr(c.name, locale)} subheadings={c.subheadings} listLabel={s.inThisChapter} readLabel={s.startReading} />
+              <ChapterCard href={`/books/${slug}/chapters/${c.number}`} number={c.number} label={s.chapter(c.number)} period={yearsLabel(c.years, locale)} title={tr(c.name, locale)} />
             </li>
           ))}
         </ol>

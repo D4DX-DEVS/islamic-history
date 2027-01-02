@@ -48,7 +48,7 @@ export default async function BookChapterPage({ params }: P) {
   const years = yearsLabel(c.years, locale);
   const prevHref = c.prev ? `/books/${slug}/chapters/${c.prev.number}` : c.book.hasIntro ? `/books/${slug}/introduction` : null;
   const title = tr(c.name, locale);
-  const toc = { items: c.subheadings.map((h) => ({ id: h.id, label: tr(h.heading, locale) })), title: s.inThisChapter, chapter: title };
+  const toc = { items: c.subheadings.map((h) => ({ id: h.id, label: tr(h.heading, locale) })), title: s.contents, chapter: title };
   const hasToc = toc.items.length > 0;
   const long = (c.summary?.length ?? 0) > 400;
   return (
@@ -61,7 +61,7 @@ export default async function BookChapterPage({ params }: P) {
         <span aria-hidden className="max-sm:hidden">{title}</span>
       </p>
       <div className={hasToc ? "lg:grid lg:grid-cols-[284px_minmax(0,1fr)] lg:gap-5" : undefined}>
-        {hasToc && <aside aria-label={s.inThisChapter} className="hidden lg:block"><ChapterToc look="panel" {...toc} /></aside>}
+        {hasToc && <aside aria-label={s.contents} className="hidden lg:block"><ChapterToc look="panel" {...toc} /></aside>}
         <div className="min-w-0">
           <header id="chapter-top" className="relative flex scroll-mt-4 flex-col justify-center overflow-hidden rounded-[22px] bg-banner text-cream shadow-[0_10px_26px_rgba(58,34,20,.22)] sm:min-h-[216px]">
             {/* A long summary gets a wider, slightly smaller text column, so the banner stays short and the picture is not enlarged. */}
@@ -87,7 +87,7 @@ export default async function BookChapterPage({ params }: P) {
             targetId="book-reading"
             labels={{ chapters: s.chapterList, close: s.close, smaller: RS[locale].reader.smaller, larger: RS[locale].reader.larger, size: RS[locale].reader.fontSize }}
           />
-          {hasToc && <nav aria-label={s.inThisChapter} className="mt-2 lg:hidden"><ChapterToc look="list" {...toc} /></nav>}
+          {hasToc && <nav aria-label={s.contents} className="mt-2 lg:hidden"><ChapterToc look="list" {...toc} /></nav>}
 
           <div id="book-reading" lang="ml" className="mt-5 w-full min-w-0 font-ml text-[18px] leading-[var(--lead,2)] sm:px-7">
             {c.description && <BookText verseBar text={c.description} notes={notes} footnoteLabel={s.footnote} />}
