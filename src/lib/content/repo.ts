@@ -4,7 +4,7 @@ import "server-only";
 import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { publicBlocks, publicMediaUrl } from "@/lib/media-url";
+import { publicBlocks, publicMediaUrl, publicPicture } from "@/lib/media-url";
 import { runSearch } from "@/lib/search/service";
 import { shared } from "./shared-cache";
 import type {
@@ -53,9 +53,10 @@ const articleInclude = {
   reviews: { where: { verdict: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 1, include: { reviewer: { select: { name: true } } } },
 } satisfies Prisma.ArticleInclude;
 type FullRow = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
+const withCover = { ...articleInclude, cover: true } satisfies Prisma.ArticleInclude;
 /** For lists, cards and previous / next links: everything except the article text, which none of them show (`body` is []). */
 const cardInclude = { ...articleInclude, translations: { omit: { body: true } } } satisfies Prisma.ArticleInclude;
-type ArticleRow = Omit<FullRow, "translations"> & { translations: (Omit<FullRow["translations"][number], "body"> & { body?: Prisma.JsonValue })[] };
+type ArticleRow = Omit<FullRow, "translations"> & { cover?: Prisma.MediaGetPayload<object> | null; translations: (Omit<FullRow["translations"][number], "body"> & { body?: Prisma.JsonValue })[] };
 
 const toRef = (r: Prisma.ReferenceGetPayload<object>): Reference => ({ id: r.id, kind: r.kind === "WEB" ? "BOOK" : r.kind, title: r.title, author: r.author ?? undefined, volume: r.volume ?? undefined, page: r.page ?? undefined, no: r.number ?? undefined, disputed: r.disputed });
 function toArticle(a: ArticleRow): Article {
@@ -71,7 +72,7 @@ function toArticle(a: ArticleRow): Article {
     title: l(title.ml, title.en), summary: l(summary.ml, summary.en),
     keyPoints: Array.from({ length: Math.max(kp.ml?.length ?? 0, kp.en?.length ?? 0) }, (_, i) => l(kp.ml?.[i], kp.en?.[i])),
     // Media-library files are delivered through the CDN when it is configured (stored paths stay `/media/<key>`).
-    body: publicBlocks(mlBody), readingMinutes: a.readingMinutes, audioUrl: publicMediaUrl(a.audio?.url),
+    body: publicBlocks(mlBody), readingMinutes: a.readingMinutes, audioUrl: publicMediaUrl(a.audio?.url), ...(a.cover ? { cover: publicPicture(a.cover) } : {}),
     reviewedBy: approval?.reviewer.name ? { name: approval.reviewer.name, date: approval.createdAt.toISOString().slice(0, 10) } : undefined,
     publishedAt: (a.publishedAt ?? a.createdAt).toISOString().slice(0, 10),
     references: a.references.map((r) => toRef(r.reference)),
@@ -87,7 +88,7 @@ async function listArticlesUncached(o: { eraSlug?: string; topicSlug?: string; l
   return rows.map(toArticle);
 }
 async function getArticleUncached(slug: string): Promise<Article | null> {
-  const a = await db.article.findFirst({ where: { slug, ...PUBLISHED }, include: articleInclude });
+  const a = await db.article.findFirst({ where: { slug, ...PUBLISHED }, include: withCover });
   return a ? toArticle(a) : null;
 }
 /** How many published articles have narration audio (same test as the reader: an audio file with a non-empty URL). */

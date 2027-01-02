@@ -26,6 +26,13 @@ export function publicMediaUrl(url: string | undefined, base: string | null = cd
 
 const img = (r: ImageRef, base: string | null): ImageRef => ({ ...r, url: publicMediaUrl(r.url, base) });
 
+type PictureRow = { id: string; url: string; captionMl: string | null; captionEn: string | null; credit: string | null };
+/** A media-library image as the website shows it: CDN address, caption (also used as its description) and credit. */
+export function publicPicture(m: PictureRow): ImageRef {
+  const caption = { ml: m.captionMl ?? m.captionEn ?? "", en: m.captionEn ?? m.captionMl ?? "" };
+  return { mediaId: m.id, url: publicMediaUrl(m.url), alt: caption, caption, credit: m.credit ?? undefined };
+}
+
 /** Article body with every media-library image/audio/video URL pointed at the CDN (other blocks untouched). */
 export function publicBlocks(blocks: Block[], base: string | null = cdnBase()): Block[] {
   if (!base) return blocks;

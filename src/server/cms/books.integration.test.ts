@@ -6,8 +6,9 @@ import { db } from "@/lib/db";
 import { getBook, getBookChapter, getBookIntro, listBooks } from "@/lib/books/repo";
 import {
   deleteChapter, deleteFootnote, deleteSubheading, getBookTree, getChapterForEdit, getIntroForEdit, moveSubheading,
-  saveChapter, saveFootnote, saveIntro, saveSubheading,
+  saveChapter, saveFootnote, saveIntro, saveSubheading, saveSubheadingPictures,
 } from "./books";
+import { deleteMedia, findMediaUsages } from "./media";
 import type { CmsActor } from "./guard";
 
 const RUN = `itbk${Date.now()}`;
@@ -109,5 +110,38 @@ describe("book CMS", () => {
     expect(await deleteChapter(editor, bookId, ch)).toMatchObject({ ok: true });
     expect(await db.bookSubheading.count({ where: { chapterId: ch } })).toBe(0);
     expect(await db.bookFootnote.count({ where: { chapterId: ch } })).toBe(0);
+  });
+
+  it("shows picked pictures under a sub-heading, in order, and protects them from deletion", async () => {
+    const mk = (kind: "IMAGE" | "AUDIO", n: string) => db.media.create({ data: { kind, url: `/media/${n}`, captionMl: `${RUN} ചിത്രം ${n}`, captionEn: `${RUN} ${n}`, credit: "Museum", licence: "CC0" } });
+    const [a, b, audio] = await Promise.all([mk("IMAGE", "a"), mk("IMAGE", "b"), mk("AUDIO", "c")]);
+    try {
+      const ch = ((await saveChapter(editor, bookId, null, { number: 77, nameMl: "ചിത്ര അധ്യായം", published: true })) as { id: string }).id;
+      const sh = ((await saveSubheading(editor, bookId, ch, null, { headingMl: "തലക്കെട്ട്", body: "വാചകം" })) as { id: string }).id;
+      const page = async () => (await getBookChapter(RUN, 77))!.subheadings[0];
+      expect((await page()).pictures).toEqual([]);
+
+      expect(await saveSubheadingPictures(translator, bookId, ch, sh, [a.id])).toMatchObject({ ok: false, code: "FORBIDDEN" });
+      expect(await saveSubheadingPictures(editor, bookId, ch, sh, [audio.id])).toMatchObject({ ok: false, code: "VALIDATION" });
+      expect(await saveSubheadingPictures(editor, bookId, ch, sh, ["missing"])).toMatchObject({ ok: false, code: "VALIDATION" });
+      expect(await saveSubheadingPictures(editor, bookId, ch, "missing", [a.id])).toMatchObject({ ok: false, code: "NOT_FOUND" });
+      expect(await saveSubheadingPictures(editor, bookId, ch, sh, [b.id, a.id, b.id])).toMatchObject({ ok: true });
+
+      // Saving the text keeps the pictures, and adding pictures leaves the text alone.
+      expect(await saveSubheading(editor, bookId, ch, sh, { headingMl: "തലക്കെട്ട്", body: "പുതിയ വാചകം" })).toMatchObject({ ok: true });
+      const p = await page();
+      expect(p.body).toBe("പുതിയ വാചകം");
+      expect(p.pictures.map((x) => x.mediaId)).toEqual([b.id, a.id]);
+      expect(p.pictures[0]).toMatchObject({ caption: { ml: `${RUN} ചിത്രം b` }, credit: "Museum" });
+      const e = await getChapterForEdit(bookId, ch);
+      expect(e.ok && e.subheadings[0].pictures.map((x) => x.id)).toEqual([b.id, a.id]);
+
+      expect((await findMediaUsages(a.id)).map((u) => u.type)).toEqual(["Book chapter"]);
+      expect(await deleteMedia(editor, a.id)).toMatchObject({ ok: false, code: "IN_USE" });
+      expect(await saveSubheadingPictures(editor, bookId, ch, sh, [])).toMatchObject({ ok: true });
+      expect((await page()).pictures).toEqual([]);
+    } finally {
+      await db.media.deleteMany({ where: { id: { in: [a.id, b.id, audio.id] } } });
+    }
   });
 });

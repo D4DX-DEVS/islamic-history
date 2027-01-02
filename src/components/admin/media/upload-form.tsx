@@ -21,7 +21,7 @@ export function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<UploadMeta>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<UploadMeta>({
     resolver: zodResolver(uploadMetaSchema), defaultValues: { captionMl: "", captionEn: "", credit: "", licence: "", acknowledged: false },
   });
   const isImage = !!file && IMG_RE.test(file.type);
@@ -38,11 +38,6 @@ export function UploadForm() {
   const onSubmit = handleSubmit(async (v) => {
     if (!file) { setFileError("Choose a file first."); return; }
     if (fileError) return;
-    if (isImage) {
-      if (!v.credit) return setError("credit", { message: "Credit is required for images" });
-      if (!v.licence) return setError("licence", { message: "Licence is required for images" });
-      if (!v.acknowledged) return setError("acknowledged", { message: "Please confirm this rule" });
-    }
     setBusy(true);
     try {
       const fd = new FormData();
@@ -71,16 +66,15 @@ export function UploadForm() {
         </Field>
         <Field label="Caption / alt text (Malayalam)" htmlFor="m-cml" error={errors.captionMl?.message}><Input id="m-cml" lang="ml" aria-invalid={!!errors.captionMl} {...register("captionMl")} /></Field>
         <Field label="Caption / alt text (English)" htmlFor="m-cen" error={errors.captionEn?.message}><Input id="m-cen" aria-invalid={!!errors.captionEn} {...register("captionEn")} /></Field>
-        <Field label={`Credit${isImage ? " (required)" : ""}`} htmlFor="m-credit" error={errors.credit?.message} hint="Photographer, museum or source."><Input id="m-credit" aria-invalid={!!errors.credit} {...register("credit")} /></Field>
-        <Field label={`Licence${isImage ? " (required)" : ""}`} htmlFor="m-lic" error={errors.licence?.message} hint="e.g. CC BY-SA 4.0, public domain, purchased."><Input id="m-lic" aria-invalid={!!errors.licence} {...register("licence")} /></Field>
+        <Field label="Credit" htmlFor="m-credit" error={errors.credit?.message} hint="Photographer, museum or source."><Input id="m-credit" aria-invalid={!!errors.credit} {...register("credit")} /></Field>
+        <Field label="Licence" htmlFor="m-lic" error={errors.licence?.message} hint="e.g. CC BY-SA 4.0, public domain, purchased."><Input id="m-lic" aria-invalid={!!errors.licence} {...register("licence")} /></Field>
         {isImage && (
           <div className="rounded-xl border border-amber bg-amber/20 p-3 md:col-span-2">
             <p className="text-sm font-semibold">{IMAGE_RULE}</p>
             <label className="mt-2 flex min-h-11 items-start gap-2 text-sm font-semibold">
-              <input type="checkbox" className="mt-1 size-5 accent-[#3A2214]" aria-invalid={!!errors.acknowledged} {...register("acknowledged")} />
+              <input type="checkbox" className="mt-1 size-5 accent-[#3A2214]" {...register("acknowledged")} />
               I confirm this image does not depict the Prophets, the Sahaba or other revered figures.
             </label>
-            {errors.acknowledged && <p role="alert" className="text-xs font-semibold text-[#9B2C1F]">{errors.acknowledged.message}</p>}
           </div>
         )}
         {file && !isImage && <p className="text-sm text-brown-600 md:col-span-2">{COMPRESSION_NOTE}</p>}

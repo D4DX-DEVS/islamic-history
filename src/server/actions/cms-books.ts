@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { cmsFail, withAdmin, type CmsResult } from "../cms/guard";
 import {
-  deleteChapter, deleteFootnote, deleteIntro, deleteSubheading, moveSubheading, saveChapter, saveFootnote, saveIntro, saveLinks, saveSubheading,
+  deleteChapter, deleteFootnote, deleteIntro, deleteSubheading, moveSubheading, saveChapter, saveFootnote, saveIntro, saveLinks, saveSubheading, saveSubheadingPictures,
   type FootnoteOwner,
 } from "../cms/books";
 
@@ -34,6 +34,10 @@ export async function deleteChapterAction(bookId: string, chapterId: string): R 
 export async function saveSubheadingAction(bookId: string, chapterId: string, subId: string | null, input: unknown): R {
   if (!ok(bookId, chapterId, subId)) return bad();
   return withAdmin("entity.edit", async (a) => { const r = await saveSubheading(a, bookId, chapterId, subId, input); if (r.ok) { refresh(bookId); revalidatePath("/articles", "layout"); } return r; });
+}
+export async function saveSubheadingPicturesAction(bookId: string, chapterId: string, subId: string, imageIds: string[]): R {
+  if (!ok(bookId, chapterId, subId) || !Array.isArray(imageIds) || imageIds.length > 50 || !ok(...imageIds)) return bad();
+  return withAdmin("entity.edit", async (a) => { const r = await saveSubheadingPictures(a, bookId, chapterId, subId, imageIds); if (r.ok) refresh(bookId); return r; });
 }
 export async function moveSubheadingAction(bookId: string, chapterId: string, subId: string, dir: "up" | "down"): R {
   if (!ok(bookId, chapterId, subId) || (dir !== "up" && dir !== "down")) return bad();

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AdminRole, ArticleStatus, Prisma, TranslationStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import { publicPicture } from "@/lib/media-url";
 import { diffBodies, isSafeUrl, mergeTranslatorBody, parseBody, youtubeId, type BodyDiff } from "@/lib/blocks";
 import { restoreVersion, schedulePublish, transitionArticle } from "../article-workflow";
 
@@ -384,7 +385,7 @@ export async function getArticlePreview(_actor: Actor, articleId: string) {
   const a = await db.article.findUnique({
     where: { id: articleId },
     include: {
-      era: true, topic: true, audio: true, translations: true,
+      era: true, topic: true, audio: true, cover: true, translations: true,
       references: { include: { reference: true }, orderBy: { order: "asc" } },
       people: { include: { person: true } }, events: { include: { event: true } }, places: { include: { place: true } }, glossary: { include: { term: true } },
       reviews: { where: { verdict: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 1, include: { reviewer: { select: { name: true } } } },
@@ -407,7 +408,7 @@ export async function getArticlePreview(_actor: Actor, articleId: string) {
   }
   const approval = a.reviews[0];
   return {
-    slug: a.slug, status: a.status, demo: a.isDemo, readingMinutes: a.readingMinutes, audioUrl: a.audio?.url,
+    slug: a.slug, status: a.status, demo: a.isDemo, readingMinutes: a.readingMinutes, audioUrl: a.audio?.url, cover: a.cover ? publicPicture(a.cover) : undefined,
     title: { ml: ml?.title ?? "", en: en?.title ?? "" }, summary: { ml: ml?.summary ?? "", en: en?.summary ?? "" },
     keyPoints: Array.from({ length: kp }, (_, i) => ({ ml: ml?.keyPoints[i] ?? "", en: en?.keyPoints[i] ?? "" })),
     kicker: { ml: [a.era.nameMl, a.topic?.nameMl].filter(Boolean).join(" · "), en: [a.era.nameEn, a.topic?.nameEn].filter(Boolean).join(" · ") },

@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import {
   deleteChapterAction, deleteFootnoteAction, deleteIntroAction, deleteSubheadingAction, moveSubheadingAction,
   saveChapterAction, saveFootnoteAction, saveIntroAction, saveLinksAction, saveSubheadingAction,
 } from "@/server/actions/cms-books";
+import { SubheadingPictures } from "./subheading-pictures";
 import { chapterFields, footnoteFields, introFields, linkFields, subheadingFields } from "@/server/cms/books-fields";
 import { emptyValues } from "@/server/cms/crud/values";
 import type { BookTree, ChapterEdit, FootnoteOwner, FootnoteRow, IntroEdit, LinksEdit, SubheadingRow } from "@/server/cms/books";
@@ -220,6 +221,7 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
   const { ask, dialog } = useDelete();
   const [editing, setEditing] = React.useState<string | "new" | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [picturesOf, setPicturesOf] = React.useState<string | null>(null);
   const move = async (id: string, dir: "up" | "down") => {
     setBusy(true);
     const r = await moveSubheadingAction(bookId, chapterId, id, dir);
@@ -252,10 +254,11 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
         <ol>
           {rows.map((r, i) => (
             <li key={r.id} className="border-b border-cream-300/70 py-2 last:border-0">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
                 <span className="min-w-0 text-sm"><b className="me-2 text-brown-500">{i + 1}.</b><b className="font-ml">{r.headingMl}</b><span className="ml-2 text-brown-600">{r.body.length.toLocaleString()} characters</span>{r.article && <Link href={`/admin/articles/${r.article.id}`} className="ml-2 font-semibold text-brown-500 underline">Article</Link>}</span>
                 {canEdit && (
                   <span className="flex shrink-0">
+                    <Button type="button" variant="ghost" size="sm" aria-expanded={picturesOf === r.id} aria-label={`Pictures of "${r.headingMl}" (${r.pictures.length})`} onClick={() => setPicturesOf(picturesOf === r.id ? null : r.id)}><ImagePlus size={16} aria-hidden />{r.pictures.length ? `Pictures (${r.pictures.length})` : "Add picture"}</Button>
                     <IconBtn label={`Move "${r.headingMl}" up`} onClick={() => move(r.id, "up")} disabled={busy || i === 0}><ArrowUp size={16} /></IconBtn>
                     <IconBtn label={`Move "${r.headingMl}" down`} onClick={() => move(r.id, "down")} disabled={busy || i === rows.length - 1}><ArrowDown size={16} /></IconBtn>
                     <IconBtn label={`Edit "${r.headingMl}"`} onClick={() => setEditing(r.id)}><Pencil size={16} /></IconBtn>
@@ -263,6 +266,7 @@ function SubheadingsEditor({ bookId, chapterId, rows, canEdit }: { bookId: strin
                   </span>
                 )}
               </div>
+              {picturesOf === r.id && <SubheadingPictures bookId={bookId} chapterId={chapterId} row={r} onClose={() => setPicturesOf(null)} />}
               {editing === r.id && form(r.id)}
             </li>
           ))}

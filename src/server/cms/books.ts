@@ -93,7 +93,8 @@ export async function deleteIntro(actor: CmsActor, bookId: string): Promise<Crud
 }
 
 // ── Chapters ──────────────────────────────────────────────────────────────────
-export type SubheadingRow = { id: string; sortOrder: number; headingMl: string; headingEn: string | null; body: string; years: Record<string, string>; article: { id: string; slug: string } | null };
+export type PictureRow = { id: string; url: string; label: string };
+export type SubheadingRow = { pictures: PictureRow[]; id: string; sortOrder: number; headingMl: string; headingEn: string | null; body: string; years: Record<string, string>; article: { id: string; slug: string } | null };
 export type ChapterEdit = {
   book: { id: string; titleMl: string; slug: string };
   chapter: { id: string; number: number; values: Record<string, unknown> } | null;
@@ -111,7 +112,8 @@ export async function getChapterForEdit(bookId: string, chapterId: string | null
   });
   if (!c) return notFound("Chapter");
   const linked = await db.article.findMany({ where: { id: { in: c.subheadings.flatMap((s) => s.articleId ?? []) } }, select: { id: true, slug: true } });
-  const subheadings = c.subheadings.map((s) => ({ id: s.id, sortOrder: s.sortOrder, headingMl: s.headingMl, headingEn: s.headingEn, body: s.body, years: yearValues(s), article: linked.find((a) => a.id === s.articleId) ?? null }));
+  const pictures = await picturesOf(c.subheadings.flatMap((s) => s.imageIds));
+  const subheadings = c.subheadings.map((s) => ({ pictures: s.imageIds.flatMap((i) => pictures.get(i) ?? []), id: s.id, sortOrder: s.sortOrder, headingMl: s.headingMl, headingEn: s.headingEn, body: s.body, years: yearValues(s), article: linked.find((a) => a.id === s.articleId) ?? null }));
   const footnotes = c.footnotes.map((f) => ({ id: f.id, number: f.number, text: f.text }));
   return {
     ok: true, book: { id: b.id, titleMl: b.titleMl, slug: b.slug }, nextNumber, subheadings, footnotes,
@@ -159,6 +161,13 @@ async function syncArticle(articleId: string, chapterId: string, old: { headingM
   await db.articleTranslation.update({ where: { id: t.id }, data: { title: now.headingMl, body: articleFromSubheading(now.body, notes) as unknown as Prisma.InputJsonValue } });
 }
 
+/** The picked images in the order of `ids`; a picture that no longer exists is left out. */
+async function picturesOf(ids: string[]): Promise<Map<string, PictureRow>> {
+  if (!ids.length) return new Map();
+  const rows = await db.media.findMany({ where: { id: { in: ids }, kind: "IMAGE" }, select: { id: true, url: true, captionMl: true, captionEn: true } });
+  return new Map(rows.map((m) => [m.id, { id: m.id, url: m.url, label: m.captionEn || m.captionMl || "Picture" }]));
+}
+
 // ── Sub-headings ──────────────────────────────────────────────────────────────
 async function chapterOf(bookId: string, chapterId: string) {
   return db.bookChapter.findFirst({ where: { id: chapterId, bookId }, select: { id: true } });
@@ -185,6 +194,20 @@ export async function saveSubheading(actor: CmsActor, bookId: string, chapterId:
   }
   await writeAudit(actor, id ? "book.subheading.update" : "book.subheading.create", "BookSubheading", sid, { chapterId, heading: d.headingMl });
   return { ok: true, id: sid };
+}
+
+export const MAX_PICTURES = 10;
+/** Sets the pictures shown under a sub-heading, in order. Only images from the media library; the text is not touched. */
+export async function saveSubheadingPictures(actor: CmsActor, bookId: string, chapterId: string, id: string, imageIds: string[]): Promise<CrudResult<{ id: string }>> {
+  if (!canEdit(actor)) return forbidden();
+  if (!(await chapterOf(bookId, chapterId))) return notFound("Chapter");
+  const ids = [...new Set(imageIds)];
+  if (ids.length > MAX_PICTURES) return cmsFail("VALIDATION", `A sub-heading can have up to ${MAX_PICTURES} pictures.`);
+  if ((await picturesOf(ids)).size !== ids.length) return cmsFail("VALIDATION", "Choose pictures from the media library. One of them no longer exists or is not an image.");
+  const r = await db.bookSubheading.updateMany({ where: { id, chapterId }, data: { imageIds: ids } });
+  if (!r.count) return notFound("Sub-heading");
+  await writeAudit(actor, "book.subheading.pictures", "BookSubheading", id, { chapterId, imageIds: ids });
+  return { ok: true, id };
 }
 
 /** Moves a sub-heading one place up or down. Order numbers are rewritten 0..n-1 so gaps or ties never confuse it. */

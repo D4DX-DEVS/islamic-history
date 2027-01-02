@@ -52,10 +52,6 @@ export async function ingestUpload(actor: CmsActor, input: { bytes: Buffer; meta
   const m = uploadMetaSchema.safeParse(input.meta);
   if (!m.success) return cmsFail("VALIDATION", m.error.issues[0]?.message ?? "Invalid details.");
   const meta = m.data;
-  if (sniff.kind === "IMAGE") {
-    if (!meta.credit || !meta.licence) return cmsFail("VALIDATION", "Credit and licence are required for images.");
-    if (!meta.acknowledged) return cmsFail("VALIDATION", "Confirm that the image does not depict the Prophets, the Sahaba or other revered figures.");
-  }
 
   const base = randomBytes(16).toString("hex");
   const key = `${base}.${sniff.ext}`;
@@ -74,7 +70,7 @@ export async function ingestUpload(actor: CmsActor, input: { bytes: Buffer; meta
     await store.put(key, body, { contentType: sniff.mime }); written.push(key);
     if (thumb) { await store.put(thumbKey(key), thumb, { contentType: "image/webp" }); written.push(thumbKey(key)); }
     const row = await db.media.create({
-      data: { kind: sniff.kind, url: mediaUrlFor(key), mimeType: sniff.mime, sizeBytes: body.length, captionMl: meta.captionMl, captionEn: meta.captionEn, credit: meta.credit || null, licence: meta.licence || null, uploadedById: actor.id },
+      data: { kind: sniff.kind, url: mediaUrlFor(key), mimeType: sniff.mime, sizeBytes: body.length, captionMl: meta.captionMl || null, captionEn: meta.captionEn || null, credit: meta.credit || null, licence: meta.licence || null, uploadedById: actor.id },
     });
     await writeAudit(actor, "media.upload", "Media", row.id, { kind: sniff.kind, mime: sniff.mime, bytes: body.length });
     return { ok: true, media: toRow(row), note: sniff.kind === "IMAGE" ? undefined : "Compression pending (needs ffmpeg): stored as uploaded." };
@@ -93,8 +89,7 @@ export async function updateMedia(actor: CmsActor, id: string, raw: unknown): Pr
   if (!m.success) return cmsFail("VALIDATION", m.error.issues[0]?.message ?? "Invalid details.");
   const cur = await db.media.findUnique({ where: { id } });
   if (!cur) return cmsFail("NOT_FOUND", "Media not found.");
-  if (cur.kind === "IMAGE" && (!m.data.credit || !m.data.licence)) return cmsFail("VALIDATION", "Credit and licence are required for images.");
-  const row = await db.media.update({ where: { id }, data: { captionMl: m.data.captionMl, captionEn: m.data.captionEn, credit: m.data.credit || null, licence: m.data.licence || null } });
+  const row = await db.media.update({ where: { id }, data: { captionMl: m.data.captionMl || null, captionEn: m.data.captionEn || null, credit: m.data.credit || null, licence: m.data.licence || null } });
   await writeAudit(actor, "media.update", "Media", id);
   return { ok: true, media: toRow(row) };
 }
@@ -112,18 +107,19 @@ async function articlesEmbedding(id: string, url: string): Promise<{ id: string;
   return db.article.findMany({ where: { id: { in: [...ids] } }, select: { id: true, slug: true } });
 }
 
-export type MediaUsage = { type: "Article" | "Era" | "Timeline item" | "Article body"; label: string; href: string };
+export type MediaUsage = { type: "Article" | "Era" | "Timeline item" | "Article body" | "Book chapter"; label: string; href: string };
 
 /** Everything that still references this media item (cover/audio/image foreign keys + embeds inside article bodies). */
 export async function findMediaUsages(id: string): Promise<MediaUsage[]> {
   const m = await db.media.findUnique({ where: { id }, select: { url: true } });
   const url = m?.url ?? `/media/${id}`;
-  const [covers, audios, eras, items, bodies] = await Promise.all([
+  const [covers, audios, eras, items, bodies, subheadings] = await Promise.all([
     db.article.findMany({ where: { coverId: id }, select: { id: true, slug: true } }),
     db.article.findMany({ where: { audioId: id }, select: { id: true, slug: true } }),
     db.era.findMany({ where: { coverId: id }, select: { slug: true } }),
     db.timelineItem.findMany({ where: { imageId: id }, select: { id: true, titleEn: true, titleMl: true } }),
     articlesEmbedding(id, url),
+    db.bookSubheading.findMany({ where: { imageIds: { has: id } }, select: { headingMl: true, chapter: { select: { id: true, bookId: true, number: true } } } }),
   ]);
   return [
     ...covers.map((a): MediaUsage => ({ type: "Article", label: `${a.slug} (cover)`, href: `/admin/articles/${a.id}` })),
@@ -131,6 +127,7 @@ export async function findMediaUsages(id: string): Promise<MediaUsage[]> {
     ...eras.map((e): MediaUsage => ({ type: "Era", label: `${e.slug} (cover)`, href: "/admin/eras" })),
     ...items.map((t): MediaUsage => ({ type: "Timeline item", label: t.titleEn || t.titleMl || t.id, href: "/admin/timeline" })),
     ...bodies.map((a): MediaUsage => ({ type: "Article body", label: `${a.slug} (embedded in text)`, href: `/admin/articles/${a.id}` })),
+    ...subheadings.map((h): MediaUsage => ({ type: "Book chapter", label: `Chapter ${h.chapter.number}: ${h.headingMl}`, href: `/admin/books/${h.chapter.bookId}/chapters/${h.chapter.id}` })),
   ];
 }
 

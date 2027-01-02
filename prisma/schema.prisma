@@ -1183,6 +1183,8 @@ model BookSubheading {
   endGreg    Int?
   // Article made from this sub-heading, if any (kept in step when the text is edited here).
   articleId String?
+  // Pictures shown under the heading: Media ids (images), in display order.
+  imageIds  String[]    @default([])
 
   @@index([chapterId, sortOrder])
   @@index([articleId])

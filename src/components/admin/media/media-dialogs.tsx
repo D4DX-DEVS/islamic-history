@@ -24,7 +24,6 @@ function EditForm({ item, onDone }: { item: MediaItem; onDone: () => void }) {
   const { register, handleSubmit, formState: { errors } } = useForm<MediaMeta>({
     resolver: zodResolver(mediaMetaSchema), defaultValues: { captionMl: item.captionMl ?? "", captionEn: item.captionEn ?? "", credit: item.credit ?? "", licence: item.licence ?? "" },
   });
-  const isImage = item.kind === "IMAGE";
   const submit = handleSubmit(async (v) => {
     setBusy(true);
     const r = await updateMediaAction(item.id, v);
@@ -37,8 +36,8 @@ function EditForm({ item, onDone }: { item: MediaItem; onDone: () => void }) {
     <form onSubmit={submit} noValidate className="mt-4 grid gap-4">
       <Field label="Caption / alt text (Malayalam)" htmlFor="e-cml" error={errors.captionMl?.message}><Input id="e-cml" lang="ml" {...register("captionMl")} /></Field>
       <Field label="Caption / alt text (English)" htmlFor="e-cen" error={errors.captionEn?.message}><Input id="e-cen" {...register("captionEn")} /></Field>
-      <Field label={`Credit${isImage ? " (required)" : ""}`} htmlFor="e-cr" error={errors.credit?.message}><Input id="e-cr" {...register("credit")} /></Field>
-      <Field label={`Licence${isImage ? " (required)" : ""}`} htmlFor="e-li" error={errors.licence?.message}><Input id="e-li" {...register("licence")} /></Field>
+      <Field label="Credit" htmlFor="e-cr" error={errors.credit?.message}><Input id="e-cr" {...register("credit")} /></Field>
+      <Field label="Licence" htmlFor="e-li" error={errors.licence?.message}><Input id="e-li" {...register("licence")} /></Field>
       <div className="flex justify-end gap-3">
         <DialogClose asChild><Button type="button" variant="ghost" size="sm">Cancel</Button></DialogClose>
         <Button type="submit" size="sm" disabled={busy}>{busy ? "Saving..." : "Save"}</Button>
@@ -63,7 +62,7 @@ function DeleteBody({ item, onDone }: { item: MediaItem; onDone: () => void }) {
   return (
     <>
       <DialogDescription className="mt-2 text-sm leading-7 text-brown-600">
-        Permanently delete this file and its record? This cannot be undone. Files still used by articles, eras or timeline items cannot be deleted.
+        Permanently delete this file and its record? This cannot be undone. Files still used by articles, book chapters, eras or timeline items cannot be deleted.
       </DialogDescription>
       {error && <p role="alert" className="mt-3 rounded-xl border border-[#E4B0A6] bg-[#FBEAE6] p-3 text-sm font-semibold">{error}</p>}
       {usages && usages.length > 0 && (

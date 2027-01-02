@@ -96,7 +96,7 @@ export default async function ArticlePage({ params }: Props) {
         entities={entities}
         article={{
           slug: article.slug, title: article.title, summary: article.summary, keyPoints: article.keyPoints, body: article.body,
-          readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo,
+          readingMinutes: article.readingMinutes, audioUrl: article.audioUrl, demo: article.demo, cover: article.cover,
         }}
       >
         <InBooks items={inBooks} locale={locale} />

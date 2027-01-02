@@ -11,6 +11,8 @@ import { getChapterLinks } from "@/lib/books/links";
 import { RelatedContent } from "@/components/books/related-links";
 import { ChapterToc, ReadingProgress, RememberPlace } from "@/components/books/chapter-reader";
 import { ReaderBar } from "@/components/books/reader-bar";
+import { Pictures } from "@/components/site/picture";
+import { getViewerSettings } from "@/server/viewer-settings";
 import { TopicIcon } from "@/components/books/topic-icon";
 import { S as RS } from "@/i18n/strings-reader";
 import { hasYears, periodLabel, yearsLabel } from "@/lib/books/period";
@@ -50,6 +52,7 @@ export default async function BookChapterPage({ params }: P) {
   const title = tr(c.name, locale);
   const toc = { items: c.subheadings.map((h) => ({ id: h.id, label: tr(h.heading, locale) })), title: s.contents, chapter: title };
   const hasToc = toc.items.length > 0;
+  const dataSaver = c.subheadings.some((h) => h.pictures.length > 0) && (await getViewerSettings()).dataSaver;
   const long = (c.summary?.length ?? 0) > 400;
   return (
     <article className="pb-8">
@@ -98,6 +101,7 @@ export default async function BookChapterPage({ params }: P) {
                 <section key={h.id} aria-labelledby={`sh-${h.id}`} className="mt-9 border-t border-cream-300 pt-8">
                   <h2 id={`sh-${h.id}`} className={`${h2} scroll-mt-20 text-[1.45em] ${dates ? "" : "mb-4"}`}><TopicIcon text={heading} size={28} className="shrink-0 text-amber" />{heading}</h2>
                   {dates && <p className="mb-4 mt-1 text-[0.8em] font-semibold leading-relaxed text-brown-500">{dates}</p>}
+                  {h.pictures.length > 0 && <Pictures items={h.pictures} locale={locale} dataSaver={dataSaver} />}
                   <BookText verseBar text={h.body} notes={notes} footnoteLabel={s.footnote} />
                 </section>
               );

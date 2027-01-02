@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { DemoBadge } from "@/components/content/demo-badge";
 import { S } from "@/i18n/strings-reader";
 import type { Locale } from "@/i18n/messages";
-import { tr, type Block, type L10n } from "@/lib/content/types";
+import { tr, type Block, type ImageRef, type L10n } from "@/lib/content/types";
 import { DEFAULT_SETTINGS, FONT_SIZES, LINE_HEIGHTS, fontFamilyFor, loadSettings, type ReaderSettings } from "@/lib/reader-settings";
 import { ArticleActions } from "./article-actions";
 import { ArticleBody, headingId, type EntityMap } from "./article-body";
 import { AudioPlayer } from "./audio-player";
 import type { GlossaryMap } from "./glossary-text";
 import { DataSaverProvider } from "@/components/site/data-saver";
+import { Picture } from "@/components/site/picture";
 import { HighlightsProvider } from "./highlights-layer";
 import { NotesPanel } from "./notes-panel";
 import { ReadingTracker } from "./reading-tracker";
@@ -18,7 +19,7 @@ import { SelectionToolbar } from "./selection-toolbar";
 const card = "rounded-[28px] border border-[color:var(--line)] bg-[color:var(--bg)]";
 
 export type ReaderArticle = {
-  slug?: string; title: L10n; summary: L10n; keyPoints: L10n[]; body: Block[]; readingMinutes: number; audioUrl?: string; demo?: boolean;
+  slug?: string; title: L10n; summary: L10n; keyPoints: L10n[]; body: Block[]; readingMinutes: number; audioUrl?: string; demo?: boolean; cover?: ImageRef;
   /** Era and topic. Left out on the public page, where the breadcrumb above the article shows them. */ kicker?: L10n;
 };
 
@@ -99,6 +100,7 @@ export function ReaderShell({ locale, article, glossary, entities, children, dat
           <h1 className="font-head text-[color:var(--heading)] text-[1.9em] font-bold leading-[1.45] max-sm:text-[1.55em]">{title}</h1>
           {summary && <p className="mt-2 text-[1.05em] text-[color:var(--muted)]">{summary}</p>}
           {article.demo && <p className="mt-3 rounded-xl border border-amber bg-amber/15 px-3 py-2 text-[0.8em]">{s.demoNote}</p>}
+          {article.cover && <div className="mt-6" style={ui}><Picture eager img={article.cover} locale={lang} /></div>}
           {article.audioUrl && <div className="mt-6 text-base" style={ui}>{player}</div>}
 
           {article.keyPoints.length > 0 && (

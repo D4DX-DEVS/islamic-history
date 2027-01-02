@@ -52,12 +52,16 @@ describe("media library (FR-95)", () => {
     expect(await ingestUpload(editor, { bytes: hugeJpeg, meta: goodMeta })).toMatchObject({ ok: false, code: "TOO_LARGE" });
   });
 
-  it("requires captions, and credit + licence + acknowledgement for images", async () => {
-    const bytes = await png();
-    expect(await ingestUpload(editor, { bytes, meta: { ...goodMeta, captionEn: "" } })).toMatchObject({ ok: false, code: "VALIDATION" });
-    expect(await ingestUpload(editor, { bytes, meta: { ...goodMeta, credit: "" } })).toMatchObject({ ok: false, code: "VALIDATION" });
-    expect(await ingestUpload(editor, { bytes, meta: { ...goodMeta, licence: "" } })).toMatchObject({ ok: false, code: "VALIDATION" });
-    expect(await ingestUpload(editor, { bytes, meta: { ...goodMeta, acknowledged: false } })).toMatchObject({ ok: false, code: "VALIDATION" });
+  it("accepts an image with no details, which can be added or left empty later", async () => {
+    const empty = { captionMl: "", captionEn: " ", credit: "", licence: "" };
+    const none = { captionMl: null, captionEn: null, credit: null, licence: null };
+    const r = await ingestUpload(editor, { bytes: await png(), meta: { ...empty, acknowledged: false } });
+    expect(r).toMatchObject({ ok: true, media: { kind: "IMAGE", ...none } });
+    if (!r.ok) return;
+    expect(await updateMedia(editor, r.media.id, { ...empty, captionEn: "added later" })).toMatchObject({ ok: true, media: { ...none, captionEn: "added later" } });
+    expect(await updateMedia(editor, r.media.id, empty)).toMatchObject({ ok: true, media: none });
+    expect(await deleteMedia(editor, r.media.id)).toEqual({ ok: true });
+    await db.auditLog.deleteMany({ where: { entity: "Media", entityId: r.media.id } });
   });
 
   it("stores a resized, metadata-stripped image with a thumbnail and audit row", async () => {
@@ -87,11 +91,10 @@ describe("media library (FR-95)", () => {
     if (r.ok) { mediaIds.push(r.media.id); expect(r.note).toMatch(/ffmpeg/); }
   });
 
-  it("lists with search and kind filter; edits captions but keeps credit mandatory for images", async () => {
+  it("lists with search and kind filter; edits the details", async () => {
     expect((await listMedia({ q: RUN, kind: "AUDIO" })).items.every((m) => m.kind === "AUDIO")).toBe(true);
     expect((await listMedia({ q: RUN })).total).toBe(2);
     const id = mediaIds[0];
-    expect(await updateMedia(editor, id, { captionMl: `${RUN} പുതിയത്`, captionEn: "new", credit: "", licence: "CC0" })).toMatchObject({ ok: false, code: "VALIDATION" });
     expect(await updateMedia(editor, id, { captionMl: `${RUN} പുതിയത്`, captionEn: "new", credit: "C2", licence: "CC0" })).toMatchObject({ ok: true, media: { credit: "C2" } });
   });
 

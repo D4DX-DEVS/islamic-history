@@ -28,7 +28,7 @@ export default async function PreviewPage({ params }: Props) {
         locale={locale}
         glossary={p.glossary}
         entities={p.entities}
-        article={{ slug: p.slug, title: p.title, summary: p.summary, keyPoints: p.keyPoints, body: p.body, readingMinutes: p.readingMinutes, audioUrl: p.audioUrl, demo: p.demo, kicker: p.kicker }}
+        article={{ slug: p.slug, title: p.title, summary: p.summary, keyPoints: p.keyPoints, body: p.body, readingMinutes: p.readingMinutes, audioUrl: p.audioUrl, demo: p.demo, cover: p.cover, kicker: p.kicker }}
       >
         <ArticleEndMatter locale={locale} references={p.references} reviewedBy={p.reviewedBy} people={rel(p.people)} events={rel(p.events)} places={rel(p.places)} prev={null} next={null} />
       </ReaderShell>

@@ -2,7 +2,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { shared } from "@/lib/content/shared-cache";
-import type { L10n } from "@/lib/content/types";
+import { publicPicture } from "@/lib/media-url";
+import type { ImageRef, L10n } from "@/lib/content/types";
 import { readingMinutes } from "./format";
 import { pickYears, type Years } from "./period";
 
@@ -16,7 +17,7 @@ export type BookIntroPage = { book: { slug: string; title: L10n; author?: L10n }
 export type BookChapterPage = {
   book: { slug: string; title: L10n; author?: L10n; hasIntro: boolean };
   number: number; name: L10n; summary?: string; description: string; years: Years;
-  subheadings: { id: string; heading: L10n; body: string; years: Years }[];
+  subheadings: { id: string; heading: L10n; body: string; years: Years; pictures: ImageRef[] }[];
   footnotes: Footnote[]; prev?: ChapterLink; next?: ChapterLink; minutes: number;
 };
 
@@ -76,10 +77,12 @@ async function getBookChapterUncached(slug: string, number: number): Promise<Boo
     include: { subheadings: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, footnotes: { orderBy: { number: "asc" } } },
   });
   if (!c) return null;
+  const ids = c.subheadings.flatMap((s) => s.imageIds);
+  const media = new Map(ids.length ? (await db.media.findMany({ where: { id: { in: ids }, kind: "IMAGE" } })).map((m) => [m.id, publicPicture(m)]) : []);
   return {
     book: { slug: book.slug, title: book.title, author: book.author, hasIntro: book.hasIntro },
     number: c.number, name: l(c.nameMl, c.nameEn), summary: c.summary ?? undefined, description: c.description, years: pickYears(c),
-    subheadings: c.subheadings.map((s) => ({ id: s.id, heading: l(s.headingMl, s.headingEn), body: s.body, years: pickYears(s) })),
+    subheadings: c.subheadings.map((s) => ({ id: s.id, heading: l(s.headingMl, s.headingEn), body: s.body, years: pickYears(s), pictures: s.imageIds.flatMap((i) => media.get(i) ?? []) })),
     footnotes: c.footnotes.map((f) => ({ number: f.number, text: f.text })),
     prev: book.chapters[at - 1], next: book.chapters[at + 1],
     minutes: readingMinutes(c.description, ...c.subheadings.map((s) => s.body)),

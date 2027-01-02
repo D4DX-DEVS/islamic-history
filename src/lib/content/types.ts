@@ -34,6 +34,7 @@ export type Reference = { id: string; kind: "QURAN" | "HADITH" | "BOOK"; title: 
 export type Article = {
   slug: string; eraSlug: string; topicSlug?: string; order: number;
   title: L10n; summary: L10n; keyPoints: L10n[]; body: Block[]; readingMinutes: number;
+  /** Loaded for the article page only, not for lists and cards. */ cover?: ImageRef;
   audioUrl?: string; reviewedBy?: { name: string; date: string }; // only set from a real approval record
   publishedAt: string; references: Reference[]; personSlugs: string[]; eventSlugs: string[]; placeSlugs: string[]; glossarySlugs: string[];
   quizSlug?: string; dailyStory?: boolean; demo?: boolean;
